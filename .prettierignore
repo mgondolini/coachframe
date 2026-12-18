@@ -8,6 +8,6 @@ next-env.d.ts
 playwright-report
 test-results
 supabase/.temp
-src/types/database.types.ts
+src/types/database.ts
 CLAUDE.md
 AGENTS.md

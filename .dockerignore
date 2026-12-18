@@ -1,0 +1,28 @@
+# Dipendenze e build: si rifanno dentro l'immagine
+node_modules
+.next
+out
+build
+coverage
+
+# Segreti: mai dentro l'immagine
+.env*
+!.env.example
+
+# Supabase e test
+supabase/.temp
+supabase/.branches
+test-results
+playwright-report
+blob-report
+
+# Strumenti locali
+.git
+.husky/_
+.vscode
+.idea
+*.tsbuildinfo
+npm-debug.log*
+Dockerfile
+docker-compose.yml
+.dockerignore
