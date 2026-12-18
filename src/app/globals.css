@@ -1,50 +1,158 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* Design system "Feed": ogni colore è una variabile, i componenti usano solo i token. */
+/*
+ * Design system "Feed".
+ * Ogni colore, raggio e ombra è una variabile qui sotto: per cambiare il tema si tocca solo :root.
+ * I nomi seguono le convenzioni di shadcn/ui (primary, secondary, accent, muted…), così i
+ * componenti in src/components/ui usano il tema senza modifiche.
+ *
+ * Contrasti verificati (WCAG AA):
+ *   testo #1E1336 su arancio #FF8A3D 7.4:1 · bianco su viola #5B21B6 9:1
+ *   #554B6B su bianco 8:1 · bordo input #857B9C su bianco 3.9:1
+ * L'arancio NON va usato come colore del testo o del focus (2.3:1 su bianco).
+ */
 :root {
-  --background: #f6f2ff;
-  --surface: #ffffff;
-  --foreground: #1e1336;
-  --muted-foreground: #554b6b;
-  --border: #e4dcf5;
+  /* Palette Feed */
+  --feed-lavender: #f6f2ff;
+  --feed-white: #ffffff;
+  --feed-ink: #1e1336;
+  --feed-ink-soft: #554b6b;
+  --feed-line: #e4dcf5;
+  --feed-line-strong: #857b9c;
+  --feed-violet: #5b21b6;
+  --feed-orange: #ff8a3d;
+  --feed-wisteria: #ebddff;
+  --feed-peach: #ffe1cc;
+  --feed-aqua: #d4f5ee;
+  --feed-red: #b42318;
 
-  --primary: #5b21b6;
-  --primary-foreground: #ffffff;
-  --accent: #ff8a3d;
-  --accent-foreground: #1e1336;
+  /* Ruoli (usati dai componenti) */
+  --background: var(--feed-lavender);
+  --foreground: var(--feed-ink);
+  --card: var(--feed-white);
+  --card-foreground: var(--feed-ink);
+  --popover: var(--feed-white);
+  --popover-foreground: var(--feed-ink);
 
-  --wisteria: #ebddff;
-  --peach: #ffe1cc;
-  --aqua: #d4f5ee;
+  /* Azione principale e novità: arancio con testo scuro */
+  --primary: var(--feed-orange);
+  --primary-foreground: var(--feed-ink);
+  /* Card in evidenza e selezioni: viola */
+  --brand: var(--feed-violet);
+  --brand-foreground: var(--feed-white);
+  /* Azioni secondarie, hover e voci attive dei menu: glicine */
+  --secondary: var(--feed-wisteria);
+  --secondary-foreground: var(--feed-violet);
+  --accent: var(--feed-wisteria);
+  --accent-foreground: var(--feed-ink);
+  --muted: var(--feed-lavender);
+  --muted-foreground: var(--feed-ink-soft);
+  --destructive: var(--feed-red);
 
-  --feed-radius-sm: 14px;
-  --feed-radius-md: 20px;
-  --feed-radius-lg: 28px;
+  --border: var(--feed-line);
+  --input: var(--feed-line-strong);
+  --ring: var(--feed-violet);
+
+  /* Colori di supporto per card e badge */
+  --wisteria: var(--feed-wisteria);
+  --peach: var(--feed-peach);
+  --aqua: var(--feed-aqua);
+
+  --chart-1: var(--feed-violet);
+  --chart-2: var(--feed-orange);
+  --chart-3: #0f766e;
+  --chart-4: #c2410c;
+  --chart-5: var(--feed-ink-soft);
+
+  --sidebar: var(--feed-white);
+  --sidebar-foreground: var(--feed-ink);
+  --sidebar-primary: var(--feed-violet);
+  --sidebar-primary-foreground: var(--feed-white);
+  --sidebar-accent: var(--feed-wisteria);
+  --sidebar-accent-foreground: var(--feed-ink);
+  --sidebar-border: var(--feed-line);
+  --sidebar-ring: var(--feed-violet);
+
+  /* Raggi: 14 controlli, 20 card, 28 blocchi grandi */
+  --feed-radius-s: 14px;
+  --feed-radius-m: 20px;
+  --feed-radius-l: 28px;
+  --radius: var(--feed-radius-s);
+
+  /* Ombre, tinte di viola */
+  --feed-shadow-s: 0 1px 2px rgb(30 19 54 / 0.06), 0 1px 3px rgb(91 33 182 / 0.06);
+  --feed-shadow-m: 0 4px 12px rgb(30 19 54 / 0.08), 0 2px 4px rgb(91 33 182 / 0.06);
+  --feed-shadow-l: 0 16px 40px rgb(30 19 54 / 0.12), 0 4px 12px rgb(91 33 182 / 0.08);
 }
 
 @theme inline {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
   --color-background: var(--background);
-  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --color-wisteria: var(--wisteria);
   --color-peach: var(--peach);
   --color-aqua: var(--aqua);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: var(--feed-radius-sm);
-  --radius-md: var(--feed-radius-md);
-  --radius-lg: var(--feed-radius-lg);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: var(--feed-radius-s);
+  --radius-xl: var(--feed-radius-m);
+  --radius-2xl: var(--feed-radius-l);
+  --radius-3xl: var(--feed-radius-l);
+  --radius-4xl: var(--feed-radius-l);
 
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --shadow-sm: var(--feed-shadow-s);
+  --shadow-md: var(--feed-shadow-m);
+  --shadow-lg: var(--feed-shadow-l);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
