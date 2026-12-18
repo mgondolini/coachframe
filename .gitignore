@@ -46,3 +46,13 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# supabase
+supabase/.temp
+supabase/.branches
+
+# playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
