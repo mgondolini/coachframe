@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Design system "Feed": ogni colore è una variabile, i componenti usano solo i token. */
+:root {
+  --background: #f6f2ff;
+  --surface: #ffffff;
+  --foreground: #1e1336;
+  --muted-foreground: #554b6b;
+  --border: #e4dcf5;
+
+  --primary: #5b21b6;
+  --primary-foreground: #ffffff;
+  --accent: #ff8a3d;
+  --accent-foreground: #1e1336;
+
+  --wisteria: #ebddff;
+  --peach: #ffe1cc;
+  --aqua: #d4f5ee;
+
+  --feed-radius-sm: 14px;
+  --feed-radius-md: 20px;
+  --feed-radius-lg: 28px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-wisteria: var(--wisteria);
+  --color-peach: var(--peach);
+  --color-aqua: var(--aqua);
+
+  --radius-sm: var(--feed-radius-sm);
+  --radius-md: var(--feed-radius-md);
+  --radius-lg: var(--feed-radius-lg);
+
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
