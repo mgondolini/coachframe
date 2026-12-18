@@ -56,3 +56,6 @@ supabase/.branches
 /test-results/
 /blob-report/
 /playwright/.cache/
+
+# env: l'esempio si committa
+!.env.example

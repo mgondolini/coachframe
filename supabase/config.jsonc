@@ -5,6 +5,9 @@
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
   "project_id": "coachframe",
+  // Region: il progetto remoto è in eu-central-1 (Francoforte). Si sceglie alla creazione del
+  // progetto su supabase.com e non si configura qui: lo stack locale gira tutto su Docker.
+  // Porte: valori standard della CLI (API 54321, DB 54322, Studio 54323, Mailpit 54324).
 
   "api": {
     "enabled": true,
@@ -186,11 +189,11 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    "site_url": "http://localhost:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": ["http://localhost:3000/**", "http://127.0.0.1:3000/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.

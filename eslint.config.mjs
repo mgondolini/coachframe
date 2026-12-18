@@ -34,7 +34,7 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "supabase/.temp/**",
-    "src/types/database.types.ts",
+    "src/types/database.ts",
   ]),
 ]);
 
