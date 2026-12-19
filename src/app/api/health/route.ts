@@ -1,10 +1,13 @@
 import { connection, NextResponse } from "next/server";
 
-/** Usata dall'HEALTHCHECK del container: risponde se il server Next è vivo. */
+/**
+ * Stato del server. Risponde se Next è vivo e dice quale commit è in produzione.
+ * La usano l'HEALTHCHECK del container e chi vuole controllare un deploy.
+ */
 export async function GET() {
   await connection();
   return NextResponse.json(
-    { status: "ok", time: new Date().toISOString() },
+    { ok: true, version: process.env.APP_COMMIT },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
