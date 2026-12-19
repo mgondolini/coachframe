@@ -60,6 +60,21 @@ Alla fine trovi:
 
 Per spegnere: `Ctrl+C`, poi `npm run db:stop`.
 
+### Il primo accesso
+
+La registrazione libera è disattivata: i clienti entreranno con l'invito, e il primo admin si crea
+da terminale (ST-04).
+
+```bash
+npm run create-admin -- --email tu@esempio.it --nome Monica --cognome Rossi
+```
+
+Lo script chiede la password (non si vede mentre la scrivi), crea l'utente e gli dà il ruolo admin.
+Poi entri da <http://localhost:3000/login>. Se l'email esiste già, l'utente diventa admin e riceve
+la nuova password.
+
+Le email di recupero password in locale non partono davvero: le trovi in Mailpit.
+
 ### In alternativa, l'app in Docker
 
 Fai i passi 1–4, poi al posto di `npm run dev`:
@@ -82,32 +97,35 @@ Per spegnere: `docker compose down`, poi `npm run db:stop`.
 
 ## Script
 
-| Script                | Cosa fa                                                            |
-| --------------------- | ------------------------------------------------------------------ |
-| `npm run dev`         | Server di sviluppo con ricarica automatica                         |
-| `npm run build`       | Build di produzione                                                |
-| `npm run start`       | Avvia la build di produzione                                       |
-| `npm run lint`        | ESLint, nessun warning ammesso                                     |
-| `npm run typecheck`   | Genera i tipi delle route e controlla i tipi con `tsc`             |
-| `npm run format`      | Formatta tutto con Prettier (`format:check` controlla soltanto)    |
-| `npm test`            | Test unitari con Vitest (`test:watch` li rilancia a ogni modifica) |
-| `npm run test:e2e`    | Test end-to-end con Playwright                                     |
-| `npm run db:start`    | Avvia Supabase locale                                              |
-| `npm run db:stop`     | Ferma Supabase locale                                              |
-| `npm run db:reset`    | Ricrea il database locale da migrazioni e seed                     |
-| `npm run db:types`    | Rigenera `src/types/database.ts` dal database locale               |
-| `npm run db:advisors` | Security Advisor sul database locale: fallisce se trova errori     |
-| `npm run env:local`   | Crea `.env.local` con i valori di Supabase locale                  |
+| Script                 | Cosa fa                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `npm run dev`          | Server di sviluppo con ricarica automatica                         |
+| `npm run build`        | Build di produzione                                                |
+| `npm run start`        | Avvia la build di produzione                                       |
+| `npm run lint`         | ESLint, nessun warning ammesso                                     |
+| `npm run typecheck`    | Genera i tipi delle route e controlla i tipi con `tsc`             |
+| `npm run format`       | Formatta tutto con Prettier (`format:check` controlla soltanto)    |
+| `npm test`             | Test unitari con Vitest (`test:watch` li rilancia a ogni modifica) |
+| `npm run test:e2e`     | Test end-to-end con Playwright                                     |
+| `npm run db:start`     | Avvia Supabase locale                                              |
+| `npm run db:stop`      | Ferma Supabase locale                                              |
+| `npm run db:reset`     | Ricrea il database locale da migrazioni e seed                     |
+| `npm run db:types`     | Rigenera `src/types/database.ts` dal database locale               |
+| `npm run db:advisors`  | Security Advisor sul database locale: fallisce se trova errori     |
+| `npm run env:local`    | Crea `.env.local` con i valori di Supabase locale                  |
+| `npm run create-admin` | Crea il primo admin, o rende admin un utente che c'è già           |
 
 La prima volta che lanci i test e2e serve il browser: `npx playwright install chromium`.
-In locale Playwright avvia `next dev`, in CI la build di produzione.
+In locale Playwright avvia `next dev`, in CI la build di produzione. I test di login usano
+Supabase locale (deve essere avviato): prima di partire creano i propri utenti di prova.
 
 ## Struttura delle cartelle
 
 ```text
 src/
   app/                   solo pagine e route
-    (auth)/              login e invito
+    (auth)/              login, recupero password e (in futuro) invito
+    auth/confirm/        link delle email di Supabase (recupero password)
     (admin)/admin/       area admin e coach (/admin)
     (cliente)/app/       area cliente (/app)
     api/health/          stato del server e commit pubblicato
@@ -129,12 +147,14 @@ src/
     constants.ts         costanti di dominio (ruoli, fasi, etichette)
     action-result.ts     tipo di ritorno delle Server Actions
   types/database.ts      tipi del database, generati da db:types
-  proxy.ts               rinnova la sessione a ogni richiesta (ex middleware)
+  proxy.ts               rinnova la sessione e manda ognuno all'area del suo ruolo (ex middleware)
 supabase/
   config.jsonc           configurazione di Supabase locale
   migrations/            una migrazione SQL per ogni modifica al database
   seed.sql               dati di esempio non sensibili
-e2e/                     test Playwright
+  templates/             email di Supabase in italiano (recupero password)
+e2e/                     test Playwright (global-setup crea gli utenti di prova)
+scripts/                 env:local e create-admin
 docs/decisioni/          decisioni architetturali
 ```
 
@@ -208,7 +228,14 @@ Così le anteprime non toccano mai i dati veri dei clienti.
    - produzione: _Site URL_ = l'indirizzo del sito Netlify, aggiunto anche ai _Redirect URLs_;
    - sviluppo: aggiungi ai _Redirect URLs_ `https://deploy-preview-*--coachframe.netlify.app/**`,
      così i link nelle email funzionano anche nelle anteprime.
-4. Applica le migrazioni a entrambi i progetti (la prima volta e ogni volta che una PR ne
+4. Sempre in ognuno dei due progetti, _Authentication_:
+   - _Sign In / Providers_: disattiva **Allow new users to sign up**. Si entra solo con un
+     account creato dallo studio;
+   - _Sign In / Providers_ → _Email_: lunghezza minima della password **8**;
+   - _Emails_ → _Reset password_: oggetto `Reimposta la password` e come testo il contenuto di
+     [`supabase/templates/recovery.html`](supabase/templates/recovery.html). Così il link del
+     recupero password funziona anche aprendolo da un altro dispositivo.
+5. Applica le migrazioni a entrambi i progetti (la prima volta e ogni volta che una PR ne
    aggiunge):
    ```bash
    npx supabase link --project-ref <id-progetto>   # l'id è nell'indirizzo della dashboard
@@ -216,6 +243,11 @@ Così le anteprime non toccano mai i dati veri dei clienti.
    npx supabase db push --remote
    ```
    `link` collega la CLI a un progetto alla volta: rifallo con l'altro id per passare all'altro.
+6. Crea il primo admin in produzione, con il file delle variabili di produzione (deve contenere
+   `SUPABASE_SECRET_KEY`):
+   ```bash
+   npm run create-admin -- --env .env.netlify.local --email tu@esempio.it --nome Monica --cognome Rossi
+   ```
 
 **2. Collegare il repo a Netlify**
 
@@ -265,7 +297,7 @@ bypass.
 
 1. La PR mostra i controlli della CI e il link all'anteprima Netlify. Prova l'anteprima.
 2. Se la PR contiene migrazioni, applicale prima al progetto di sviluppo e poi, prima del merge,
-   a quello di produzione (comandi al punto 1.4). Poi controlla il Security Advisor:
+   a quello di produzione (comandi al punto 1.5). Poi controlla il Security Advisor:
    `npx supabase db advisors --remote`.
 3. Unisci la PR in `main`: Netlify pubblica il sito in automatico.
 4. Controlla che sia uscita la versione giusta: `https://<sito>/api/health` risponde

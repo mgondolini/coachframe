@@ -10,7 +10,8 @@ const eslintConfig = defineConfig([
   {
     // Supabase si usa solo nei repository e nei client di src/lib/supabase.
     files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
-    ignores: ["src/server/repositories/**", "src/lib/supabase/**"],
+    // Gli script in scripts/ girano solo da terminale, lato server.
+    ignores: ["src/server/repositories/**", "src/lib/supabase/**", "scripts/**", "e2e/**"],
     rules: {
       "no-restricted-imports": [
         "error",

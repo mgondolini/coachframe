@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 
 type ClienteShellProps = {
   items: NavItem[];
+  /** Menu dell'account in fondo al menu laterale. */
+  account?: ReactNode;
+  /** Menu dell'account compatto, nella barra in alto su schermi piccoli. */
+  accountCompact?: ReactNode;
   children: ReactNode;
 };
 
@@ -16,7 +20,7 @@ type ClienteShellProps = {
  * Layout dell'area cliente: menu laterale da 1024 px in su, sotto una barra fissa in basso
  * con icone ed etichette.
  */
-export function ClienteShell({ items, children }: ClienteShellProps) {
+export function ClienteShell({ items, account, accountCompact, children }: ClienteShellProps) {
   const hasNav = items.length > 0;
 
   return (
@@ -25,11 +29,13 @@ export function ClienteShell({ items, children }: ClienteShellProps) {
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 lg:flex">
         <Brand href="/app" />
         <SidebarNav items={items} label="Menu principale" />
+        {account ? <div className="mt-auto border-t pt-4">{account}</div> : null}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center border-b bg-card px-4 lg:hidden">
+        <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:hidden">
           <Brand href="/app" />
+          {accountCompact}
         </header>
         <main
           id="contenuto"

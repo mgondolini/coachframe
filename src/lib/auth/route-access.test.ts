@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+
+import { decideRoute, resolvePostLoginPath, type Visitor } from "./route-access";
+
+const anonymous: Visitor = { kind: "anonymous" };
+const admin: Visitor = { kind: "user", role: "admin", status: "active" };
+const coach: Visitor = { kind: "user", role: "coach", status: "active" };
+const client: Visitor = { kind: "user", role: "client", status: "active" };
+const disabledClient: Visitor = { kind: "user", role: "client", status: "disabled" };
+const noProfile: Visitor = { kind: "no-profile" };
+
+describe("decideRoute: chi non è loggato", () => {
+  it("dalla radice va al login", () => {
+    expect(decideRoute("/", "", anonymous)).toEqual({ type: "redirect", to: "/login" });
+  });
+
+  it("da /admin va al login, ricordando dove voleva andare", () => {
+    expect(decideRoute("/admin", "", anonymous)).toEqual({
+      type: "redirect",
+      to: "/login?next=%2Fadmin",
+    });
+  });
+
+  it("da una pagina dell'area cliente va al login con anche la query", () => {
+    expect(decideRoute("/app/video", "?m=1", anonymous)).toEqual({
+      type: "redirect",
+      to: "/login?next=%2Fapp%2Fvideo%3Fm%3D1",
+    });
+  });
+
+  it("vede login e recupero password", () => {
+    expect(decideRoute("/login", "", anonymous)).toEqual({ type: "next" });
+    expect(decideRoute("/recupera-password", "", anonymous)).toEqual({ type: "next" });
+  });
+
+  it("non può reimpostare la password senza il link dell'email", () => {
+    expect(decideRoute("/reimposta-password", "", anonymous)).toMatchObject({
+      type: "redirect",
+      to: expect.stringMatching(/^\/login/),
+    });
+  });
+
+  it("passa sui percorsi aperti: callback di auth, API, catalogo", () => {
+    expect(decideRoute("/auth/confirm", "?token_hash=x", anonymous)).toEqual({ type: "next" });
+    expect(decideRoute("/api/health", "", anonymous)).toEqual({ type: "next" });
+    expect(decideRoute("/dev/ui", "", anonymous)).toEqual({ type: "next" });
+  });
+});
+
+describe("decideRoute: admin e coach", () => {
+  it.each([admin, coach])("dalla radice e dal login vanno in /admin (%o)", (visitor) => {
+    expect(decideRoute("/", "", visitor)).toEqual({ type: "redirect", to: "/admin" });
+    expect(decideRoute("/login", "", visitor)).toEqual({ type: "redirect", to: "/admin" });
+  });
+
+  it.each([admin, coach])("aprono l'area admin (%o)", (visitor) => {
+    expect(decideRoute("/admin", "", visitor)).toEqual({ type: "next" });
+    expect(decideRoute("/admin/clienti", "", visitor)).toEqual({ type: "next" });
+  });
+
+  it.each([admin, coach])("dall'area cliente tornano in /admin (%o)", (visitor) => {
+    expect(decideRoute("/app", "", visitor)).toEqual({ type: "redirect", to: "/admin" });
+  });
+});
+
+describe("decideRoute: cliente", () => {
+  it("dalla radice e dal login va in /app", () => {
+    expect(decideRoute("/", "", client)).toEqual({ type: "redirect", to: "/app" });
+    expect(decideRoute("/login", "", client)).toEqual({ type: "redirect", to: "/app" });
+  });
+
+  it("apre l'area cliente", () => {
+    expect(decideRoute("/app", "", client)).toEqual({ type: "next" });
+  });
+
+  it.each(["/admin", "/admin/", "/admin/clienti", "/admin/team?x=1"])(
+    "non apre l'area admin scrivendo l'indirizzo %s",
+    (path) => {
+      expect(decideRoute(path, "", client)).toEqual({ type: "redirect", to: "/app" });
+    },
+  );
+
+  it("non scambia /administrator o /application per le aree", () => {
+    expect(decideRoute("/administrator", "", client)).toEqual({ type: "next" });
+    expect(decideRoute("/application", "", admin)).toEqual({ type: "next" });
+  });
+
+  it("può reimpostare la password con la sessione del link", () => {
+    expect(decideRoute("/reimposta-password", "", client)).toEqual({ type: "next" });
+  });
+});
+
+describe("decideRoute: account disattivato o senza profilo", () => {
+  it.each([disabledClient, noProfile])("viene disconnesso e mandato al login (%o)", (visitor) => {
+    expect(decideRoute("/app", "", visitor)).toEqual({
+      type: "redirect",
+      to: "/login?errore=account-disattivato",
+      signOut: true,
+    });
+  });
+
+  it("sulla pagina di login resta lì, ma senza sessione", () => {
+    expect(decideRoute("/login", "?errore=account-disattivato", disabledClient)).toEqual({
+      type: "next",
+      signOut: true,
+    });
+  });
+
+  it("anche un admin disattivato non entra", () => {
+    const disabledAdmin: Visitor = { kind: "user", role: "admin", status: "disabled" };
+    expect(decideRoute("/admin", "", disabledAdmin)).toMatchObject({ signOut: true });
+  });
+});
+
+describe("resolvePostLoginPath", () => {
+  it("senza next porta alla home del ruolo", () => {
+    expect(resolvePostLoginPath("admin", null)).toBe("/admin");
+    expect(resolvePostLoginPath("coach", undefined)).toBe("/admin");
+    expect(resolvePostLoginPath("client", "")).toBe("/app");
+  });
+
+  it("rispetta next se il ruolo può aprirlo", () => {
+    expect(resolvePostLoginPath("admin", "/admin/clienti")).toBe("/admin/clienti");
+    expect(resolvePostLoginPath("client", "/app/video?m=1")).toBe("/app/video?m=1");
+  });
+
+  it("ignora next se il ruolo non può aprirlo", () => {
+    expect(resolvePostLoginPath("client", "/admin")).toBe("/app");
+    expect(resolvePostLoginPath("coach", "/app")).toBe("/admin");
+  });
+
+  it.each(["https://esempio.com", "//esempio.com", "/\\esempio.com", "/login", "/"])(
+    "non segue next pericolosi o inutili: %s",
+    (next) => {
+      expect(resolvePostLoginPath("admin", next)).toBe("/admin");
+    },
+  );
+});

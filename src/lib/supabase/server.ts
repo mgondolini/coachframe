@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import type { Database } from "@/types/database";
@@ -12,6 +13,9 @@ import { AUTH_COOKIE_NAME, getPublicSupabaseEnv, getServerSupabaseUrl } from "./
  * Creane uno nuovo per ogni richiesta.
  */
 export async function createSupabaseServerClient() {
+  // Tutto ciò che segue gira solo a richiesta (mai nel prerender): il client legge l'ora
+  // per controllare la scadenza del token, e i dati dipendono dall'utente.
+  await io();
   const cookieStore = await cookies();
   const { publishableKey } = getPublicSupabaseEnv();
 
