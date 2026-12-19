@@ -23,6 +23,8 @@ export const formats = {
     },
     /** "12 set 2026" */
     shortDay: { day: "numeric", month: "short", year: "numeric" },
+    /** "mercoledì 16 dicembre" */
+    weekday: { weekday: "long", day: "numeric", month: "long" },
     /** "12 set" */
     dayMonth: { day: "numeric", month: "short" },
     /** "18:30" */

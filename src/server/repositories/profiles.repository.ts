@@ -24,10 +24,18 @@ export async function touchLastSeen(id: string): Promise<void> {
   if (error) throw new Error(`Aggiornamento dell'ultimo accesso non riuscito: ${error.message}`);
 }
 
-/** Modifica dei propri dati: la RLS e i permessi per colonna limitano a nome, cognome, avatar. */
+/**
+ * Modifica dei propri dati: la RLS e i permessi per colonna limitano a nome, cognome, avatar
+ * e cellulare (quest'ultimo lo usa solo lo staff).
+ */
 export async function updateOwnProfile(
   id: string,
-  changes: { first_name?: string; last_name?: string; avatar_path?: string | null },
+  changes: {
+    first_name?: string;
+    last_name?: string;
+    avatar_path?: string | null;
+    phone?: string | null;
+  },
 ): Promise<void> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("profiles").update(changes).eq("id", id);

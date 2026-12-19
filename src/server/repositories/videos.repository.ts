@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { LibraryVideo, VideoView } from "@/lib/client-videos";
 import type { VideoStatus } from "@/lib/constants";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -118,4 +119,85 @@ export async function listClientViews(
     completed: row.completed,
     updatedAt: row.updated_at,
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Area cliente (V-01…V-08): la RLS restituisce solo i video pubblicati dei moduli aperti
+// per il cliente. Titoli e id dei moduli bloccati non arrivano qui.
+// ---------------------------------------------------------------------------
+
+/** Video che il cliente può vedere, senza la nota. */
+export async function listVisibleVideos(): Promise<LibraryVideo[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("videos")
+    .select("id, module_id, title, youtube_id, duration_seconds, published_at, position")
+    .eq("status", "published")
+    .order("position");
+  if (error) throw new Error(`Lettura dei video non riuscita: ${error.message}`);
+  return (data ?? []).flatMap((row) =>
+    row.published_at
+      ? [
+          {
+            id: row.id,
+            moduleId: row.module_id,
+            title: row.title,
+            youtubeId: row.youtube_id,
+            durationSeconds: row.duration_seconds,
+            publishedAt: row.published_at,
+            position: row.position,
+          },
+        ]
+      : [],
+  );
+}
+
+/** Nota della coach di un video visibile, o null se il video non è visibile. */
+export async function getVisibleVideoNote(id: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("videos")
+    .select("note")
+    .eq("id", id)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) throw new Error(`Lettura del video non riuscita: ${error.message}`);
+  return data?.note ?? null;
+}
+
+/** Aperture del cliente che chiede (la RLS mostra solo le sue). */
+export async function listOwnViews(): Promise<Map<string, VideoView>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("video_views")
+    .select("video_id, completed, last_position_seconds, updated_at");
+  if (error) throw new Error(`Lettura delle aperture non riuscita: ${error.message}`);
+  return new Map(
+    (data ?? []).map((row) => [
+      row.video_id,
+      {
+        completed: row.completed,
+        positionSeconds: row.last_position_seconds,
+        updatedAt: row.updated_at,
+      },
+    ]),
+  );
+}
+
+/** Apertura, posizione e durata dal player (V-06). false se il video non è visibile. */
+export async function saveVideoProgress(input: {
+  videoId: string;
+  positionSeconds: number | null;
+  durationSeconds: number | null;
+}): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("save_video_progress", {
+    p_video_id: input.videoId,
+    // La funzione accetta null: il tipo generato non lo sa.
+    p_position: input.positionSeconds as number,
+    p_duration: input.durationSeconds as number,
+  });
+  if (!error) return true;
+  if (error.code === "P0002" || error.code === "42501") return false;
+  throw new Error(`Salvataggio dell'avanzamento non riuscito: ${error.message}`);
 }

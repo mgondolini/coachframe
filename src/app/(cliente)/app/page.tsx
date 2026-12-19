@@ -3,10 +3,12 @@ import { Suspense } from "react";
 
 import { PageSkeleton } from "@/components/page-skeleton";
 import { UserAvatar } from "@/components/user-avatar";
+import { HomeVideos } from "@/features/cliente/videos/home-videos";
 import { requireUser } from "@/server/services/auth.service";
 import { getAvatarUrl } from "@/server/services/profile.service";
 import { getAppName } from "@/server/services/settings.service";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { getClientHomeVideos } from "@/server/services/videos.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -15,28 +17,38 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Welcome() {
   const user = await requireUser(["client"]);
-  const [appName, avatarUrl, t] = await Promise.all([
+  const [appName, avatarUrl, videos, t, format] = await Promise.all([
     getAppName(),
     getAvatarUrl(user),
+    getClientHomeVideos(),
     getTranslations("home.client"),
+    getFormatter(),
   ]);
   const greeting = user.firstName ? t("greeting", { name: user.firstName }) : t("greetingNoName");
 
+  const today = format.dateTime(new Date(), "weekday");
+  const hasVideos = !!videos.continueWatching || videos.newVideos.length > 0;
+
   return (
-    <header className="flex flex-col items-start gap-5 pb-6 sm:flex-row sm:items-center">
-      <UserAvatar
-        name={`${user.firstName} ${user.lastName}`}
-        imageUrl={avatarUrl}
-        fallback={user.email}
-        className="size-20 text-2xl"
-      />
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          {greeting}
-        </h1>
-        <p className="text-base text-muted-foreground">{t("welcome", { appName })}</p>
-      </div>
-    </header>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col items-start gap-5 pb-2 sm:flex-row sm:items-center">
+        <UserAvatar
+          name={`${user.firstName} ${user.lastName}`}
+          imageUrl={avatarUrl}
+          fallback={user.email}
+          className="size-20 text-2xl"
+        />
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            {greeting}
+          </h1>
+          <p className="text-base text-muted-foreground">
+            {hasVideos ? t("today", { date: today }) : t("welcome", { appName })}
+          </p>
+        </div>
+      </header>
+      <HomeVideos {...videos} />
+    </div>
   );
 }
 

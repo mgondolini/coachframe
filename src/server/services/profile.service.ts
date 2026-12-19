@@ -22,15 +22,17 @@ export async function getAvatarUrl(user: Pick<CurrentUser, "avatarPath">): Promi
 }
 
 export async function getProfileView(user: CurrentUser): Promise<ProfileView> {
-  const [avatarUrl, client] = await Promise.all([
+  const [avatarUrl, client, profile] = await Promise.all([
     getAvatarUrl(user),
     user.role === "client" ? clientsRepository.getOwnClient(user.id) : null,
+    user.role === "client" ? null : profilesRepository.getProfileById(user.id),
   ]);
   return {
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
-    phone: client?.phone ?? null,
+    // Il cliente vede il cellulare della sua scheda, lo staff quello del profilo.
+    phone: client?.phone ?? profile?.phone ?? null,
     avatarUrl,
   };
 }
@@ -40,6 +42,10 @@ export async function updateNames(user: CurrentUser, firstName: string, lastName
     first_name: firstName,
     last_name: lastName,
   });
+}
+
+export async function updatePhone(user: CurrentUser, phone: string | null) {
+  await profilesRepository.updateOwnProfile(user.id, { phone });
 }
 
 /** Nuova foto: carica la nuova, aggiorna il profilo, poi toglie la vecchia. */

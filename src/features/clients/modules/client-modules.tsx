@@ -5,10 +5,11 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
 
+import { ProgressBar } from "@/components/progress-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useErrorText } from "@/i18n/use-error-text";
-import { type ClientModulesOverview, percent, type Progress } from "@/lib/client-progress";
+import { type ClientModulesOverview, percent } from "@/lib/client-progress";
 import { relativeDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { setModuleAccessAction, unlockAllModulesAction } from "@/server/actions/modules.actions";
@@ -173,7 +174,7 @@ export function ClientModules({ clientId, overview }: ClientModulesProps) {
                     <ProgressBar
                       label={t("progress.module", { module: module.title })}
                       text={t("progress.seen", module.progress)}
-                      progress={module.progress}
+                      value={percent(module.progress) ?? 0}
                     />
                     {module.children.length > 0 ? (
                       <ul className="flex flex-col gap-2 border-l-2 pl-4">
@@ -183,7 +184,7 @@ export function ClientModules({ clientId, overview }: ClientModulesProps) {
                             <ProgressBar
                               label={t("progress.module", { module: child.title })}
                               text={t("count", child.progress)}
-                              progress={child.progress}
+                              value={percent(child.progress) ?? 0}
                             />
                           </li>
                         ))}
@@ -206,34 +207,6 @@ function StatTile({ value, label }: { value: string; label: string }) {
     <div className="flex flex-col-reverse gap-1 rounded-2xl border bg-card p-5">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-2xl font-semibold text-foreground">{value}</dd>
-    </div>
-  );
-}
-
-function ProgressBar({
-  label,
-  text,
-  progress,
-}: {
-  label: string;
-  text: string;
-  progress: Progress;
-}) {
-  const value = percent(progress) ?? 0;
-  return (
-    <div className="flex items-center gap-3">
-      <div
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={value}
-        aria-valuetext={text}
-        className="h-2 flex-1 overflow-hidden rounded-full bg-secondary"
-      >
-        <div className="h-full rounded-full bg-brand" style={{ width: `${value}%` }} />
-      </div>
-      <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{text}</span>
     </div>
   );
 }

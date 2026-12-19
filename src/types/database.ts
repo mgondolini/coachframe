@@ -181,14 +181,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"last_seen_at": string | null,"role": Database["public"]['Enums']["user_role"],"status": Database["public"]['Enums']["account_status"],"updated_at": string
+                    "avatar_path": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"last_seen_at": string | null,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"status": Database["public"]['Enums']["account_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"email": string,"first_name"?: string,"id": string,"last_name"?: string,"last_seen_at"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"status"?: Database["public"]['Enums']["account_status"],"updated_at"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"email": string,"first_name"?: string,"id": string,"last_name"?: string,"last_seen_at"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"status"?: Database["public"]['Enums']["account_status"],"updated_at"?: string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"last_seen_at"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"status"?: Database["public"]['Enums']["account_status"],"updated_at"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"last_seen_at"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"status"?: Database["public"]['Enums']["account_status"],"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -338,6 +338,11 @@ isOneToOne: true
 "create_staff_invite":
 { Args: { "p_expires_at": string,"p_first_name": string,"p_last_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["user_role"],"p_token_hash": string }; Returns: string
                            },
+"my_coach_contact":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "first_name": string,"last_name": string,"phone": string
+            }[]
+                           },
 "renew_staff_invite":
 { Args: { "p_expires_at": string,"p_invite_id": string,"p_token_hash": string }; Returns: string
                            },
@@ -346,6 +351,9 @@ isOneToOne: true
                            },
 "reorder_videos":
 { Args: { "p_ids": (string)[],"p_module_id": string }; Returns: undefined
+                           },
+"save_video_progress":
+{ Args: { "p_duration"?: number,"p_position"?: number,"p_video_id": string }; Returns: undefined
                            },
 "set_client_account_disabled":
 { Args: { "p_actor_id": string,"p_client_id": string,"p_disabled": boolean }; Returns: string

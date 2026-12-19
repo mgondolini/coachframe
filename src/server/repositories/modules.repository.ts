@@ -209,3 +209,11 @@ export async function listClientProgress(): Promise<Map<string, ClientProgressSu
     ]),
   );
 }
+
+/** Moduli sbloccati per il cliente che chiede (la RLS mostra solo i suoi). */
+export async function listOwnUnlockedModules(): Promise<Set<string>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.from("module_access").select("module_id");
+  if (error) throw new Error(`Lettura degli sblocchi non riuscita: ${error.message}`);
+  return new Set((data ?? []).map((row) => row.module_id));
+}

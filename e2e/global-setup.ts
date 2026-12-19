@@ -91,6 +91,7 @@ export default async function globalSetup() {
     "newPassword",
     "emailChange",
     "viewer",
+    "watcher",
     ...E2E_TEAM_COACHES,
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};

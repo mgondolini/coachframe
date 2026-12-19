@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { type ActionResult, fail, ok } from "@/lib/action-result";
-import { ROLES } from "@/lib/constants";
+import { ROLES, STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import * as authService from "@/server/services/auth.service";
 import * as profileService from "@/server/services/profile.service";
@@ -12,17 +12,24 @@ import {
   changeEmailSchema,
   changePasswordSchema,
   profileNamesSchema,
+  staffPhoneSchema,
 } from "@/server/validation/profile.schema";
 import { avatarError } from "@/server/validation/invites.schema";
 
 const INVALID_INPUT = "common.errors.invalidInput";
+
+/** Nome e foto compaiono nel menu di entrambe le aree. */
+function revalidateProfile() {
+  revalidatePath("/app", "layout");
+  revalidatePath("/admin", "layout");
+}
 
 export async function updateNamesAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser(ROLES);
   const parsed = profileNamesSchema.safeParse(input);
   if (!parsed.success) return fail(INVALID_INPUT);
   await profileService.updateNames(user, parsed.data.firstName, parsed.data.lastName);
-  revalidatePath("/app", "layout");
+  revalidateProfile();
   return ok();
 }
 
@@ -33,7 +40,7 @@ export async function updateAvatarAction(formData: FormData): Promise<ActionResu
     return fail(avatarError(avatar.error.issues[0]?.message));
   }
   await profileService.replaceAvatar(user, avatar.data, avatar.data.type);
-  revalidatePath("/app", "layout");
+  revalidateProfile();
   return ok();
 }
 
@@ -68,5 +75,15 @@ export async function changePasswordAction(input: unknown): Promise<ActionResult
     if (result.reason === "weak_password") return fail("auth.errors.weakPassword");
     return fail("auth.errors.passwordNotSaved");
   }
+  return ok();
+}
+
+/** Cellulare dello staff: lo usa il link "Chiedi alla coach" dei clienti (V-03). */
+export async function updatePhoneAction(input: unknown): Promise<ActionResult> {
+  const user = await requireUser(STAFF_ROLES);
+  const parsed = staffPhoneSchema.safeParse(input);
+  if (!parsed.success) return fail(INVALID_INPUT);
+  await profileService.updatePhone(user, parsed.data.phone);
+  revalidatePath("/admin/profilo");
   return ok();
 }

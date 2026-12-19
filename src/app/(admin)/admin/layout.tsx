@@ -17,12 +17,12 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       adminItems={adminItems}
       account={
         <Suspense fallback={<CurrentAccountSkeleton />}>
-          <CurrentAccount />
+          <CurrentAccount profileHref="/admin/profilo" />
         </Suspense>
       }
       accountCompact={
         <Suspense fallback={<CurrentAccountSkeleton compact />}>
-          <CurrentAccount compact />
+          <CurrentAccount compact profileHref="/admin/profilo" />
         </Suspense>
       }
     >

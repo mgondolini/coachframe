@@ -18,6 +18,8 @@ export const E2E_USERS = {
   busyCoach: { email: "coachoccupata.e2e@coachframe.test", firstName: "Bice" },
   // Cliente attivo per i controlli di accesso ai video (S-02).
   viewer: { email: "spettatrice.e2e@coachframe.test", firstName: "Vera" },
+  // Cliente attiva per l'area Video (V-01…V-08).
+  watcher: { email: "guarda.e2e@coachframe.test", firstName: "Wanda" },
 } as const;
 
 /** Coach del Team creati da global-setup. */
@@ -32,6 +34,7 @@ export const E2E_ACTIVE_CLIENTS = {
   newPassword: "+393990000003",
   emailChange: "+393990000004",
   viewer: "+393990000006",
+  watcher: "+393990000007",
 } as const;
 
 /** Mailpit di Supabase locale: raccoglie le email inviate in sviluppo e in CI. */

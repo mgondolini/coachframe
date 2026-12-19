@@ -37,3 +37,10 @@ export const reorderVideosSchema = z.object({
   moduleId: z.uuid(),
   ids: z.array(z.uuid()).min(1).max(500),
 });
+
+/** Avanzamento dal player (V-06): posizione e durata in secondi, null per la sola apertura. */
+export const videoProgressSchema = z.object({
+  videoId: z.uuid(),
+  positionSeconds: z.number().int().min(0).max(86_400).nullable(),
+  durationSeconds: z.number().int().min(0).max(86_400).nullable(),
+});

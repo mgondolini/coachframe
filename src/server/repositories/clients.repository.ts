@@ -351,3 +351,16 @@ export async function restoreClientEmail(clientId: string, email: string | null)
   const { error } = await supabase.from("clients").update({ email }).eq("id", clientId);
   if (error) throw new Error(`Ripristino dell'email non riuscito: ${error.message}`);
 }
+
+/** Coach di riferimento del cliente che chiede: nome e cellulare (V-03). */
+export async function getMyCoachContact(): Promise<{
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+} | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("my_coach_contact");
+  if (error) throw new Error(`Lettura della coach non riuscita: ${error.message}`);
+  const row = data?.[0];
+  return row ? { firstName: row.first_name, lastName: row.last_name, phone: row.phone } : null;
+}

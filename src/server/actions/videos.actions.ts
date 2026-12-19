@@ -9,6 +9,7 @@ import * as videosService from "@/server/services/videos.service";
 import {
   addVideoSchema,
   reorderVideosSchema,
+  videoProgressSchema,
   youtubeUrlField,
 } from "@/server/validation/videos.schema";
 
@@ -60,5 +61,15 @@ export async function reorderVideosAction(input: unknown): Promise<ActionResult>
     );
   }
   revalidatePath("/admin/video");
+  return ok();
+}
+
+/** Il player salva apertura, ultima posizione e completamento (V-06). Solo il cliente. */
+export async function saveVideoProgressAction(input: unknown): Promise<ActionResult> {
+  await requireUser(["client"]);
+  const parsed = videoProgressSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const saved = await videosService.saveVideoProgress(parsed.data);
+  if (!saved) return fail("videos.errors.videoNotFound");
   return ok();
 }

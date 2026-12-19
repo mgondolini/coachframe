@@ -79,7 +79,9 @@
       "details": "Dati personali",
       "email": "Email",
       "emailDescription": "La nuova email vale dopo che l'hai confermata dal link che ti mandiamo.",
-      "password": "Password"
+      "password": "Password",
+      "phone": "Cellulare",
+      "phoneDescription": "I tuoi clienti lo usano per scriverti su WhatsApp, per esempio per chiedere come sbloccare un modulo."
     },
     "avatarForm": {
       "label": "Foto del profilo",
@@ -103,6 +105,13 @@
       "saved": "Password cambiata.",
       "submit": "Cambia password",
       "submitting": "Salvataggio…"
+    },
+    "phoneForm": {
+      "label": "Cellulare",
+      "hint": "Facoltativo. Per esempio 333 123 4567 oppure +41 79 123 45 67.",
+      "submit": "Salva il cellulare",
+      "submitting": "Salvataggio…",
+      "saved": "Cellulare aggiornato."
     }
   },
   "validation": {
@@ -492,13 +501,25 @@
     "settings": "Impostazioni studio",
     "videos": "Video",
     "addVideo": "Aggiungi video",
-    "clientModules": "Moduli e avanzamento"
+    "clientModules": "Moduli e avanzamento",
+    "clientVideos": "Video",
+    "clientVideoModule": "Modulo",
+    "clientVideoPlayer": "Video"
   },
   "home": {
     "client": {
       "greeting": "Ciao, {name}!",
       "greetingNoName": "Ciao!",
-      "welcome": "Ti diamo il benvenuto in {appName}. Qui seguirai il tuo percorso con la tua coach."
+      "welcome": "Ti diamo il benvenuto in {appName}. Qui seguirai il tuo percorso con la tua coach.",
+      "today": "Oggi è {date}: ecco cosa c'è di nuovo per te.",
+      "continueWatching": "Continua a guardare",
+      "allVideos": "Tutti i video",
+      "allVideosNew": "Tutti i video · {count, plural, one {# nuovo} other {# nuovi}}",
+      "progressLabel": "Avanzamento di {title}",
+      "minutesLeft": "{count, plural, one {# min rimasto} other {# min rimasti}}",
+      "resume": "Riprendi",
+      "newVideos": "Nuovi video",
+      "new": "Nuovo"
     },
     "admin": {
       "greeting": "Ciao, {name}",
@@ -580,7 +601,8 @@
     }
   },
   "whatsapp": {
-    "inviteMessage": "Ciao {name}, ecco il tuo link personale per entrare in {appName}: {link}"
+    "inviteMessage": "Ciao {name}, ecco il tuo link personale per entrare in {appName}: {link}",
+    "unlockRequest": "Ciao {coach}, vorrei sapere come sbloccare il modulo «{module}»."
   },
   "emails": {
     "recovery": {
@@ -643,7 +665,8 @@
       "reorderStale": "L'elenco è cambiato nel frattempo. Aggiorna la pagina e riprova.",
       "youtubeNotFound": "Non troviamo il video: controlla il link e che il video non sia privato.",
       "youtubeUnavailable": "YouTube non risponde. Riprova tra qualche istante.",
-      "verifyFirst": "Premi \"Verifica\" per collegare il video prima di salvarlo."
+      "verifyFirst": "Premi \"Verifica\" per collegare il video prima di salvarlo.",
+      "videoNotFound": "Video non trovato."
     },
     "tree": {
       "heading": "Moduli",
@@ -739,6 +762,65 @@
       "over": "{title}: posizione {position} di {total}.",
       "dropped": "{title} lasciato in posizione {position} di {total}.",
       "cancelled": "Spostamento annullato."
+    },
+    "client": {
+      "title": "Video",
+      "description": "I contenuti del tuo percorso, divisi in moduli e sottomoduli.",
+      "breadcrumb": "Percorso di navigazione",
+      "latest": "Ultimo aggiunto",
+      "modules": "Moduli",
+      "modulesSummary": "{open} di {total} moduli sbloccati",
+      "emptyTitle": "Ancora nessun video",
+      "emptyDescription": "La tua coach sta preparando i contenuti del percorso. Torna presto a dare un'occhiata.",
+      "videoCount": "{count, plural, one {# video} other {# video}}",
+      "moduleSummaryWithSubs": "{submodules, plural, one {# sottomodulo} other {# sottomoduli}} · {videos, plural, one {# video} other {# video}}",
+      "newCount": "{count, plural, one {# nuovo} other {# nuovi}}",
+      "progressLabel": "Video visti in {module}",
+      "seenCount": "{seen} di {total} visti",
+      "locked": "Bloccato",
+      "notIncluded": "Non incluso nel tuo percorso",
+      "askCoach": "Chiedi alla coach come sbloccarlo",
+      "askCoachNoPhone": "Chiedi alla tua coach come sbloccarlo.",
+      "opensWhatsApp": " (si apre WhatsApp)",
+      "new": "Nuovo",
+      "seen": "Già visto",
+      "playing": "In riproduzione",
+      "submodules": "Sottomoduli",
+      "moduleVideos": "Video del modulo",
+      "moduleEmptyTitle": "Ancora nessun video in questo modulo",
+      "moduleEmptyDescription": "Quando la tua coach li aggiunge, li trovi qui.",
+      "filter": {
+        "label": "Filtra i video",
+        "all": "Tutti · {count}",
+        "toWatch": "Da guardare · {count}"
+      },
+      "allSeen": "Hai già guardato tutti i video di questo modulo.",
+      "seenHint": "La spunta indica i video che hai già guardato.",
+      "addedOn": "Aggiunto il {date}",
+      "minutes": "{count} min",
+      "next": "Video successivo",
+      "coachNote": "Nota della coach",
+      "inThisModule": "In questo modulo",
+      "search": {
+        "label": "Cerca un video",
+        "placeholder": "Cerca un video",
+        "submit": "Cerca",
+        "results": "{count, plural, =0 {Nessun video per «{query}»} one {# video per «{query}»} other {# video per «{query}»}}",
+        "emptyTitle": "Nessun video trovato",
+        "emptyDescription": "Prova con un'altra parola del titolo. La ricerca guarda solo i video dei moduli sbloccati.",
+        "clear": "Torna a tutti i moduli"
+      },
+      "player": {
+        "label": "Video: {title}",
+        "unavailable": "Non riusciamo a caricare il video. Controlla la connessione e ricarica la pagina.",
+        "resumedFrom": "Riprendi da {time}: riparte da dove eri rimasto.",
+        "restart": "Ricomincia dall'inizio"
+      },
+      "notFound": {
+        "title": "Video non trovato",
+        "description": "Questo contenuto non c'è o non fa parte del tuo percorso.",
+        "back": "Torna ai video"
+      }
     }
   }
 }

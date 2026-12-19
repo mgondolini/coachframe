@@ -378,3 +378,18 @@ export async function setClientAccountDisabled(
   await authRepository.setUserBanned(result.userId, disabled);
   return { ok: true };
 }
+
+/** Coach di riferimento del cliente che chiede, per "Chiedi alla coach" (V-03). */
+export async function getMyCoachContact(): Promise<{
+  firstName: string;
+  name: string;
+  phone: string | null;
+} | null> {
+  const coach = await clientsRepository.getMyCoachContact();
+  if (!coach) return null;
+  return {
+    firstName: coach.firstName,
+    name: fullName(coach.firstName, coach.lastName),
+    phone: coach.phone,
+  };
+}

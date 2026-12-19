@@ -1,3 +1,4 @@
+import { staffPhoneSchema } from "./profile.schema";
 import { describe, expect, it } from "vitest";
 
 import { addClientSchema, clientDetailsSchema } from "./clients.schema";
@@ -81,5 +82,14 @@ describe("clientDetailsSchema", () => {
     for (const birthDate of ["1988-02-30", "2999-01-01", "1899-12-31", "14/03/1988"]) {
       expect(clientDetailsSchema.safeParse({ ...base, birthDate }).success).toBe(false);
     }
+  });
+});
+
+describe("staffPhoneSchema", () => {
+  it("vuoto o null tolgono il cellulare, altrimenti lo normalizza", () => {
+    expect(staffPhoneSchema.parse({ phone: "  " })).toEqual({ phone: null });
+    expect(staffPhoneSchema.parse({ phone: null })).toEqual({ phone: null });
+    expect(staffPhoneSchema.parse({ phone: "333 123 4567" })).toEqual({ phone: "+393331234567" });
+    expect(staffPhoneSchema.safeParse({ phone: "12" }).success).toBe(false);
   });
 });
