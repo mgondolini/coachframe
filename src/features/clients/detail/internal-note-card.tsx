@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { NOTE_MAX_LENGTH } from "@/lib/constants";
+import { updateClientNoteAction } from "@/server/actions/clients.actions";
+
+import { DetailCard } from "./detail-card";
+import { useClientAction } from "./use-client-action";
+
+/** "Nota interna sul pacchetto" (A-04): la vedono solo le coach, mai il cliente. */
+export function InternalNoteCard({ clientId, note }: { clientId: string; note: string }) {
+  const [value, setValue] = useState(note);
+  const [saved, setSaved] = useState(note);
+  const { pending, run } = useClientAction();
+  // La nota salvata è cambiata (es. da un'altra coach): se non stai scrivendo, si aggiorna.
+  if (note !== saved) {
+    setSaved(note);
+    if (value === saved) setValue(note);
+  }
+  const changed = value !== note;
+  const tooLong = value.length > NOTE_MAX_LENGTH;
+
+  return (
+    <DetailCard title="Nota interna sul pacchetto">
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          run(() => updateClientNoteAction({ clientId, note: value }), "Nota salvata.");
+        }}
+      >
+        <Label htmlFor="nota-interna">Nota interna</Label>
+        <Textarea
+          id="nota-interna"
+          rows={4}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          aria-describedby="nota-interna-aiuto"
+          aria-invalid={tooLong || undefined}
+          placeholder="Es. pacchetto di 6 mesi, pagato fino a marzo."
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p id="nota-interna-aiuto" className="text-sm text-muted-foreground">
+            La vedono solo le coach, mai il cliente. {value.length}/{NOTE_MAX_LENGTH}
+          </p>
+          <Button type="submit" disabled={!changed || tooLong || pending}>
+            {pending ? "Salvataggio…" : "Salva nota"}
+          </Button>
+        </div>
+      </form>
+    </DetailCard>
+  );
+}

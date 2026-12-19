@@ -53,7 +53,10 @@ export type LoginResult =
 /** Login con email e password. Un account disattivato non ottiene la sessione (S-07). */
 export async function login(email: string, password: string): Promise<LoginResult> {
   const result = await authRepository.signInWithPassword(email, password);
-  if (!result.ok) return { ok: false, reason: "invalid_credentials" };
+  // Account disattivato dallo staff: bloccato anche in Supabase Auth (S-07).
+  if (!result.ok) {
+    return { ok: false, reason: result.reason === "banned" ? "disabled" : "invalid_credentials" };
+  }
 
   const profile = await profilesRepository.getProfileById(result.userId);
   if (!profile || profile.status !== "active") {

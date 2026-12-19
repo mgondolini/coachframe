@@ -32,3 +32,16 @@ export const avatarUploadSchema = z
     (file) => (AVATAR_UPLOAD_TYPES as readonly string[]).includes(file.type),
     "Usa un'immagine JPG o PNG.",
   );
+
+/** Nuova password dal link di WhatsApp (N-02). */
+export const inviteNewPasswordSchema = z
+  .object({
+    token: z.string().regex(INVITE_TOKEN_PATTERN),
+    password: newPasswordField,
+    confirm: z.string().min(1, "Ripeti la password."),
+  })
+  .refine((values) => values.password === values.confirm, {
+    path: ["confirm"],
+    message: "Le due password non coincidono.",
+  });
+export type InviteNewPasswordInput = z.input<typeof inviteNewPasswordSchema>;

@@ -82,10 +82,10 @@ test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, co
   await expect(clientPage.getByText("Chiedi alla tua coach un nuovo link.")).toBeVisible();
   await clientContext.close();
 
-  // 6. Nell'elenco della coach il cliente ora è Attivo.
+  // 6. Nell'elenco della coach il cliente ora è In percorso.
   await page.goto("/admin/clienti");
   const row = page.getByRole("row").filter({ hasText: "Giulia Bianchi" });
-  await expect(row.getByText("Attivo")).toBeVisible();
+  await expect(row.getByText("In percorso")).toBeVisible();
   await expect(row.getByText(email)).toBeVisible();
 });
 

@@ -18,6 +18,7 @@ export type InviteLookup = {
     email: string | null;
     account_status: string;
     user_id: string | null;
+    profile: { email: string } | null;
   };
 };
 
@@ -26,7 +27,11 @@ export async function findInviteByTokenHash(tokenHash: string): Promise<InviteLo
   const { data, error } = await supabase
     .from("client_invites")
     .select(
-      "expires_at, used_at, revoked_at, client:clients!client_invites_client_id_fkey (first_name, last_name, phone, email, account_status, user_id)",
+      `expires_at, used_at, revoked_at,
+      client:clients!client_invites_client_id_fkey (
+        first_name, last_name, phone, email, account_status, user_id,
+        profile:profiles!clients_user_id_fkey (email)
+      )`,
     )
     .eq("token_hash", tokenHash)
     .maybeSingle();
@@ -57,4 +62,17 @@ export async function activateInvite(input: {
     throw new Error(`Attivazione non riuscita: ${error.message}`);
   }
   return { ok: true };
+}
+
+/** Link per una nuova password (N-02): lo segna come usato e scrive lo storico. */
+export async function consumePasswordInvite(
+  tokenHash: string,
+): Promise<{ ok: true; userId: string } | { ok: false }> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.rpc("use_password_invite", { p_token_hash: tokenHash });
+  if (error) {
+    if (error.code === "P0001") return { ok: false };
+    throw new Error(`Uso del link non riuscito: ${error.message}`);
+  }
+  return { ok: true, userId: data };
 }

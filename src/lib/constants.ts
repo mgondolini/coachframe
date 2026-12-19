@@ -60,6 +60,30 @@ export const CLIENT_PHASE_LABELS: Record<ClientPhase, string> = {
   completed: "Concluso",
 };
 
+/**
+ * Stato del percorso nell'elenco clienti (A-01): la fase, oppure "In attesa di attivazione"
+ * finché il cliente non ha un account. È indipendente dallo stato dell'account (ST-01).
+ */
+export const CLIENT_JOURNEYS = ["in_progress", "awaiting", "paused", "completed"] as const;
+export type ClientJourney = (typeof CLIENT_JOURNEYS)[number];
+
+export const CLIENT_JOURNEY_LABELS: Record<ClientJourney, string> = {
+  in_progress: "In percorso",
+  awaiting: "In attesa di attivazione",
+  paused: "In pausa",
+  completed: "Concluso",
+};
+
+/** Valori del filtro ?stato= nell'indirizzo dell'elenco clienti. */
+export const CLIENT_JOURNEY_SLUGS: Record<ClientJourney, string> = {
+  in_progress: "in-percorso",
+  awaiting: "in-attesa",
+  paused: "in-pausa",
+  completed: "concluso",
+};
+
+export const NOTE_MAX_LENGTH = 5000;
+
 /** Giorni di validità del link di invito (N-02). */
 export const INVITE_VALIDITY_DAYS = 14;
 

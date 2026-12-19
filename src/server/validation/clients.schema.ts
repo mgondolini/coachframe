@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CLIENT_PHASES, NOTE_MAX_LENGTH } from "@/lib/constants";
 import { normalizePhone } from "@/lib/phone";
 import { emailField } from "@/server/validation/auth.schema";
 
@@ -35,3 +36,50 @@ export const newClientSchema = z.object({
 export type NewClientInput = z.input<typeof newClientSchema>;
 
 export const clientIdSchema = z.uuid();
+
+/** Data di nascita facoltativa, AAAA-MM-GG dal campo data: dal 1900 a oggi. */
+export const birthDateField = z
+  .string()
+  .trim()
+  .refine(
+    (value) => {
+      if (value === "") return true;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const date = new Date(`${value}T00:00:00Z`);
+      return (
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().startsWith(value) &&
+        value >= "1900-01-01" &&
+        value <= new Date().toISOString().slice(0, 10)
+      );
+    },
+    { message: "Controlla la data di nascita." },
+  )
+  .transform((value) => (value === "" ? null : value));
+
+/** "Modifica" nei Dati del cliente (A-04). */
+export const clientDetailsSchema = z.object({
+  clientId: z.uuid(),
+  firstName: firstNameField,
+  lastName: lastNameField,
+  phone: phoneField,
+  email: emailField.transform((value) => value.toLowerCase()),
+  birthDate: birthDateField,
+});
+export type ClientDetailsInput = z.input<typeof clientDetailsSchema>;
+export type ClientDetailsOutput = z.output<typeof clientDetailsSchema>;
+
+export const clientNoteSchema = z.object({
+  clientId: z.uuid(),
+  note: z.string().max(NOTE_MAX_LENGTH, `Usa al massimo ${NOTE_MAX_LENGTH} caratteri.`),
+});
+export type ClientNoteInput = z.input<typeof clientNoteSchema>;
+
+export const clientCoachSchema = z.object({ clientId: z.uuid(), coachId: z.uuid() });
+
+export const clientPhaseSchema = z.object({
+  clientId: z.uuid(),
+  phase: z.enum(CLIENT_PHASES),
+});
+
+export const clientAccountSchema = z.object({ clientId: z.uuid(), disabled: z.boolean() });

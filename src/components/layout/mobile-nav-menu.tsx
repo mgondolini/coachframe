@@ -17,7 +17,6 @@ import type { NavItem } from "./nav-types";
 
 /** Menu a tendina per gli schermi stretti, quando la barra laterale è nascosta. */
 export function MobileNavMenu({ items }: { items: NavItem[] }) {
-  const pathname = usePathname();
   if (items.length === 0) return null;
 
   return (
@@ -28,19 +27,28 @@ export function MobileNavMenu({ items }: { items: NavItem[] }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        {items.map((item) => (
-          <DropdownMenuItem key={item.href} asChild>
-            <Link
-              href={item.href}
-              aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
-              className="aria-[current=page]:font-semibold aria-[current=page]:text-brand [&_svg]:size-5"
-            >
-              {item.icon}
-              {item.label}
-            </Link>
-          </DropdownMenuItem>
-        ))}
+        <MobileNavItems items={items} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/** Le voci si montano solo a menu aperto: lì il percorso corrente è sempre disponibile. */
+function MobileNavItems({ items }: { items: NavItem[] }) {
+  const pathname = usePathname();
+  return items.map((item) => {
+    const active = item.exact ? pathname === item.href : isActivePath(pathname, item.href);
+    return (
+      <DropdownMenuItem key={item.href} asChild>
+        <Link
+          href={item.href}
+          aria-current={active ? "page" : undefined}
+          className="aria-[current=page]:font-semibold aria-[current=page]:text-brand [&_svg]:size-5"
+        >
+          {item.icon}
+          {item.label}
+        </Link>
+      </DropdownMenuItem>
+    );
+  });
 }

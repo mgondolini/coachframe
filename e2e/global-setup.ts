@@ -2,7 +2,13 @@ import { execFileSync } from "node:child_process";
 
 import { createClient } from "@supabase/supabase-js";
 
-import { E2E_INVITE_EMAIL_DOMAIN, E2E_PASSWORD, E2E_PHONE_PREFIX, E2E_USERS } from "./users";
+import {
+  E2E_ACTIVE_CLIENTS,
+  E2E_INVITE_EMAIL_DOMAIN,
+  E2E_PASSWORD,
+  E2E_PHONE_PREFIX,
+  E2E_USERS,
+} from "./users";
 
 /**
  * Prepara gli utenti dei test: l'admin con lo script create-admin (lo stesso della produzione),
@@ -48,7 +54,18 @@ export default async function globalSetup() {
     { env: { ...process.env, ADMIN_PASSWORD: E2E_PASSWORD }, stdio: "inherit" },
   );
 
-  for (const key of ["client", "disabled", "recovery", "profile"] as const) {
+  const keys = [
+    "client",
+    "disabled",
+    "recovery",
+    "profile",
+    "coach",
+    "detail",
+    "toggle",
+    "newPassword",
+  ] as const;
+  const ids: Partial<Record<(typeof keys)[number], string>> = {};
+  for (const key of keys) {
     const user = E2E_USERS[key];
     const { data, error } = await supabase.auth.admin.createUser({
       email: user.email,
@@ -57,8 +74,34 @@ export default async function globalSetup() {
       user_metadata: { first_name: user.firstName, last_name: "Test" },
     });
     if (error || !data.user) throw new Error(`Creazione di ${user.email}: ${error?.message}`);
+    ids[key] = data.user.id;
     if (key === "disabled") {
       await supabase.from("profiles").update({ status: "disabled" }).eq("id", data.user.id);
     }
+    if (key === "coach") {
+      await supabase.from("profiles").update({ role: "coach" }).eq("id", data.user.id);
+    }
+  }
+
+  // Clienti attivi con la scheda, seguiti dall'admin dei test.
+  const { data: admin } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("email", E2E_USERS.admin.email)
+    .single();
+  if (!admin) throw new Error("Admin dei test non trovato.");
+  for (const key of Object.keys(E2E_ACTIVE_CLIENTS) as (keyof typeof E2E_ACTIVE_CLIENTS)[]) {
+    const { error } = await supabase.from("clients").insert({
+      user_id: ids[key],
+      first_name: E2E_USERS[key].firstName,
+      last_name: "Test",
+      phone: E2E_ACTIVE_CLIENTS[key],
+      email: E2E_USERS[key].email,
+      account_status: "active",
+      phase: "in_progress",
+      activated_at: new Date().toISOString(),
+      coach_id: admin.id,
+    });
+    if (error) throw new Error(`Cliente ${E2E_USERS[key].email}: ${error.message}`);
   }
 }

@@ -42,7 +42,16 @@ export async function sendInvite(clientId: string, siteUrl: string): Promise<Sen
 }
 
 export type InvitePreview =
-  | { valid: true; firstName: string; lastName: string; phone: string; email: string }
+  | {
+      valid: true;
+      /** activation: primo accesso (N-07). password: nuovo link a un cliente attivo (N-02). */
+      kind: "activation";
+      firstName: string;
+      lastName: string;
+      phone: string;
+      email: string;
+    }
+  | { valid: true; kind: "password"; firstName: string; userId: string; email: string }
   | { valid: false };
 
 /** Dati precompilati della pagina di invito. Qualsiasi problema dà lo stesso esito (N-03). */
@@ -54,19 +63,32 @@ export async function previewInvite(token: string): Promise<InvitePreview> {
     getInviteState(
       { expiresAt: invite.expires_at, usedAt: invite.used_at, revokedAt: invite.revoked_at },
       new Date(),
-    ) !== "valid" ||
-    invite.client.account_status !== "invited" ||
-    invite.client.user_id
+    ) !== "valid"
   ) {
     return { valid: false };
   }
-  return {
-    valid: true,
-    firstName: invite.client.first_name,
-    lastName: invite.client.last_name,
-    phone: invite.client.phone,
-    email: invite.client.email ?? "",
-  };
+
+  const { client } = invite;
+  if (client.account_status === "invited" && !client.user_id) {
+    return {
+      valid: true,
+      kind: "activation",
+      firstName: client.first_name,
+      lastName: client.last_name,
+      phone: client.phone,
+      email: client.email ?? "",
+    };
+  }
+  if (client.account_status === "active" && client.user_id && client.profile) {
+    return {
+      valid: true,
+      kind: "password",
+      firstName: client.first_name,
+      userId: client.user_id,
+      email: client.profile.email,
+    };
+  }
+  return { valid: false };
 }
 
 export type AcceptInviteOutcome =
@@ -87,7 +109,8 @@ export async function acceptInvite(input: {
   avatarType: string;
 }): Promise<AcceptInviteOutcome> {
   const preview = await previewInvite(input.token);
-  if (!preview.valid) return { ok: false, reason: "invalid_invite" };
+  if (!preview.valid || preview.kind !== "activation")
+    return { ok: false, reason: "invalid_invite" };
 
   const created = await authRepository.createConfirmedUser({
     email: input.email,
@@ -130,4 +153,30 @@ export async function acceptInvite(input: {
 async function rollback(userId: string, avatarPath: string | null) {
   if (avatarPath) await avatarsRepository.removeAvatarAsAdmin(avatarPath);
   await authRepository.deleteUser(userId);
+}
+
+export type ResetPasswordOutcome =
+  { ok: true; email: string } | { ok: false; reason: "invalid_invite" | "weak_password" };
+
+/**
+ * Nuova password dal link di WhatsApp (N-02), per chi l'ha dimenticata e non riceve email.
+ * Prima la password (se è rifiutata il link resta valido per riprovare), poi il link si
+ * segna come usato, con l'evento nello storico.
+ */
+export async function resetPasswordWithInvite(input: {
+  token: string;
+  password: string;
+}): Promise<ResetPasswordOutcome> {
+  const preview = await previewInvite(input.token);
+  if (!preview.valid || preview.kind !== "password") return { ok: false, reason: "invalid_invite" };
+
+  const updated = await authRepository.setUserPassword(preview.userId, input.password);
+  if (!updated.ok) {
+    if (updated.reason === "weak_password") return { ok: false, reason: "weak_password" };
+    throw new Error("Impostazione della nuova password non riuscita.");
+  }
+
+  const consumed = await invitesRepository.consumePasswordInvite(hashInviteToken(input.token));
+  if (!consumed.ok) return { ok: false, reason: "invalid_invite" };
+  return { ok: true, email: preview.email };
 }

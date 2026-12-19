@@ -7,7 +7,15 @@ import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import * as clientsService from "@/server/services/clients.service";
 import * as invitesService from "@/server/services/invites.service";
-import { clientIdSchema, newClientSchema } from "@/server/validation/clients.schema";
+import {
+  clientAccountSchema,
+  clientCoachSchema,
+  clientDetailsSchema,
+  clientIdSchema,
+  clientNoteSchema,
+  clientPhaseSchema,
+  newClientSchema,
+} from "@/server/validation/clients.schema";
 
 function siteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -54,10 +62,104 @@ export async function sendInviteAction(
     return fail(
       result.reason === "not_found"
         ? "Cliente non trovato."
-        : "Questo cliente ha già un account: non serve un nuovo invito.",
+        : "L'account è disattivato: riattivalo prima di mandare un nuovo link.",
     );
   }
 
-  revalidatePath("/admin/clienti");
+  refreshClient(parsed.data);
   return ok({ whatsAppUrl: result.whatsAppUrl });
+}
+
+// ---------------------------------------------------------------------------
+// Scheda cliente (A-04, A-05): ogni azione scrive lo storico e aggiorna la pagina.
+// ---------------------------------------------------------------------------
+
+function refreshClient(clientId: string) {
+  revalidatePath("/admin/clienti");
+  revalidatePath(`/admin/clienti/${clientId}`);
+}
+
+const NOT_ALLOWED = "Questa modifica non è possibile per questo cliente. Aggiorna la pagina.";
+
+/** "Modifica" nei Dati del cliente. */
+export async function updateClientDetailsAction(input: unknown): Promise<ActionResult> {
+  await requireUser(STAFF_ROLES);
+  const parsed = clientDetailsSchema.safeParse(input);
+  if (!parsed.success) return fail("Controlla i campi evidenziati e riprova.");
+
+  const result = await clientsService.updateClientDetails(parsed.data);
+  if (!result.ok) {
+    switch (result.reason) {
+      case "phone_taken":
+        return fail("Esiste già un cliente con questo cellulare.");
+      case "not_found":
+        return fail("Cliente non trovato.");
+      default:
+        return fail("Controlla i campi e riprova.");
+    }
+  }
+  refreshClient(parsed.data.clientId);
+  return ok();
+}
+
+/** Nota interna sul pacchetto: la vedono solo le coach. */
+export async function updateClientNoteAction(input: unknown): Promise<ActionResult> {
+  await requireUser(STAFF_ROLES);
+  const parsed = clientNoteSchema.safeParse(input);
+  if (!parsed.success) return fail("La nota è troppo lunga.");
+
+  const result = await clientsService.updateClientNote(parsed.data.clientId, parsed.data.note);
+  if (!result.ok) return fail("Cliente non trovato.");
+  refreshClient(parsed.data.clientId);
+  return ok();
+}
+
+/** "Cambia coach": solo l'admin (ST-05). */
+export async function changeClientCoachAction(input: unknown): Promise<ActionResult> {
+  const user = await requireUser(STAFF_ROLES);
+  const parsed = clientCoachSchema.safeParse(input);
+  if (!parsed.success) return fail("Scegli una coach.");
+
+  const result = await clientsService.changeClientCoach(
+    user,
+    parsed.data.clientId,
+    parsed.data.coachId,
+  );
+  if (!result.ok) {
+    return fail(
+      result.reason === "not_allowed"
+        ? "La coach di riferimento la cambia solo l'admin."
+        : "Scegli una coach del team attiva.",
+    );
+  }
+  refreshClient(parsed.data.clientId);
+  return ok();
+}
+
+/** "Metti in pausa", "Riprendi", "Concludi percorso". */
+export async function setClientPhaseAction(input: unknown): Promise<ActionResult> {
+  await requireUser(STAFF_ROLES);
+  const parsed = clientPhaseSchema.safeParse(input);
+  if (!parsed.success) return fail("Fase non valida.");
+
+  const result = await clientsService.setClientPhase(parsed.data.clientId, parsed.data.phase);
+  if (!result.ok) return fail(NOT_ALLOWED);
+  refreshClient(parsed.data.clientId);
+  return ok();
+}
+
+/** "Disattiva account" e "Riattiva account" (S-07). */
+export async function setClientAccountAction(input: unknown): Promise<ActionResult> {
+  const user = await requireUser(STAFF_ROLES);
+  const parsed = clientAccountSchema.safeParse(input);
+  if (!parsed.success) return fail("Richiesta non valida.");
+
+  const result = await clientsService.setClientAccountDisabled(
+    user,
+    parsed.data.clientId,
+    parsed.data.disabled,
+  );
+  if (!result.ok) return fail(NOT_ALLOWED);
+  refreshClient(parsed.data.clientId);
+  return ok();
 }

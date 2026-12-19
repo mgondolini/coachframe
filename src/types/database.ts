@@ -170,15 +170,33 @@ isOneToOne: true
             "activate_client_invite":
 { Args: { "p_avatar_path": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string,"p_user_id": string }; Returns: string
                            },
+"change_client_coach":
+{ Args: { "p_client_id": string,"p_coach_id": string }; Returns: undefined
+                           },
 "create_client":
 { Args: { "p_coach_id": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_phone": string }; Returns: string
                            },
 "create_client_invite":
 { Args: { "p_client_id": string,"p_expires_at": string,"p_token_hash": string }; Returns: undefined
+                           },
+"set_client_account_disabled":
+{ Args: { "p_actor_id": string,"p_client_id": string,"p_disabled": boolean }; Returns: string
+                           },
+"set_client_phase":
+{ Args: { "p_client_id": string,"p_phase": Database["public"]['Enums']["client_phase"] }; Returns: undefined
+                           },
+"update_client_details":
+{ Args: { "p_birth_date": string,"p_client_id": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_phone": string }; Returns: undefined
+                           },
+"update_client_note":
+{ Args: { "p_client_id": string,"p_note": string }; Returns: undefined
+                           },
+"use_password_invite":
+{ Args: { "p_token_hash": string }; Returns: string
                            }
           }
           Enums: {
-            "account_status": "active"|"disabled","client_account_status": "to_invite"|"invited"|"active"|"disabled","client_event_type": "created"|"invite_sent"|"activated"|"phase_changed"|"coach_changed"|"module_unlocked"|"module_locked","client_phase": "in_progress"|"paused"|"completed","user_role": "admin"|"coach"|"client"
+            "account_status": "active"|"disabled","client_account_status": "to_invite"|"invited"|"active"|"disabled","client_event_type": "created"|"invite_sent"|"activated"|"phase_changed"|"coach_changed"|"module_unlocked"|"module_locked"|"details_updated"|"note_updated"|"account_disabled"|"account_enabled"|"password_reset","client_phase": "in_progress"|"paused"|"completed","user_role": "admin"|"coach"|"client"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -294,7 +312,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_status": ["active", "disabled"],"client_account_status": ["to_invite", "invited", "active", "disabled"],"client_event_type": ["created", "invite_sent", "activated", "phase_changed", "coach_changed", "module_unlocked", "module_locked"],"client_phase": ["in_progress", "paused", "completed"],"user_role": ["admin", "coach", "client"]
+            "account_status": ["active", "disabled"],"client_account_status": ["to_invite", "invited", "active", "disabled"],"client_event_type": ["created", "invite_sent", "activated", "phase_changed", "coach_changed", "module_unlocked", "module_locked", "details_updated", "note_updated", "account_disabled", "account_enabled", "password_reset"],"client_phase": ["in_progress", "paused", "completed"],"user_role": ["admin", "coach", "client"]
           }
         }
 } as const

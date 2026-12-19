@@ -7,6 +7,18 @@ export const E2E_USERS = {
   disabled: { email: "disattivato.e2e@coachframe.test", firstName: "Dario" },
   recovery: { email: "recupero.e2e@coachframe.test", firstName: "Rita" },
   profile: { email: "profilo.e2e@coachframe.test", firstName: "Paola" },
+  coach: { email: "coach.e2e@coachframe.test", firstName: "Cora" },
+  // Clienti attivi con la loro scheda, uno per test: i test girano in parallelo.
+  detail: { email: "scheda.e2e@coachframe.test", firstName: "Sofia" },
+  toggle: { email: "sospesa.e2e@coachframe.test", firstName: "Dora" },
+  newPassword: { email: "nuovapassword.e2e@coachframe.test", firstName: "Nadia" },
+} as const;
+
+/** Clienti attivi creati da global-setup, con il cellulare nel prefisso dei test. */
+export const E2E_ACTIVE_CLIENTS = {
+  detail: "+393990000001",
+  toggle: "+393990000002",
+  newPassword: "+393990000003",
 } as const;
 
 /** Mailpit di Supabase locale: raccoglie le email inviate in sviluppo e in CI. */

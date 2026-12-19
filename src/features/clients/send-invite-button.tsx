@@ -14,6 +14,8 @@ type SendInviteButtonProps = {
   clientName: string;
   /** Già invitato: il pulsante crea un nuovo link e annulla il precedente. */
   resend?: boolean;
+  /** Testo al posto di quello predefinito (es. "Invia nuovo link su WhatsApp"). */
+  label?: string;
   size?: "default" | "sm" | "lg";
 };
 
@@ -25,6 +27,7 @@ export function SendInviteButton({
   clientId,
   clientName,
   resend = false,
+  label,
   size = "default",
 }: SendInviteButtonProps) {
   const router = useRouter();
@@ -51,7 +54,9 @@ export function SendInviteButton({
     <span className="inline-flex flex-col items-start gap-1">
       <Button type="button" size={size} disabled={pending} onClick={handleClick}>
         <MessageCircle aria-hidden data-icon="inline-start" />
-        {pending ? "Preparazione…" : resend ? "Invia nuovo link" : "Invia invito su WhatsApp"}
+        {pending
+          ? "Preparazione…"
+          : (label ?? (resend ? "Invia nuovo link" : "Invia invito su WhatsApp"))}
       </Button>
       {fallbackUrl ? (
         <a

@@ -1,22 +1,33 @@
-import { format } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { it } from "date-fns/locale";
+import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
-import { formatPhone } from "@/lib/phone";
 import type { ClientListItem } from "@/server/services/clients.service";
 
+import { ClientJourneyBadge } from "./client-journey-badge";
 import { ClientStatusBadge } from "./client-status-badge";
 import { SendInviteButton } from "./send-invite-button";
 
-function formatDate(value: string | null): string {
-  return value ? format(new Date(value), "d MMM yyyy", { locale: it }) : "—";
+function formatDate(value: string): string {
+  return format(new Date(value), "d MMM yyyy", { locale: it });
 }
 
-/** Elenco clienti (A-01, prima versione): persona, cellulare, coach, stato e invito. */
+function activationNote(client: ClientListItem): string {
+  if (!client.activatedAt) return "Non attivato";
+  if (isSameDay(new Date(client.activatedAt), new Date(client.createdAt))) return "Attivato subito";
+  return `Attivato il ${format(new Date(client.activatedAt), "d MMM", { locale: it })}`;
+}
+
+/**
+ * Elenco clienti (A-01): persona, registrazione e attivazione, coach di riferimento, stato
+ * del percorso. Moduli e video visti arrivano con la fase 2.
+ */
 export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
-      <table className="w-full min-w-[760px] text-left text-base">
+      <table className="w-full min-w-[820px] text-left text-base">
         <caption className="sr-only">Clienti</caption>
         <thead className="border-b bg-muted text-sm text-muted-foreground">
           <tr>
@@ -24,16 +35,13 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
               Persona
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Cellulare
+              Registrazione
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Coach di riferimento
+              Coach
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Stato
-            </th>
-            <th scope="col" className="px-4 py-3 font-medium">
-              Ultimo invito
+              Percorso
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
               <span className="sr-only">Azioni</span>
@@ -54,23 +62,46 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
                   </div>
                 </div>
               </td>
-              <td className="px-4 py-3 whitespace-nowrap">{formatPhone(client.phone)}</td>
-              <td className="px-4 py-3">{client.coachName}</td>
+              <td className="px-4 py-3 whitespace-nowrap">
+                <div className="flex flex-col">
+                  <span>{formatDate(client.createdAt)}</span>
+                  <span className="text-sm text-muted-foreground">{activationNote(client)}</span>
+                </div>
+              </td>
               <td className="px-4 py-3">
-                <ClientStatusBadge status={client.status} />
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                {formatDate(client.lastInviteSentAt)}
-              </td>
-              <td className="px-4 py-3 text-right">
-                {client.canInvite ? (
-                  <SendInviteButton
-                    clientId={client.id}
-                    clientName={client.fullName}
-                    resend={client.status !== "to_invite"}
-                    size="sm"
+                <div className="flex items-center gap-2">
+                  <UserAvatar
+                    name={client.coachName}
+                    imageUrl={client.coachAvatarUrl}
+                    className="size-8"
                   />
-                ) : null}
+                  <span>{client.coachName}</span>
+                </div>
+              </td>
+              <td className="px-4 py-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <ClientJourneyBadge journey={client.journey} />
+                  {client.journey === "awaiting" || client.status === "disabled" ? (
+                    <ClientStatusBadge status={client.status} />
+                  ) : null}
+                </div>
+              </td>
+              <td className="px-4 py-3">
+                <div className="flex items-center justify-end gap-2">
+                  {client.awaitingActivation ? (
+                    <SendInviteButton
+                      clientId={client.id}
+                      clientName={client.fullName}
+                      resend={client.status !== "to_invite"}
+                      size="sm"
+                    />
+                  ) : null}
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`/admin/clienti/${client.id}`}>
+                      Apri<span className="sr-only"> la scheda di {client.fullName}</span>
+                    </Link>
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}

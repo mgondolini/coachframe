@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -18,10 +19,27 @@ type NavLinkProps = {
   variant?: "sidebar" | "bottom";
 };
 
-export function NavLink({ item, variant = "sidebar" }: NavLinkProps) {
-  const pathname = usePathname();
-  const active = item.exact ? pathname === item.href : isActivePath(pathname, item.href);
+/**
+ * Voce di menu evidenziata quando è la pagina corrente. Il percorso è un dato della richiesta
+ * nelle pagine dinamiche (es. /admin/clienti/[id]): finché non c'è, la voce è senza evidenza.
+ */
+export function NavLink(props: NavLinkProps) {
+  return (
+    <Suspense fallback={<NavLinkView {...props} active={false} />}>
+      <ActiveNavLink {...props} />
+    </Suspense>
+  );
+}
 
+function ActiveNavLink(props: NavLinkProps) {
+  const pathname = usePathname();
+  const active = props.item.exact
+    ? pathname === props.item.href
+    : isActivePath(pathname, props.item.href);
+  return <NavLinkView {...props} active={active} />;
+}
+
+function NavLinkView({ item, variant = "sidebar", active }: NavLinkProps & { active: boolean }) {
   return (
     <Link
       href={item.href}

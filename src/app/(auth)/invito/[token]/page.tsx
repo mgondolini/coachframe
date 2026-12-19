@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthHeading } from "@/features/auth/auth-heading";
 import { AcceptInviteForm } from "@/features/invites/accept-invite-form";
+import { InvitePasswordForm } from "@/features/invites/invite-password-form";
 import { INVALID_INVITE_MESSAGE } from "@/lib/constants";
 import { previewInvite } from "@/server/services/invites.service";
 import { getAppName } from "@/server/services/settings.service";
@@ -32,6 +33,18 @@ async function Invite({ params }: Pick<PageProps<"/invito/[token]">, "params">) 
   const { token } = await params;
   const [preview, appName] = await Promise.all([previewInvite(token), getAppName()]);
   if (!preview.valid) return <InvalidInvite />;
+
+  if (preview.kind === "password") {
+    return (
+      <>
+        <AuthHeading
+          title="Scegli una nuova password"
+          description={`Ciao ${preview.firstName}, la tua coach ti ha mandato questo link per entrare di nuovo in ${appName}. Scegli la password che userai d'ora in poi.`}
+        />
+        <InvitePasswordForm token={token} email={preview.email} />
+      </>
+    );
+  }
 
   return (
     <>

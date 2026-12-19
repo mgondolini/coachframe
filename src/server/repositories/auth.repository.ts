@@ -7,12 +7,15 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** Accesso a Supabase Auth con la sessione dell'utente (cookie). */
 
-export type SignInResult = { ok: true; userId: string } | { ok: false };
+export type SignInResult =
+  { ok: true; userId: string } | { ok: false; reason: "invalid_credentials" | "banned" };
 
 export async function signInWithPassword(email: string, password: string): Promise<SignInResult> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) return { ok: false };
+  // Supabase controlla prima la password: "banned" arriva solo con le credenziali giuste.
+  if (error?.code === "user_banned") return { ok: false, reason: "banned" };
+  if (error || !data.user) return { ok: false, reason: "invalid_credentials" };
   return { ok: true, userId: data.user.id };
 }
 
@@ -110,5 +113,31 @@ export async function updateEmail(email: string, redirectTo: string): Promise<Up
   if (!error) return { ok: true };
   if (error.code === "email_exists") return { ok: false, reason: "email_exists" };
   if (error.code === "same_email") return { ok: false, reason: "same_email" };
+  return { ok: false, reason: "unknown" };
+}
+
+/**
+ * Blocca o sblocca l'utente in Supabase Auth (S-07): da bloccato non apre sessioni nuove e
+ * non rinnova quelle aperte. Il blocco dura finché lo staff non riattiva l'account.
+ */
+export async function setUserBanned(userId: string, banned: boolean): Promise<void> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.auth.admin.updateUserById(userId, {
+    ban_duration: banned ? "876000h" : "none",
+  });
+  if (error) throw new Error(`Blocco dell'utente non riuscito: ${error.message}`);
+}
+
+export type SetPasswordResult = { ok: true } | { ok: false; reason: "weak_password" | "unknown" };
+
+/** Nuova password scelta dal link di WhatsApp (N-02). Secret key. */
+export async function setUserPassword(
+  userId: string,
+  password: string,
+): Promise<SetPasswordResult> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.auth.admin.updateUserById(userId, { password });
+  if (!error) return { ok: true };
+  if (error.code === "weak_password") return { ok: false, reason: "weak_password" };
   return { ok: false, reason: "unknown" };
 }

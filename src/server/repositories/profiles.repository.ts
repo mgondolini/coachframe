@@ -48,3 +48,17 @@ export async function listActiveStaff(): Promise<
   if (error) throw new Error(`Lettura del team non riuscita: ${error.message}`);
   return data;
 }
+
+/** Nomi di più persone (es. coach citate nello storico), anche se non più attive. */
+export async function getProfileNames(
+  ids: string[],
+): Promise<Pick<ProfileRow, "id" | "first_name" | "last_name">[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, first_name, last_name")
+    .in("id", ids);
+  if (error) throw new Error(`Lettura dei profili non riuscita: ${error.message}`);
+  return data;
+}
