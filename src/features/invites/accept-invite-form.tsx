@@ -18,11 +18,19 @@ import { type AcceptInviteInput, acceptInviteSchema } from "@/server/validation/
 type AcceptInviteFormProps = {
   token: string;
   firstName: string;
+  lastName: string;
   phone: string;
+  email: string;
 };
 
 /** Registrazione dal link di invito: dati del profilo, foto, email e password. */
-export function AcceptInviteForm({ token, firstName, phone }: AcceptInviteFormProps) {
+export function AcceptInviteForm({
+  token,
+  firstName,
+  lastName,
+  phone,
+  email,
+}: AcceptInviteFormProps) {
   const [avatar, setAvatar] = useState<Blob | null>(null);
   const [avatarError, setAvatarError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -33,7 +41,7 @@ export function AcceptInviteForm({ token, firstName, phone }: AcceptInviteFormPr
     formState: { errors },
   } = useForm<AcceptInviteInput>({
     resolver: zodResolver(acceptInviteSchema),
-    defaultValues: { token, firstName, lastName: "", email: "", password: "", confirm: "" },
+    defaultValues: { token, firstName, lastName, email, password: "", confirm: "" },
   });
 
   const onSubmit = handleSubmit(
@@ -96,7 +104,7 @@ export function AcceptInviteForm({ token, firstName, phone }: AcceptInviteFormPr
         type="email"
         autoComplete="email"
         inputMode="email"
-        hint="La userai per entrare e per recuperare la password."
+        hint="La userai per entrare e per recuperare la password. Se serve, correggila."
         error={errors.email?.message}
         {...register("email")}
       />

@@ -11,7 +11,14 @@ export type InviteLookup = {
   expires_at: string;
   used_at: string | null;
   revoked_at: string | null;
-  client: { first_name: string; phone: string; account_status: string; user_id: string | null };
+  client: {
+    first_name: string;
+    last_name: string;
+    phone: string;
+    email: string | null;
+    account_status: string;
+    user_id: string | null;
+  };
 };
 
 export async function findInviteByTokenHash(tokenHash: string): Promise<InviteLookup | null> {
@@ -19,7 +26,7 @@ export async function findInviteByTokenHash(tokenHash: string): Promise<InviteLo
   const { data, error } = await supabase
     .from("client_invites")
     .select(
-      "expires_at, used_at, revoked_at, client:clients!client_invites_client_id_fkey (first_name, phone, account_status, user_id)",
+      "expires_at, used_at, revoked_at, client:clients!client_invites_client_id_fkey (first_name, last_name, phone, email, account_status, user_id)",
     )
     .eq("token_hash", tokenHash)
     .maybeSingle();
@@ -33,6 +40,7 @@ export async function activateInvite(input: {
   userId: string;
   firstName: string;
   lastName: string;
+  email: string;
   avatarPath: string;
 }): Promise<{ ok: true } | { ok: false; reason: "invalid_invite" }> {
   const supabase = createSupabaseAdminClient();
@@ -41,6 +49,7 @@ export async function activateInvite(input: {
     p_user_id: input.userId,
     p_first_name: input.firstName,
     p_last_name: input.lastName,
+    p_email: input.email,
     p_avatar_path: input.avatarPath,
   });
   if (error) {

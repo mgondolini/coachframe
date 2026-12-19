@@ -13,25 +13,32 @@ function siteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
 
-/** "Invita cliente" (A-02): crea il cliente. L'invito su WhatsApp è il passo successivo. */
-export async function createClientAction(
+/**
+ * "Invita cliente" (A-02, N-01): crea il cliente e prepara subito il link di invito.
+ * Se il cliente è salvato ma il link non si crea, whatsAppUrl è null: si rimanda dalla lista.
+ */
+export async function createClientAndInviteAction(
   input: unknown,
-): Promise<ActionResult<{ id: string; firstName: string }>> {
+): Promise<ActionResult<{ firstName: string; whatsAppUrl: string | null }>> {
   const user = await requireUser(STAFF_ROLES);
   const parsed = newClientSchema.safeParse(input);
   if (!parsed.success) return fail("Controlla i campi evidenziati e riprova.");
 
-  const result = await clientsService.createClient(user, parsed.data);
-  if (!result.ok) {
+  const created = await clientsService.createClient(user, parsed.data);
+  if (!created.ok) {
     return fail(
-      result.reason === "phone_taken"
+      created.reason === "phone_taken"
         ? "Esiste già un cliente con questo cellulare."
         : "Scegli una coach di riferimento valida.",
     );
   }
 
+  const invite = await invitesService.sendInvite(created.id, siteUrl());
   revalidatePath("/admin/clienti");
-  return ok({ id: result.id, firstName: parsed.data.firstName });
+  return ok({
+    firstName: parsed.data.firstName,
+    whatsAppUrl: invite.ok ? invite.whatsAppUrl : null,
+  });
 }
 
 /** "Invia invito su WhatsApp" (N-01, N-02): nuovo link e link wa.me da aprire. */

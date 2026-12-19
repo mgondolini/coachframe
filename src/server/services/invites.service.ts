@@ -41,7 +41,9 @@ export async function sendInvite(clientId: string, siteUrl: string): Promise<Sen
   };
 }
 
-export type InvitePreview = { valid: true; firstName: string; phone: string } | { valid: false };
+export type InvitePreview =
+  | { valid: true; firstName: string; lastName: string; phone: string; email: string }
+  | { valid: false };
 
 /** Dati precompilati della pagina di invito. Qualsiasi problema dà lo stesso esito (N-03). */
 export async function previewInvite(token: string): Promise<InvitePreview> {
@@ -58,7 +60,13 @@ export async function previewInvite(token: string): Promise<InvitePreview> {
   ) {
     return { valid: false };
   }
-  return { valid: true, firstName: invite.client.first_name, phone: invite.client.phone };
+  return {
+    valid: true,
+    firstName: invite.client.first_name,
+    lastName: invite.client.last_name,
+    phone: invite.client.phone,
+    email: invite.client.email ?? "",
+  };
 }
 
 export type AcceptInviteOutcome =
@@ -104,6 +112,7 @@ export async function acceptInvite(input: {
       userId: created.userId,
       firstName: input.firstName,
       lastName: input.lastName,
+      email: input.email,
       avatarPath,
     });
     if (!activated.ok) {
