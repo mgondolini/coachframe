@@ -5,9 +5,9 @@ import type { ClientAccountStatus } from "@/lib/constants";
 import { relativeDay } from "@/lib/dates";
 import { setClientAccountAction } from "@/server/actions/clients.actions";
 
-import { ConfirmButton } from "./confirm-button";
+import { ConfirmButton } from "@/components/confirm-button";
 import { DetailCard, DetailList } from "./detail-card";
-import { useClientAction } from "./use-client-action";
+import { useServerAction } from "@/components/use-server-action";
 import { useFormatter, useTranslations } from "next-intl";
 
 type AccountCardProps = {
@@ -30,7 +30,7 @@ export function AccountCard({
 }: AccountCardProps) {
   const t = useTranslations("clients.account");
   const format = useFormatter();
-  const { pending, run } = useClientAction();
+  const { pending, run } = useServerAction();
   const now = new Date();
 
   function lastSeen(value: string): string {

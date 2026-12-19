@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
-import { Brand } from "@/components/layout/brand";
+import { Brand, BrandSkeleton } from "@/components/layout/brand";
 import { NavLink } from "@/components/layout/nav-link";
 import type { NavItem } from "@/components/layout/nav-types";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
@@ -29,14 +29,18 @@ export function ClienteShell({ items, account, accountCompact, children }: Clien
     <div className="flex min-h-dvh flex-1">
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 lg:flex">
-        <Brand href="/app" />
+        <Suspense fallback={<BrandSkeleton />}>
+          <Brand href="/app" />
+        </Suspense>
         <SidebarNav items={items} label={t("mainMenu")} />
         {account ? <div className="mt-auto border-t pt-4">{account}</div> : null}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:hidden">
-          <Brand href="/app" />
+          <Suspense fallback={<BrandSkeleton />}>
+            <Brand href="/app" />
+          </Suspense>
           {accountCompact}
         </header>
         <main

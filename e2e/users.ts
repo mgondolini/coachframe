@@ -13,7 +13,15 @@ export const E2E_USERS = {
   toggle: { email: "sospesa.e2e@coachframe.test", firstName: "Dora" },
   newPassword: { email: "nuovapassword.e2e@coachframe.test", firstName: "Nadia" },
   emailChange: { email: "cambioemail.e2e@coachframe.test", firstName: "Elena" },
+  // Coach del Team (ST-06): una senza clienti da disattivare, una con un cliente di riferimento.
+  freeCoach: { email: "coachlibera.e2e@coachframe.test", firstName: "Lia" },
+  busyCoach: { email: "coachoccupata.e2e@coachframe.test", firstName: "Bice" },
 } as const;
+
+/** Coach del Team creati da global-setup. */
+export const E2E_TEAM_COACHES = ["freeCoach", "busyCoach"] as const;
+/** Cliente senza account seguito da busyCoach. */
+export const E2E_BUSY_COACH_CLIENT_PHONE = "+393990000005";
 
 /** Clienti attivi creati da global-setup, con il cellulare nel prefisso dei test. */
 export const E2E_ACTIVE_CLIENTS = {

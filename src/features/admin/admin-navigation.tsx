@@ -1,4 +1,4 @@
-import { House, Users } from "lucide-react";
+import { House, Settings, UsersRound, Users } from "lucide-react";
 
 import type { NavEntry } from "@/components/layout/nav-types";
 
@@ -9,4 +9,10 @@ import type { NavEntry } from "@/components/layout/nav-types";
 export const ADMIN_NAV: NavEntry[] = [
   { href: "/admin", labelKey: "home", icon: <House />, exact: true },
   { href: "/admin/clienti", labelKey: "clients", icon: <Users /> },
+];
+
+/** Voci solo per l'admin (A-13, A-15). */
+export const ADMIN_ONLY_NAV: NavEntry[] = [
+  { href: "/admin/team", labelKey: "team", icon: <UsersRound /> },
+  { href: "/admin/impostazioni", labelKey: "settings", icon: <Settings /> },
 ];

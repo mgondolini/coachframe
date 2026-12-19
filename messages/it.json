@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Coachframe",
     "loading": "Caricamento in corso…",
     "errorState": {
       "title": "Qualcosa non ha funzionato",
@@ -41,7 +40,9 @@
     "openMenu": "Apri il menu",
     "items": {
       "home": "Home",
-      "clients": "Clienti"
+      "clients": "Clienti",
+      "team": "Team",
+      "settings": "Impostazioni studio"
     },
     "account": {
       "label": "Account di {name}",
@@ -123,7 +124,9 @@
     "phoneInvalid": "Controlla il numero: es. 333 123 4567 oppure +41 79 123 45 67.",
     "birthDateInvalid": "Controlla la data di nascita.",
     "noteTooLong": "Usa al massimo {noteMax} caratteri.",
-    "avatarInvalid": "Controlla l'immagine del profilo."
+    "avatarInvalid": "Controlla l'immagine del profilo.",
+    "appNameRequired": "Inserisci il nome dell'app.",
+    "appNameTooLong": "Usa al massimo 30 caratteri."
   },
   "auth": {
     "errors": {
@@ -177,7 +180,10 @@
       "phoneHint": "L'ha inserito la tua coach: per cambiarlo scrivile.",
       "emailHint": "La userai per entrare e per recuperare la password. Se serve, correggila.",
       "submit": "Attiva il mio account",
-      "submitting": "Attivazione in corso…"
+      "submitting": "Attivazione in corso…",
+      "staffDescription": "Completa il tuo profilo e scegli email e password: le userai per entrare nell'area del team.",
+      "staffPhoneHint": "L'ha inserito l'admin: per cambiarlo scrivile.",
+      "staffEmailHint": "La userai per entrare e per recuperare la password."
     },
     "invalidTitle": "Link non valido"
   },
@@ -413,11 +419,12 @@
     "home": "Home",
     "profile": "Profilo",
     "invite": "Attiva il tuo account",
-    "appTitle": "Coachframe",
-    "titleTemplate": "%s · Coachframe",
+    "titleTemplate": "%s · {appName}",
     "description": "Il tuo percorso di coaching di marketing e vendite.",
     "clients": "Clienti",
-    "clientDetail": "Scheda cliente"
+    "clientDetail": "Scheda cliente",
+    "team": "Team",
+    "settings": "Impostazioni studio"
   },
   "home": {
     "client": {
@@ -441,6 +448,67 @@
       "admin": "Admin",
       "coach": "Coach",
       "client": "Cliente"
+    },
+    "errors": {
+      "phoneTaken": "C'è già un invito aperto per questo cellulare.",
+      "notAllowed": "Questa operazione la può fare solo l'admin.",
+      "inviteNotFound": "Questo invito non c'è più. Aggiorna la pagina.",
+      "hasClients": "Prima riassegna i suoi clienti a un'altra coach: poi potrai disattivarla.",
+      "self": "Non puoi disattivare il tuo account.",
+      "memberNotFound": "Persona del team non trovata."
+    },
+    "title": "Team",
+    "description": "Le coach che seguono i clienti. Ogni cliente ha una coach di riferimento, che scegli dalla sua scheda.",
+    "sharedNote": "I clienti sono condivisi: ogni coach li vede e li gestisce tutti. Il numero indica di quanti è coach di riferimento. Per disattivare una coach, prima riassegna i suoi clienti.",
+    "invite": {
+      "open": "Invita una coach",
+      "title": "Invita una coach",
+      "description": "Le mandiamo su WhatsApp un link personale, valido {days} giorni. Si registra con email, password e foto.",
+      "phoneHint": "Il numero su cui riceve il link su WhatsApp.",
+      "role": "Ruolo",
+      "roleHint": "L'admin gestisce anche il team e vede tutti i clienti.",
+      "roleOptions": {
+        "coach": "Coach",
+        "admin": "Admin e coach"
+      },
+      "submit": "Invia invito su WhatsApp",
+      "submitting": "Preparazione…",
+      "sent": "Invito per {name} pronto su WhatsApp.",
+      "blockedTitle": "Invito salvato",
+      "blockedDescription": "Il browser non ha aperto WhatsApp. Aprilo da qui per mandare il messaggio."
+    },
+    "table": {
+      "caption": "Persone del team",
+      "person": "Persona",
+      "role": "Ruolo",
+      "clients": "Clienti seguiti",
+      "status": "Stato",
+      "actions": "Azioni",
+      "self": "{name} (tu)",
+      "clientsCount": "{count, plural, one {# cliente} other {# clienti}}",
+      "noClients": "Nessuno",
+      "statusActive": "Attiva",
+      "statusDisabled": "Disattivata",
+      "statusInvited": "Invito inviato",
+      "statusExpired": "Invito scaduto",
+      "invitedOn": "Invitata il {date}",
+      "disable": "Disattiva",
+      "disableConfirmTitle": "Disattivare {name}?",
+      "disableConfirmDescription": "Non potrà più entrare nell'app. Potrai riattivarla quando vuoi.",
+      "disableBlocked": "{count, plural, one {Ha # cliente di riferimento: riassegnalo prima.} other {Ha # clienti di riferimento: riassegnali prima.}}",
+      "disabled": "Account disattivato.",
+      "enable": "Riattiva",
+      "enableConfirmTitle": "Riattivare {name}?",
+      "enableConfirmDescription": "Potrà di nuovo entrare con la sua email e password.",
+      "enabled": "Account riattivato.",
+      "resend": "Invia nuovo link",
+      "preparing": "Preparazione…",
+      "resent": "Nuovo link per {name} pronto su WhatsApp.",
+      "popupBlocked": "WhatsApp non si è aperto: apri il link",
+      "revoke": "Annulla invito",
+      "revokeConfirmTitle": "Annullare l'invito di {name}?",
+      "revokeConfirmDescription": "Il link che ha ricevuto smette di funzionare.",
+      "revoked": "Invito annullato."
     }
   },
   "whatsapp": {
@@ -461,5 +529,35 @@
       "action": "Conferma la nuova email",
       "footer": "Finché non confermi, per entrare continua a usare l'email di prima. Se non hai fatto tu questa richiesta, ignora questa email."
     }
+  },
+  "settings": {
+    "errors": {
+      "logoInvalid": "Il logo deve essere un'immagine PNG, JPEG o WebP fino a 2 MB.",
+      "notAllowed": "Le impostazioni dello studio le può cambiare solo l'admin.",
+      "logoTooSmall": "Il logo è troppo piccolo: serve un'immagine di almeno 512 px di lato.",
+      "logoTooLarge": "Il file supera i 10 MB. Scegline uno più leggero.",
+      "logoOpen": "Non siamo riusciti ad aprire l'immagine. Prova con un file PNG, JPEG o WebP."
+    },
+    "title": "Impostazioni studio",
+    "description": "Nome e logo: li vedono i tuoi clienti nell'app. Solo l'admin può cambiarli.",
+    "identityTitle": "Identità dello studio",
+    "appName": "Nome dell'app",
+    "appNameHint": "Compare in alto nell'app, nel titolo delle pagine e nel messaggio di invito su WhatsApp. {count}/{max}",
+    "logo": "Logo (facoltativo)",
+    "logoPreviewAlt": "Anteprima del logo",
+    "noLogo": "Nessun logo caricato. Senza logo l'app mostra solo il nome.",
+    "uploadLogo": "Carica logo",
+    "changeLogo": "Cambia logo",
+    "removeLogo": "Rimuovi logo",
+    "preparing": "Preparazione…",
+    "logoHint": "PNG, JPEG o WebP di almeno 512 px di lato (meglio 1024). Lo ritagliamo in un quadrato.",
+    "save": "Salva impostazioni",
+    "saving": "Salvataggio…",
+    "saved": "Impostazioni salvate.",
+    "previewTitle": "Come lo vedono i clienti",
+    "previewMenu": "Menu dell'app",
+    "previewWhatsApp": "Messaggio di invito su WhatsApp",
+    "previewClientName": "Giulia",
+    "previewLink": "https://…/invito/k3Xb9Q"
   }
 }

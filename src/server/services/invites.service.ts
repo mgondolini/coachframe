@@ -14,6 +14,7 @@ import * as authRepository from "@/server/repositories/auth.repository";
 import * as avatarsRepository from "@/server/repositories/avatars.repository";
 import * as clientsRepository from "@/server/repositories/clients.repository";
 import * as invitesRepository from "@/server/repositories/invites.repository";
+import * as teamRepository from "@/server/repositories/team.repository";
 import { getAppName } from "@/server/services/settings.service";
 
 export type SendInviteOutcome =
@@ -35,16 +36,27 @@ export async function sendInvite(clientId: string, siteUrl: string): Promise<Sen
   });
   if (!result.ok) return { ok: false, reason: "not_invitable" };
 
-  const [appName, t] = await Promise.all([getAppName(), getTranslations("whatsapp")]);
-  const link = `${siteUrl}/invito/${token}`;
   return {
     ok: true,
-    whatsAppUrl: whatsAppUrl(
-      client.phone,
-      // N-05: solo nome dell'app e link.
-      t("inviteMessage", { name: client.first_name, appName, link }),
-    ),
+    whatsAppUrl: await inviteWhatsAppUrl({
+      phone: client.phone,
+      firstName: client.first_name,
+      token,
+      siteUrl,
+    }),
   };
+}
+
+/** Link wa.me con il messaggio di invito (N-05: solo nome dell'app e link), per clienti e coach. */
+export async function inviteWhatsAppUrl(input: {
+  phone: string;
+  firstName: string;
+  token: string;
+  siteUrl: string;
+}): Promise<string> {
+  const [appName, t] = await Promise.all([getAppName(), getTranslations("whatsapp")]);
+  const link = `${input.siteUrl}/invito/${input.token}`;
+  return whatsAppUrl(input.phone, t("inviteMessage", { name: input.firstName, appName, link }));
 }
 
 export type InvitePreview =
@@ -52,6 +64,8 @@ export type InvitePreview =
       valid: true;
       /** activation: primo accesso (N-07). password: nuovo link a un cliente attivo (N-02). */
       kind: "activation";
+      /** client: cliente (N-07). staff: coach invitata dal Team (A-14). */
+      audience: "client" | "staff";
       firstName: string;
       lastName: string;
       phone: string;
@@ -63,9 +77,10 @@ export type InvitePreview =
 /** Dati precompilati della pagina di invito. Qualsiasi problema dà lo stesso esito (N-03). */
 export async function previewInvite(token: string): Promise<InvitePreview> {
   if (!isWellFormedInviteToken(token)) return { valid: false };
-  const invite = await invitesRepository.findInviteByTokenHash(hashInviteToken(token));
+  const tokenHash = hashInviteToken(token);
+  const invite = await invitesRepository.findInviteByTokenHash(tokenHash);
+  if (!invite) return previewStaffInvite(tokenHash);
   if (
-    !invite ||
     getInviteState(
       { expiresAt: invite.expires_at, usedAt: invite.used_at, revokedAt: invite.revoked_at },
       new Date(),
@@ -79,6 +94,7 @@ export async function previewInvite(token: string): Promise<InvitePreview> {
     return {
       valid: true,
       kind: "activation",
+      audience: "client",
       firstName: client.first_name,
       lastName: client.last_name,
       phone: client.phone,
@@ -95,6 +111,29 @@ export async function previewInvite(token: string): Promise<InvitePreview> {
     };
   }
   return { valid: false };
+}
+
+/** Invito di una coach (A-14): stessi dati del cliente, email da scegliere. */
+async function previewStaffInvite(tokenHash: string): Promise<InvitePreview> {
+  const invite = await teamRepository.findStaffInviteByTokenHash(tokenHash);
+  if (
+    !invite ||
+    getInviteState(
+      { expiresAt: invite.expires_at, usedAt: invite.used_at, revokedAt: invite.revoked_at },
+      new Date(),
+    ) !== "valid"
+  ) {
+    return { valid: false };
+  }
+  return {
+    valid: true,
+    kind: "activation",
+    audience: "staff",
+    firstName: invite.first_name,
+    lastName: invite.last_name,
+    phone: invite.phone,
+    email: "",
+  };
 }
 
 export type AcceptInviteOutcome =
@@ -136,14 +175,24 @@ export async function acceptInvite(input: {
       input.avatar,
       input.avatarType,
     );
-    const activated = await invitesRepository.activateInvite({
-      tokenHash: hashInviteToken(input.token),
-      userId: created.userId,
-      firstName: input.firstName,
-      lastName: input.lastName,
-      email: input.email,
-      avatarPath,
-    });
+    const tokenHash = hashInviteToken(input.token);
+    const activated =
+      preview.audience === "staff"
+        ? await teamRepository.activateStaffInvite({
+            tokenHash,
+            userId: created.userId,
+            firstName: input.firstName,
+            lastName: input.lastName,
+            avatarPath,
+          })
+        : await invitesRepository.activateInvite({
+            tokenHash,
+            userId: created.userId,
+            firstName: input.firstName,
+            lastName: input.lastName,
+            email: input.email,
+            avatarPath,
+          });
     if (!activated.ok) {
       await rollback(created.userId, avatarPath);
       return { ok: false, reason: "invalid_invite" };

@@ -129,6 +129,32 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"staff_invites": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"expires_at": string,"first_name": string,"id": string,"last_name": string,"phone": string,"revoked_at": string | null,"role": Database["public"]['Enums']["user_role"],"sent_at": string,"token_hash": string,"used_at": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at": string,"first_name": string,"id"?: string,"last_name": string,"phone": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["user_role"],"sent_at"?: string,"token_hash": string,"used_at"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"phone"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"sent_at"?: string,"token_hash"?: string,"used_at"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_invites_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_invites_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -170,6 +196,9 @@ isOneToOne: true
             "activate_client_invite":
 { Args: { "p_avatar_path": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string,"p_user_id": string }; Returns: string
                            },
+"activate_staff_invite":
+{ Args: { "p_avatar_path": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string,"p_user_id": string }; Returns: Database["public"]['Enums']["user_role"]
+                           },
 "change_client_coach":
 { Args: { "p_client_id": string,"p_coach_id": string }; Returns: undefined
                            },
@@ -179,11 +208,20 @@ isOneToOne: true
 "create_client_invite":
 { Args: { "p_client_id": string,"p_expires_at": string,"p_token_hash": string }; Returns: undefined
                            },
+"create_staff_invite":
+{ Args: { "p_expires_at": string,"p_first_name": string,"p_last_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["user_role"],"p_token_hash": string }; Returns: string
+                           },
+"renew_staff_invite":
+{ Args: { "p_expires_at": string,"p_invite_id": string,"p_token_hash": string }; Returns: string
+                           },
 "set_client_account_disabled":
 { Args: { "p_actor_id": string,"p_client_id": string,"p_disabled": boolean }; Returns: string
                            },
 "set_client_phase":
 { Args: { "p_client_id": string,"p_phase": Database["public"]['Enums']["client_phase"] }; Returns: undefined
+                           },
+"set_staff_disabled":
+{ Args: { "p_actor_id": string,"p_disabled": boolean,"p_user_id": string }; Returns: undefined
                            },
 "update_client_details":
 { Args: { "p_birth_date": string,"p_client_id": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_phone": string }; Returns: string

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { type ActionResult, fail } from "@/lib/action-result";
+import { ROLE_HOME } from "@/lib/constants";
 import * as authService from "@/server/services/auth.service";
 import * as invitesService from "@/server/services/invites.service";
 import {
@@ -53,8 +54,9 @@ export async function acceptInviteAction(formData: FormData): Promise<ActionResu
     }
   }
 
+  // Cliente nella sua Home, coach nell'area admin.
   const login = await authService.login(parsed.data.email, parsed.data.password);
-  redirect(login.ok ? "/app" : "/login");
+  redirect(login.ok ? ROLE_HOME[login.role] : "/login");
 }
 
 /**

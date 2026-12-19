@@ -19,6 +19,8 @@ import { useErrorText } from "@/i18n/use-error-text";
 
 type AcceptInviteFormProps = {
   token: string;
+  /** Una coach invitata dal Team ha cellulare e testi un po' diversi. */
+  audience: "client" | "staff";
   firstName: string;
   lastName: string;
   phone: string;
@@ -28,6 +30,7 @@ type AcceptInviteFormProps = {
 /** Registrazione dal link di invito: dati del profilo, foto, email e password. */
 export function AcceptInviteForm({
   token,
+  audience,
   firstName,
   lastName,
   phone,
@@ -93,7 +96,7 @@ export function AcceptInviteForm({
         <Label htmlFor="phone">{tc("phone")}</Label>
         <Input id="phone" value={formatPhone(phone)} readOnly aria-describedby="phone-nota" />
         <p id="phone-nota" className="text-sm text-muted-foreground">
-          {t("phoneHint")}
+          {audience === "staff" ? t("staffPhoneHint") : t("phoneHint")}
         </p>
       </div>
       <AvatarPicker
@@ -109,7 +112,7 @@ export function AcceptInviteForm({
         type="email"
         autoComplete="email"
         inputMode="email"
-        hint={t("emailHint")}
+        hint={audience === "staff" ? t("staffEmailHint") : t("emailHint")}
         error={errors.email?.message}
         {...register("email")}
       />

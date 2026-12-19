@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { type ClientPhase } from "@/lib/constants";
 import { setClientPhaseAction } from "@/server/actions/clients.actions";
 
-import { ConfirmButton } from "./confirm-button";
+import { ConfirmButton } from "@/components/confirm-button";
 import { DetailCard } from "./detail-card";
-import { useClientAction } from "./use-client-action";
+import { useServerAction } from "@/components/use-server-action";
 import { useFormatter, useTranslations } from "next-intl";
 import { enumKey } from "@/i18n/keys";
 
@@ -31,7 +31,7 @@ export function PhaseCard({ clientId, firstName, phase, phaseSince, nextPhases }
   const t = useTranslations("clients.phaseCard");
   const tPhase = useTranslations("clients.phase");
   const format = useFormatter();
-  const { pending, run } = useClientAction();
+  const { pending, run } = useServerAction();
 
   function change(to: ClientPhase, close: () => void) {
     run(

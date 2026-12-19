@@ -29,7 +29,16 @@ export default defineConfig({
     locale: "it-IT",
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /branding\.spec\.ts/ },
+    // Nome e logo valgono per tutta l'app: questo test gira da solo, dopo gli altri.
+    {
+      name: "branding",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /branding\.spec\.ts/,
+      dependencies: ["chromium"],
+    },
+  ],
   webServer: {
     command: process.env.CI ? `npm run start -- -p ${PORT}` : `npm run dev -- -p ${PORT}`,
     url: `http://localhost:${PORT}`,

@@ -1,0 +1,109 @@
+import path from "node:path";
+
+import { expect, test } from "@playwright/test";
+
+import { login } from "./helpers";
+import { E2E_INVITE_EMAIL_DOMAIN, E2E_PASSWORD, E2E_PHONE_PREFIX, E2E_USERS } from "./users";
+
+const AVATAR = path.join(__dirname, "fixtures", "avatar.png");
+
+test("l'admin invita una coach, che si registra ed entra nell'area staff", async ({
+  browser,
+  page,
+  context,
+}) => {
+  await context.route(/https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) =>
+    route.fulfill({ status: 200, contentType: "text/plain", body: "WhatsApp" }),
+  );
+  const phoneDigits = String(Date.now()).slice(-7);
+  const email = `marta.${phoneDigits}@${E2E_INVITE_EMAIL_DOMAIN}`;
+
+  await login(page, E2E_USERS.admin.email);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole("link", { name: "Team" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Team");
+
+  await page.getByRole("button", { name: "Invita una coach" }).click();
+  const dialog = page.getByRole("dialog", { name: "Invita una coach" });
+  await dialog.getByLabel("Nome", { exact: true }).fill("Marta");
+  await dialog.getByLabel("Cognome").fill("Verdi");
+  await dialog.getByLabel("Cellulare").fill(`399 ${phoneDigits}`);
+  await dialog.getByLabel("Ruolo").selectOption("coach");
+
+  const popupPromise = page.waitForEvent("popup");
+  await dialog.getByRole("button", { name: "Invia invito su WhatsApp" }).click();
+  const popup = await popupPromise;
+  await popup.waitForURL(/wa\.me/);
+  await expect(dialog).toBeHidden();
+  const waUrl = new URL(popup.url());
+  expect(waUrl.pathname).toBe(`/${E2E_PHONE_PREFIX.slice(1)}${phoneDigits}`);
+  const message = waUrl.searchParams.get("text") ?? "";
+  expect(message).toMatch(/^Ciao Marta, ecco il tuo link personale per entrare in .+: http\S+$/);
+  const inviteLink = new URL(message.split(": ").at(-1)!);
+  await popup.close();
+
+  const inviteRow = page.getByRole("row").filter({ hasText: "Marta Verdi" });
+  await expect(inviteRow).toContainText("Invito inviato");
+  await expect(inviteRow.getByRole("button", { name: "Invia nuovo link" })).toBeVisible();
+
+  // La coach si registra con gli stessi dati del profilo di un cliente.
+  const coachContext = await browser.newContext();
+  const coachPage = await coachContext.newPage();
+  await coachPage.goto(inviteLink.pathname);
+  await expect(coachPage.getByLabel("Nome", { exact: true })).toHaveValue("Marta");
+  await coachPage.getByRole("textbox", { name: "Email", exact: true }).fill(email);
+  await coachPage.locator('input[type="file"]').setInputFiles(AVATAR);
+  await coachPage.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD);
+  await coachPage.getByLabel("Ripeti la password").fill(E2E_PASSWORD);
+  await coachPage.getByRole("button", { name: "Attiva il mio account" }).click();
+  await expect(coachPage).toHaveURL(/\/admin$/);
+  // Una coach non vede Team e Impostazioni studio.
+  await expect(coachPage.getByRole("link", { name: "Clienti" }).first()).toBeVisible();
+  await expect(coachPage.getByRole("link", { name: "Team" })).toHaveCount(0);
+  await coachContext.close();
+
+  // Nel Team ora è attiva, con zero clienti.
+  await page.reload();
+  const memberRow = page.getByRole("row").filter({ hasText: email });
+  await expect(memberRow).toContainText("Attiva");
+  await expect(memberRow).toContainText("Coach");
+  await expect(memberRow).toContainText("Nessuno");
+});
+
+test("una coach con clienti non si disattiva; una senza sì, e si riattiva (ST-06)", async ({
+  page,
+}) => {
+  await login(page, E2E_USERS.admin.email);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/team");
+
+  const busy = page.getByRole("row").filter({ hasText: E2E_USERS.busyCoach.email });
+  await expect(busy.getByRole("link", { name: "1 cliente" })).toHaveAttribute(
+    "href",
+    /\/admin\/clienti\?coach=/,
+  );
+  await expect(busy.getByRole("button", { name: "Disattiva" })).toBeDisabled();
+  await expect(busy).toContainText("riassegnalo prima");
+
+  const self = page.getByRole("row").filter({ hasText: E2E_USERS.admin.email });
+  await expect(self.getByRole("button", { name: "Disattiva" })).toHaveCount(0);
+
+  const free = page.getByRole("row").filter({ hasText: E2E_USERS.freeCoach.email });
+  await free.getByRole("button", { name: "Disattiva" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Disattiva" }).click();
+  await expect(free).toContainText("Disattivata");
+  await free.getByRole("button", { name: "Riattiva" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Riattiva" }).click();
+  await expect(free).toContainText("Attiva");
+  await expect(free.getByRole("button", { name: "Disattiva" })).toBeEnabled();
+});
+
+test("una coach non apre Team e Impostazioni studio", async ({ page }) => {
+  await login(page, E2E_USERS.coach.email);
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("link", { name: "Impostazioni studio" })).toHaveCount(0);
+  await page.goto("/admin/team");
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/impostazioni");
+  await expect(page).toHaveURL(/\/admin$/);
+});

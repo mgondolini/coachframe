@@ -59,10 +59,15 @@ async function Invite({ params }: Pick<PageProps<"/invito/[token]">, "params">) 
     <>
       <AuthHeading
         title={t("activation.title", { appName })}
-        description={t("activation.description")}
+        description={
+          preview.audience === "staff"
+            ? t("activation.staffDescription")
+            : t("activation.description")
+        }
       />
       <AcceptInviteForm
         token={token}
+        audience={preview.audience}
         firstName={preview.firstName}
         lastName={preview.lastName}
         phone={preview.phone}

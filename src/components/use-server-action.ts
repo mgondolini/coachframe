@@ -13,10 +13,10 @@ type RunOptions = {
 };
 
 /**
- * Esegue una Server Action della scheda: messaggio di conferma o di errore. La pagina si
+ * Esegue una Server Action: messaggio di conferma o di errore. La pagina si
  * aggiorna da sola, perché l'azione invalida il percorso.
  */
-export function useClientAction() {
+export function useServerAction() {
   const [pending, startTransition] = useTransition();
   const errorText = useErrorText();
 

@@ -24,6 +24,11 @@ type ConfirmButtonProps = {
   variant?: "default" | "outline" | "destructive" | "secondary";
   destructive?: boolean;
   pending: boolean;
+  /** Pulsante non disponibile (es. coach con clienti assegnati). */
+  disabled?: boolean;
+  /** id del testo che spiega il pulsante o perché non è disponibile. */
+  describedBy?: string;
+  size?: "default" | "sm";
   onConfirm: (close: () => void) => void;
 };
 
@@ -36,6 +41,9 @@ export function ConfirmButton({
   variant = "outline",
   destructive = false,
   pending,
+  disabled = false,
+  describedBy,
+  size = "default",
   onConfirm,
 }: ConfirmButtonProps) {
   const t = useTranslations("common.actions");
@@ -44,7 +52,13 @@ export function ConfirmButton({
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
       <DialogTrigger asChild>
-        <Button type="button" variant={variant} disabled={pending}>
+        <Button
+          type="button"
+          variant={variant}
+          size={size}
+          disabled={pending || disabled}
+          aria-describedby={describedBy}
+        >
           {children}
         </Button>
       </DialogTrigger>

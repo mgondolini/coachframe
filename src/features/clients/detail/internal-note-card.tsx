@@ -9,7 +9,7 @@ import { NOTE_MAX_LENGTH } from "@/lib/constants";
 import { updateClientNoteAction } from "@/server/actions/clients.actions";
 
 import { DetailCard } from "./detail-card";
-import { useClientAction } from "./use-client-action";
+import { useServerAction } from "@/components/use-server-action";
 import { useTranslations } from "next-intl";
 
 /** "Nota interna sul pacchetto" (A-04): la vedono solo le coach, mai il cliente. */
@@ -18,7 +18,7 @@ export function InternalNoteCard({ clientId, note }: { clientId: string; note: s
   const tc = useTranslations("common.actions");
   const [value, setValue] = useState(note);
   const [saved, setSaved] = useState(note);
-  const { pending, run } = useClientAction();
+  const { pending, run } = useServerAction();
   // La nota salvata è cambiata (es. da un'altra coach): se non stai scrivendo, si aggiorna.
   if (note !== saved) {
     setSaved(note);

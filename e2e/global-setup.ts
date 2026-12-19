@@ -4,9 +4,11 @@ import { createClient } from "@supabase/supabase-js";
 
 import {
   E2E_ACTIVE_CLIENTS,
+  E2E_BUSY_COACH_CLIENT_PHONE,
   E2E_INVITE_EMAIL_DOMAIN,
   E2E_PASSWORD,
   E2E_PHONE_PREFIX,
+  E2E_TEAM_COACHES,
   E2E_USERS,
 } from "./users";
 
@@ -30,6 +32,7 @@ export default async function globalSetup() {
 
   // Toglie clienti e utenti dei test rimasti da un giro precedente.
   await supabase.from("clients").delete().like("phone", `${E2E_PHONE_PREFIX}%`);
+  await supabase.from("staff_invites").delete().like("phone", `${E2E_PHONE_PREFIX}%`);
   const emails = Object.values(E2E_USERS).map((user) => user.email);
   const { data: fixed } = await supabase.from("profiles").select("id").in("email", emails);
   const { data: invited } = await supabase
@@ -64,6 +67,7 @@ export default async function globalSetup() {
     "toggle",
     "newPassword",
     "emailChange",
+    ...E2E_TEAM_COACHES,
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};
   for (const key of keys) {
@@ -79,7 +83,7 @@ export default async function globalSetup() {
     if (key === "disabled") {
       await supabase.from("profiles").update({ status: "disabled" }).eq("id", data.user.id);
     }
-    if (key === "coach") {
+    if (key === "coach" || (E2E_TEAM_COACHES as readonly string[]).includes(key)) {
       await supabase.from("profiles").update({ role: "coach" }).eq("id", data.user.id);
     }
   }
@@ -105,4 +109,13 @@ export default async function globalSetup() {
     });
     if (error) throw new Error(`Cliente ${E2E_USERS[key].email}: ${error.message}`);
   }
+
+  // Un cliente senza account seguito da busyCoach: non si può disattivare (ST-06).
+  const { error: busyError } = await supabase.from("clients").insert({
+    first_name: "Bruno",
+    last_name: "Test",
+    phone: E2E_BUSY_COACH_CLIENT_PHONE,
+    coach_id: ids.busyCoach,
+  });
+  if (busyError) throw new Error(`Cliente di busyCoach: ${busyError.message}`);
 }

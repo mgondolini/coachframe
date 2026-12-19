@@ -29,7 +29,7 @@ import {
 } from "@/server/validation/clients.schema";
 
 import { DetailCard, DetailList } from "./detail-card";
-import { useClientAction } from "./use-client-action";
+import { useServerAction } from "@/components/use-server-action";
 import { useFormatter, useTranslations } from "next-intl";
 
 type ClientDetailsCardProps = {
@@ -83,7 +83,7 @@ function EditDetailsDialog({
   const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const { pending, run } = useClientAction();
+  const { pending, run } = useServerAction();
   const defaultValues: ClientDetailsInput = {
     clientId,
     firstName,

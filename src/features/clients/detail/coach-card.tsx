@@ -10,7 +10,7 @@ import { changeClientCoachAction } from "@/server/actions/clients.actions";
 import type { StaffOption } from "@/server/services/clients.service";
 
 import { DetailCard } from "./detail-card";
-import { useClientAction } from "./use-client-action";
+import { useServerAction } from "@/components/use-server-action";
 import { useFormatter, useTranslations } from "next-intl";
 
 const SELECT_CLASSES =
@@ -30,7 +30,7 @@ export function CoachCard({ clientId, coach, canChange, options }: CoachCardProp
   const tc = useTranslations("common");
   const format = useFormatter();
   const [selected, setSelected] = useState(coach?.id ?? "");
-  const { pending, run } = useClientAction();
+  const { pending, run } = useServerAction();
 
   return (
     <DetailCard title={t("title")}>

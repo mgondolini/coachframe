@@ -9,6 +9,19 @@ export type Role = (typeof ROLES)[number];
 /** Ruoli dello staff: usano l'area /admin. */
 export const STAFF_ROLES: readonly Role[] = ["admin", "coach"];
 
+/** Ruoli che si possono dare a una persona del team (A-14). */
+export const STAFF_ROLE_VALUES = ["coach", "admin"] as const;
+export type StaffRole = (typeof STAFF_ROLE_VALUES)[number];
+
+/** Lunghezza massima del nome dell'app (A-15). */
+export const APP_NAME_MAX_LENGTH = 30;
+
+/** Logo dello studio (A-16): lato minimo del file scelto e lato del quadrato salvato. */
+export const LOGO_MIN_SIZE_PX = 512;
+export const LOGO_SIZE_PX = 1024;
+export const LOGO_INPUT_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
+export const LOGO_MAX_BYTES = 10 * 1024 * 1024;
+
 /** Area di destinazione di ogni ruolo dopo il login. */
 export const ROLE_HOME: Record<Role, string> = {
   admin: "/admin",

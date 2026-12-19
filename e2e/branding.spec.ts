@@ -1,0 +1,58 @@
+import path from "node:path";
+
+import { expect, test } from "@playwright/test";
+
+import { login } from "./helpers";
+import { E2E_USERS } from "./users";
+
+const LOGO = path.join(__dirname, "fixtures", "avatar.png");
+
+// Gira da solo, dopo gli altri test (vedi playwright.config.ts): cambia nome e logo di tutta l'app.
+test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) => {
+  await login(page, E2E_USERS.admin.email);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole("link", { name: "Impostazioni studio" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Impostazioni studio");
+
+  const nameField = page.getByLabel("Nome dell'app");
+  const original = await nameField.inputValue();
+  try {
+    await nameField.fill("");
+    await page.getByRole("button", { name: "Salva impostazioni" }).click();
+    await expect(page.getByText("Inserisci il nome dell'app.")).toBeVisible();
+
+    await nameField.fill("Studio Prova E2E");
+    await expect(page.getByText("16/30")).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles(LOGO);
+    await expect(page.getByAltText("Anteprima del logo")).toBeVisible();
+    await page.getByRole("button", { name: "Salva impostazioni" }).click();
+    await expect(page.getByText("Impostazioni salvate.")).toBeVisible();
+
+    await page.goto("/admin");
+    await expect(page).toHaveTitle(/Studio Prova E2E/);
+    const brand = page.getByRole("link", { name: "Studio Prova E2E" }).first();
+    await expect(brand).toBeVisible();
+    await expect(brand.locator("img")).toHaveAttribute(
+      "src",
+      /\/storage\/v1\/object\/public\/branding\/logo-/,
+    );
+
+    // Senza logo resta solo il nome.
+    await page.goto("/admin/impostazioni");
+    await page.getByRole("button", { name: "Rimuovi logo" }).click();
+    await expect(page.getByText("Nessun logo caricato.", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Salva impostazioni" }).click();
+    await expect(page.getByText("Impostazioni salvate.")).toBeVisible();
+    await page.goto("/admin");
+    await expect(
+      page.getByRole("link", { name: "Studio Prova E2E" }).first().locator("img"),
+    ).toHaveCount(0);
+  } finally {
+    await page.goto("/admin/impostazioni");
+    await page.getByLabel("Nome dell'app").fill(original);
+    const remove = page.getByRole("button", { name: "Rimuovi logo" });
+    if (await remove.isVisible()) await remove.click();
+    await page.getByRole("button", { name: "Salva impostazioni" }).click();
+    await expect(page.getByText("Impostazioni salvate.")).toBeVisible();
+  }
+});
