@@ -27,14 +27,36 @@ export const phoneField = z
   })
   .transform((value) => normalizePhone(value) as string);
 
-export const newClientSchema = z.object({
+/**
+ * Email facoltativa (A-02): vuota diventa null, altrimenti valida e in minuscolo.
+ * Accetta anche null: la Server Action riceve il valore già trasformato dal form.
+ */
+export const optionalEmailField = z
+  .string()
+  .nullable()
+  .transform((value) => (value ?? "").trim())
+  .pipe(
+    z
+      .string()
+      .max(254, errorKey("validation.emailTooLong"))
+      .refine((value) => value === "" || z.email().safeParse(value).success, {
+        message: errorKey("validation.emailInvalid"),
+      }),
+  )
+  .transform((value) => (value === "" ? null : value.toLowerCase()));
+
+/**
+ * "Aggiungi cliente" (A-02): lo stesso schema per il form e per le Server Actions
+ * createClientAction e createClientAndInviteAction. La coach di riferimento è chi lo crea.
+ */
+export const addClientSchema = z.object({
   firstName: firstNameField,
   lastName: lastNameField,
   phone: phoneField,
-  email: emailField.transform((value) => value.toLowerCase()),
-  coachId: z.uuid().optional(),
+  email: optionalEmailField,
 });
-export type NewClientInput = z.input<typeof newClientSchema>;
+export type AddClientInput = z.input<typeof addClientSchema>;
+export type AddClientOutput = z.output<typeof addClientSchema>;
 
 export const clientIdSchema = z.uuid();
 

@@ -47,7 +47,7 @@ export async function activateInvite(input: {
   lastName: string;
   email: string;
   avatarPath: string;
-}): Promise<{ ok: true } | { ok: false; reason: "invalid_invite" }> {
+}): Promise<{ ok: true } | { ok: false; reason: "invalid_invite" | "email_exists" }> {
   const supabase = createSupabaseAdminClient();
   const { error } = await supabase.rpc("activate_client_invite", {
     p_token_hash: input.tokenHash,
@@ -59,6 +59,8 @@ export async function activateInvite(input: {
   });
   if (error) {
     if (error.code === "P0001") return { ok: false, reason: "invalid_invite" };
+    // Email già salvata su un altro cliente (indice unico sull'email).
+    if (error.code === "23505") return { ok: false, reason: "email_exists" };
     throw new Error(`Attivazione non riuscita: ${error.message}`);
   }
   return { ok: true };

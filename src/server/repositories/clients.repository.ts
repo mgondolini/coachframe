@@ -63,30 +63,42 @@ export async function getClientForInvite(id: string): Promise<ClientForInvite | 
 }
 
 export type CreateClientResult =
-  { ok: true; id: string } | { ok: false; reason: "phone_taken" | "invalid_coach" };
+  { ok: true; id: string } | { ok: false; reason: "phone_taken" | "email_taken" | "not_allowed" };
 
-/** Crea il cliente e l'evento "created" nella stessa transazione (funzione create_client). */
+/**
+ * Crea il cliente con chi lo crea come coach di riferimento, l'evento "created" e, se c'è il
+ * token, l'invito con l'evento "invite_sent": tutto nella stessa transazione (create_client).
+ */
 export async function createClient(input: {
   firstName: string;
   lastName: string;
   phone: string;
-  email: string;
-  coachId: string;
+  email: string | null;
+  invite: { tokenHash: string; expiresAt: Date } | null;
 }): Promise<CreateClientResult> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("create_client", {
     p_first_name: input.firstName,
     p_last_name: input.lastName,
     p_phone: input.phone,
-    p_email: input.email,
-    p_coach_id: input.coachId,
+    p_email: input.email ?? undefined,
+    p_token_hash: input.invite?.tokenHash,
+    p_expires_at: input.invite?.expiresAt.toISOString(),
   });
   if (error) {
-    if (error.code === "23505") return { ok: false, reason: "phone_taken" };
-    if (error.code === "23514") return { ok: false, reason: "invalid_coach" };
+    if (error.code === "23505") {
+      return { ok: false, reason: isEmailConflict(error) ? "email_taken" : "phone_taken" };
+    }
+    if (error.code === "42501" || error.code === "23514")
+      return { ok: false, reason: "not_allowed" };
     throw new Error(`Creazione del cliente non riuscita: ${error.message}`);
   }
   return { ok: true, id: data };
+}
+
+/** Email già usata: da un account (hint) o da un altro cliente (indice unico sull'email). */
+function isEmailConflict(error: { message: string; hint?: string | null }): boolean {
+  return error.hint === "email_taken" || error.message.includes("clients_email_unique_idx");
 }
 
 /** Nuovo invito: annulla quello aperto e scrive lo storico (funzione create_client_invite). */
@@ -240,7 +252,7 @@ function updateError(
     case "P0002":
       return { ok: false, reason: "not_found" };
     case "23505":
-      return { ok: false, reason: error.hint === "email_taken" ? "email_taken" : "phone_taken" };
+      return { ok: false, reason: isEmailConflict(error) ? "email_taken" : "phone_taken" };
     case "42501":
     case "P0001":
       return { ok: false, reason: "not_allowed" };

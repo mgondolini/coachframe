@@ -203,7 +203,7 @@ isOneToOne: true
 { Args: { "p_client_id": string,"p_coach_id": string }; Returns: undefined
                            },
 "create_client":
-{ Args: { "p_coach_id": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_phone": string }; Returns: string
+{ Args: { "p_email"?: string,"p_expires_at"?: string,"p_first_name": string,"p_last_name": string,"p_phone": string,"p_token_hash"?: string }; Returns: string
                            },
 "create_client_invite":
 { Args: { "p_client_id": string,"p_expires_at": string,"p_token_hash": string }; Returns: undefined

@@ -1,4 +1,4 @@
-import { SearchX, UserPlus, Users } from "lucide-react";
+import { SearchX, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -7,45 +7,20 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { Button } from "@/components/ui/button";
+import { AddClientDialog } from "@/features/clients/add-client-dialog";
 import { ClientFilters } from "@/features/clients/client-filters";
 import { ClientsTable } from "@/features/clients/clients-table";
 import { JourneyFilter } from "@/features/clients/journey-filter";
-import { NewClientDialog } from "@/features/clients/new-client-dialog";
 import { parseClientFilters } from "@/lib/clients";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
-import { defaultCoachId, listClients, listCoachOptions } from "@/server/services/clients.service";
+import { listClients, listCoachOptions } from "@/server/services/clients.service";
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   return { title: t("clients") };
-}
-
-/** Il bottone apre la modale "Invita cliente": servono le coach tra cui scegliere. */
-async function InviteAction() {
-  const user = await requireUser(STAFF_ROLES);
-  const coaches = await listCoachOptions();
-  const coachId = defaultCoachId(user, coaches) ?? coaches[0]?.id ?? "";
-
-  return (
-    <NewClientDialog
-      coaches={coaches}
-      defaultCoachId={coachId}
-      canChooseCoach={user.role === "admin"}
-    />
-  );
-}
-
-function InviteActionFallback() {
-  const t = useTranslations("clients.newClient");
-  return (
-    <Button disabled>
-      <UserPlus aria-hidden data-icon="inline-start" />
-      {t("open")}
-    </Button>
-  );
 }
 
 type SearchParams = PageProps<"/admin/clienti">["searchParams"];
@@ -96,15 +71,7 @@ export default function ClientsPage({ searchParams }: PageProps<"/admin/clienti"
   const t = useTranslations("clients.list");
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        description={t("description")}
-        actions={
-          <Suspense fallback={<InviteActionFallback />}>
-            <InviteAction />
-          </Suspense>
-        }
-      />
+      <PageHeader title={t("title")} description={t("description")} actions={<AddClientDialog />} />
       <Suspense fallback={<PageSkeleton />}>
         <ClientsList searchParams={searchParams} />
       </Suspense>

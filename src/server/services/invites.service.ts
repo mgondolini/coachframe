@@ -16,6 +16,7 @@ import * as clientsRepository from "@/server/repositories/clients.repository";
 import * as invitesRepository from "@/server/repositories/invites.repository";
 import * as teamRepository from "@/server/repositories/team.repository";
 import { getAppName } from "@/server/services/settings.service";
+import type { AddClientOutput } from "@/server/validation/clients.schema";
 
 export type SendInviteOutcome =
   { ok: true; whatsAppUrl: string } | { ok: false; reason: "not_found" | "not_invitable" };
@@ -47,6 +48,42 @@ export async function sendInvite(clientId: string, siteUrl: string): Promise<Sen
   };
 }
 
+export type CreateClientAndInviteOutcome =
+  | { ok: true; whatsAppUrl: string; inviteUrl: string }
+  | { ok: false; reason: "phone_taken" | "email_taken" | "not_allowed" };
+
+/**
+ * "Aggiungi e invita" (A-02, N-01, N-02): crea il cliente e il link di invito (monouso,
+ * 14 giorni, salvato solo come hash) nella stessa transazione; stato "Invito inviato".
+ * Restituisce il link wa.me con il messaggio (N-05) e il link da copiare.
+ */
+export async function createClientAndInvite(
+  input: AddClientOutput,
+  siteUrl: string,
+): Promise<CreateClientAndInviteOutcome> {
+  const token = generateInviteToken();
+  const created = await clientsRepository.createClient({
+    ...input,
+    invite: { tokenHash: hashInviteToken(token), expiresAt: inviteExpiresAt(new Date()) },
+  });
+  if (!created.ok) return created;
+
+  return {
+    ok: true,
+    whatsAppUrl: await inviteWhatsAppUrl({
+      phone: input.phone,
+      firstName: input.firstName,
+      token,
+      siteUrl,
+    }),
+    inviteUrl: inviteLink(siteUrl, token),
+  };
+}
+
+function inviteLink(siteUrl: string, token: string): string {
+  return `${siteUrl}/invito/${token}`;
+}
+
 /** Link wa.me con il messaggio di invito (N-05: solo nome dell'app e link), per clienti e coach. */
 export async function inviteWhatsAppUrl(input: {
   phone: string;
@@ -55,7 +92,7 @@ export async function inviteWhatsAppUrl(input: {
   siteUrl: string;
 }): Promise<string> {
   const [appName, t] = await Promise.all([getAppName(), getTranslations("whatsapp")]);
-  const link = `${input.siteUrl}/invito/${input.token}`;
+  const link = inviteLink(input.siteUrl, input.token);
   return whatsAppUrl(input.phone, t("inviteMessage", { name: input.firstName, appName, link }));
 }
 
@@ -176,7 +213,7 @@ export async function acceptInvite(input: {
       input.avatarType,
     );
     const tokenHash = hashInviteToken(input.token);
-    const activated =
+    const activated: { ok: true } | { ok: false; reason?: "invalid_invite" | "email_exists" } =
       preview.audience === "staff"
         ? await teamRepository.activateStaffInvite({
             tokenHash,
@@ -195,7 +232,7 @@ export async function acceptInvite(input: {
           });
     if (!activated.ok) {
       await rollback(created.userId, avatarPath);
-      return { ok: false, reason: "invalid_invite" };
+      return { ok: false, reason: activated.reason ?? "invalid_invite" };
     }
   } catch (error) {
     await rollback(created.userId, avatarPath);

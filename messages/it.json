@@ -190,7 +190,6 @@
   "clients": {
     "errors": {
       "phoneTaken": "Esiste già un cliente con questo cellulare.",
-      "invalidCoach": "Scegli una coach di riferimento valida.",
       "notFound": "Cliente non trovato.",
       "inviteDisabled": "L'account è disattivato: riattivalo prima di mandare un nuovo link.",
       "notAllowed": "Questa modifica non è possibile per questo cliente. Aggiorna la pagina.",
@@ -198,7 +197,8 @@
       "coachRequired": "Scegli una coach.",
       "coachAdminOnly": "La coach di riferimento la cambia solo l'admin.",
       "coachInactive": "Scegli una coach del team attiva.",
-      "invalidPhase": "Fase non valida."
+      "invalidPhase": "Fase non valida.",
+      "emailTaken": "Questa email è già di un altro cliente o di un account. Lasciala vuota o usane un'altra."
     },
     "accountStatus": {
       "toInvite": "Da invitare",
@@ -237,24 +237,6 @@
       "activatedSameDay": "Attivato subito",
       "activatedOn": "Attivato il {date}",
       "open": "Apri<sr> la scheda di {name}</sr>"
-    },
-    "newClient": {
-      "open": "Invita cliente",
-      "title": "Invita cliente",
-      "description": "Con \"Invita\" si apre WhatsApp con il link personale: vale {days} giorni e si usa una volta sola.",
-      "phoneHint": "Il link di invito arriverà qui su WhatsApp.",
-      "emailHint": "Il cliente la ritrova nella registrazione e può correggerla.",
-      "coach": "Coach di riferimento",
-      "coachOption": "{name} · {role}",
-      "coachAdminOnly": "La coach di riferimento la sceglie l'admin.",
-      "submit": "Invita",
-      "submitting": "Preparazione…",
-      "created": "{name} è tra i tuoi clienti: invia il link da WhatsApp.",
-      "saved": {
-        "title": "{name} è tra i tuoi clienti",
-        "popupBlocked": "Il browser ha bloccato l'apertura di WhatsApp: aprilo da qui per inviare il link.",
-        "linkNotReady": "Il link di invito non è pronto: invialo dalla lista dei clienti."
-      }
     },
     "sendInvite": {
       "send": "Invia invito su WhatsApp",
@@ -409,6 +391,31 @@
         "action": "Concludi percorso",
         "confirmTitle": "Concludere il percorso di {name}?",
         "confirmDescription": "Potrà ancora entrare e rivedere i contenuti fino a oggi. Se serve, potrai riprendere il percorso."
+      }
+    },
+    "addDialog": {
+      "open": "Aggiungi cliente",
+      "title": "Aggiungi cliente",
+      "description": "Con \"Aggiungi e invita\" si apre WhatsApp con il link personale: vale {days} giorni e si usa una volta sola. Con \"Aggiungi\" lo inviti più tardi dall'elenco.",
+      "phoneHint": "Anche con spazi o trattini. Senza prefisso usiamo +39. Il link di invito arriva qui su WhatsApp.",
+      "emailLabel": "Email (facoltativa)",
+      "emailHint": "Di solito la inserisce il cliente quando si registra. Se la scrivi tu, la ritrova già compilata e può correggerla.",
+      "add": "Aggiungi",
+      "adding": "Aggiunta…",
+      "addAndInvite": "Aggiungi e invita",
+      "inviting": "Preparazione…",
+      "added": "{name} è tra i tuoi clienti, da invitare.",
+      "invited": "{name} è tra i tuoi clienti: invia il messaggio da WhatsApp.",
+      "discardTitle": "Chiudere senza salvare?",
+      "discardDescription": "I dati che hai inserito andranno persi.",
+      "keepEditing": "Continua a compilare",
+      "discard": "Chiudi senza salvare",
+      "blocked": {
+        "title": "{name} è tra i tuoi clienti",
+        "description": "Il browser non ha aperto WhatsApp. Aprilo da qui oppure copia il link e invialo tu.",
+        "copyLink": "Copia link",
+        "copied": "Link copiato.",
+        "copyFailed": "Non siamo riusciti a copiare il link. Usa \"Apri WhatsApp\"."
       }
     }
   },

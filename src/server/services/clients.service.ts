@@ -21,6 +21,7 @@ import * as avatarsRepository from "@/server/repositories/avatars.repository";
 import * as clientsRepository from "@/server/repositories/clients.repository";
 import * as profilesRepository from "@/server/repositories/profiles.repository";
 import type { CurrentUser } from "@/server/services/auth.service";
+import type { AddClientOutput } from "@/server/validation/clients.schema";
 
 function fullName(first: string, last: string): string {
   return `${first} ${last}`.trim();
@@ -97,36 +98,15 @@ export async function listCoachOptions(): Promise<StaffOption[]> {
   }));
 }
 
-/**
- * Coach di riferimento proposta per un nuovo cliente (ST-05): l'admin propone sé stessa,
- * per una coach si usa l'admin (la prima, se sono più d'una).
- */
-export function defaultCoachId(user: CurrentUser, options: StaffOption[]): string | null {
-  if (user.role === "admin") return user.id;
-  return options.find((option) => option.role === "admin")?.id ?? null;
-}
-
 export type CreateClientOutcome =
-  { ok: true; id: string } | { ok: false; reason: "phone_taken" | "invalid_coach" };
+  { ok: true; id: string } | { ok: false; reason: "phone_taken" | "email_taken" | "not_allowed" };
 
-/** Solo l'admin sceglie la coach di riferimento; per una coach vale quella proposta. */
-export async function createClient(
-  user: CurrentUser,
-  input: { firstName: string; lastName: string; phone: string; email: string; coachId?: string },
-): Promise<CreateClientOutcome> {
-  const options = await listCoachOptions();
-  const coachId =
-    user.role === "admin" && input.coachId ? input.coachId : defaultCoachId(user, options);
-  if (!coachId || !options.some((option) => option.id === coachId)) {
-    return { ok: false, reason: "invalid_coach" };
-  }
-  return clientsRepository.createClient({
-    firstName: input.firstName,
-    lastName: input.lastName,
-    phone: input.phone,
-    email: input.email,
-    coachId,
-  });
+/**
+ * "Aggiungi" (A-02): cliente "Da invitare", con chi lo crea come coach di riferimento
+ * (l'admin la cambia dalla scheda). L'evento "created" va nello storico nella stessa transazione.
+ */
+export async function createClient(input: AddClientOutput): Promise<CreateClientOutcome> {
+  return clientsRepository.createClient({ ...input, invite: null });
 }
 
 // ---------------------------------------------------------------------------

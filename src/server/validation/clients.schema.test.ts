@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clientDetailsSchema, newClientSchema } from "./clients.schema";
+import { addClientSchema, clientDetailsSchema } from "./clients.schema";
 
 const valid = {
   firstName: " Giulia ",
@@ -9,10 +9,9 @@ const valid = {
   email: " Giulia.Bianchi@Esempio.IT ",
 };
 
-describe("newClientSchema", () => {
-  it("normalizza cellulare ed email", () => {
-    const parsed = newClientSchema.parse(valid);
-    expect(parsed).toMatchObject({
+describe("addClientSchema", () => {
+  it("normalizza nomi, cellulare ed email", () => {
+    expect(addClientSchema.parse(valid)).toEqual({
       firstName: "Giulia",
       lastName: "Bianchi",
       phone: "+393331234567",
@@ -20,13 +19,44 @@ describe("newClientSchema", () => {
     });
   });
 
-  it.each(["firstName", "lastName", "phone", "email"] as const)("richiede %s", (field) => {
-    const result = newClientSchema.safeParse({ ...valid, [field]: "  " });
-    expect(result.success).toBe(false);
+  it("accetta l'email vuota: diventa null", () => {
+    expect(addClientSchema.parse({ ...valid, email: "   " }).email).toBeNull();
   });
 
-  it("rifiuta un'email incompleta", () => {
-    expect(newClientSchema.safeParse({ ...valid, email: "giulia@" }).success).toBe(false);
+  it("riaccetta il valore già trasformato dal form (email null)", () => {
+    const fromForm = addClientSchema.parse({ ...valid, email: "" });
+    expect(addClientSchema.parse(fromForm)).toEqual(fromForm);
+  });
+
+  it("accetta prefisso, spazi e trattini nel cellulare", () => {
+    expect(addClientSchema.parse({ ...valid, phone: "+39 333-123-4567" }).phone).toBe(
+      "+393331234567",
+    );
+    expect(addClientSchema.parse({ ...valid, phone: "+41 79 123 45 67" }).phone).toBe(
+      "+41791234567",
+    );
+  });
+
+  it.each([
+    ["firstName", "  ", "validation.firstNameRequired"],
+    ["lastName", "", "validation.lastNameRequired"],
+    ["firstName", "a".repeat(51), "validation.nameTooLong"],
+    ["lastName", "b".repeat(51), "validation.nameTooLong"],
+    ["phone", "", "validation.phoneRequired"],
+    ["phone", "06 1234567", "validation.phoneInvalid"],
+    ["email", "giulia@", "validation.emailInvalid"],
+    ["email", `${"a".repeat(250)}@x.it`, "validation.emailTooLong"],
+  ] as const)("%s = %j dà %s", (field, value, code) => {
+    const result = addClientSchema.safeParse({ ...valid, [field]: value });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe(code);
+  });
+
+  it("accetta nome e cognome di 50 caratteri", () => {
+    const name = "a".repeat(50);
+    expect(addClientSchema.safeParse({ ...valid, firstName: name, lastName: name }).success).toBe(
+      true,
+    );
   });
 });
 

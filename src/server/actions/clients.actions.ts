@@ -8,44 +8,64 @@ import { requireUser } from "@/server/services/auth.service";
 import * as clientsService from "@/server/services/clients.service";
 import * as invitesService from "@/server/services/invites.service";
 import {
+  addClientSchema,
   clientAccountSchema,
   clientCoachSchema,
   clientDetailsSchema,
   clientIdSchema,
   clientNoteSchema,
   clientPhaseSchema,
-  newClientSchema,
 } from "@/server/validation/clients.schema";
 
 function siteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
 
+function createFailure(reason: "phone_taken" | "email_taken" | "not_allowed") {
+  switch (reason) {
+    case "phone_taken":
+      return fail("clients.errors.phoneTaken");
+    case "email_taken":
+      return fail("clients.errors.emailTaken");
+    default:
+      return fail("clients.errors.notAllowed");
+  }
+}
+
+/** "Aggiungi" (A-02): cliente "Da invitare", seguito da chi lo crea. */
+export async function createClientAction(
+  input: unknown,
+): Promise<ActionResult<{ firstName: string }>> {
+  await requireUser(STAFF_ROLES);
+  const parsed = addClientSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidInput");
+
+  const created = await clientsService.createClient(parsed.data);
+  if (!created.ok) return createFailure(created.reason);
+
+  revalidatePath("/admin/clienti");
+  return ok({ firstName: parsed.data.firstName });
+}
+
 /**
- * "Invita cliente" (A-02, N-01): crea il cliente e prepara subito il link di invito.
- * Se il cliente è salvato ma il link non si crea, whatsAppUrl è null: si rimanda dalla lista.
+ * "Aggiungi e invita" (A-02, N-01): crea il cliente con il link di invito, nella stessa
+ * transazione, e restituisce il link wa.me da aprire e quello da copiare.
  */
 export async function createClientAndInviteAction(
   input: unknown,
-): Promise<ActionResult<{ firstName: string; whatsAppUrl: string | null }>> {
-  const user = await requireUser(STAFF_ROLES);
-  const parsed = newClientSchema.safeParse(input);
+): Promise<ActionResult<{ firstName: string; whatsAppUrl: string; inviteUrl: string }>> {
+  await requireUser(STAFF_ROLES);
+  const parsed = addClientSchema.safeParse(input);
   if (!parsed.success) return fail("common.errors.invalidInput");
 
-  const created = await clientsService.createClient(user, parsed.data);
-  if (!created.ok) {
-    return fail(
-      created.reason === "phone_taken"
-        ? "clients.errors.phoneTaken"
-        : "clients.errors.invalidCoach",
-    );
-  }
+  const created = await invitesService.createClientAndInvite(parsed.data, siteUrl());
+  if (!created.ok) return createFailure(created.reason);
 
-  const invite = await invitesService.sendInvite(created.id, siteUrl());
   revalidatePath("/admin/clienti");
   return ok({
     firstName: parsed.data.firstName,
-    whatsAppUrl: invite.ok ? invite.whatsAppUrl : null,
+    whatsAppUrl: created.whatsAppUrl,
+    inviteUrl: created.inviteUrl,
   });
 }
 
