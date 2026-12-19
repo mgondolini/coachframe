@@ -1,4 +1,4 @@
-import { FolderPlus, Pencil, Plus, Video } from "lucide-react";
+import { FolderPlus, Pencil, Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -9,12 +9,20 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { Button } from "@/components/ui/button";
+import { AddVideoButton } from "@/features/videos/add-video-button";
 import { DeleteModuleButton } from "@/features/videos/delete-module-button";
 import { ModuleDialog } from "@/features/videos/module-dialog";
 import { ModuleTree } from "@/features/videos/module-tree";
 import { VideosTable } from "@/features/videos/videos-table";
 import { STAFF_ROLES } from "@/lib/constants";
-import { canDeleteModule, findModule, type ModuleNode, totalVideos } from "@/lib/modules";
+import {
+  canDeleteModule,
+  findModule,
+  type ModuleNode,
+  type ModuleOption,
+  moduleOptions,
+  totalVideos,
+} from "@/lib/modules";
 import { requireUser } from "@/server/services/auth.service";
 import { getModuleTree } from "@/server/services/modules.service";
 import { listModuleVideos } from "@/server/services/videos.service";
@@ -57,13 +65,8 @@ async function HeaderActions({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <ModuleDialog mode="create" parent={null} trigger={newModuleButton(t("newModule"))} />
-      {tree.length > 0 ? (
-        <Button asChild>
-          <Link href={selected ? `/admin/video/nuovo?modulo=${selected}` : "/admin/video/nuovo"}>
-            <Plus aria-hidden data-icon="inline-start" />
-            {t("addVideo")}
-          </Link>
-        </Button>
+      {selected ? (
+        <AddVideoButton modules={moduleOptions(tree)} defaultModuleId={selected} />
       ) : null}
     </>
   );
@@ -107,7 +110,7 @@ async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
         <ModuleTree tree={tree} selectedId={found.module.id} />
       </section>
       <Suspense key={found.module.id} fallback={<PageSkeleton />}>
-        <ModulePanel module={found.module} parent={found.parent} />
+        <ModulePanel module={found.module} parent={found.parent} modules={moduleOptions(tree)} />
       </Suspense>
     </div>
   );
@@ -116,9 +119,11 @@ async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
 async function ModulePanel({
   module,
   parent,
+  modules,
 }: {
   module: ModuleNode | ModuleNode["children"][number];
   parent: ModuleNode | null;
+  modules: ModuleOption[];
 }) {
   const [videos, t] = await Promise.all([listModuleVideos(module.id), getTranslations("videos")]);
   const visibility = parent
@@ -192,18 +197,16 @@ async function ModulePanel({
           icon={Video}
           title={t("table.emptyTitle")}
           description={t("table.emptyDescription")}
-          action={
-            <Button asChild>
-              <Link href={`/admin/video/nuovo?modulo=${module.id}`}>
-                <Plus aria-hidden data-icon="inline-start" />
-                {t("addVideo")}
-              </Link>
-            </Button>
-          }
+          action={<AddVideoButton modules={modules} defaultModuleId={module.id} />}
         />
       ) : (
         <>
-          <VideosTable moduleId={module.id} moduleTitle={module.title} videos={videos} />
+          <VideosTable
+            moduleId={module.id}
+            moduleTitle={module.title}
+            videos={videos}
+            modules={modules}
+          />
           <p className="text-sm text-muted-foreground">{t("table.footnote")}</p>
         </>
       )}

@@ -10,6 +10,7 @@ import {
   E2E_MODULE_PREFIX,
   E2E_OEMBED_PORT,
   E2E_PRIVATE_VIDEO_ID,
+  E2E_REMOVED_VIDEO_ID,
   E2E_PASSWORD,
   E2E_PHONE_PREFIX,
   E2E_TEAM_COACHES,
@@ -148,8 +149,8 @@ export default async function globalSetup() {
 }
 
 /**
- * oEmbed finto di YouTube: titolo "Video di prova <id>" per ogni video, 401 per il video
- * privato. Il server dei test lo usa tramite YOUTUBE_OEMBED_URL (playwright.config.ts).
+ * oEmbed finto di YouTube: titolo "Video di prova <id>" e canale per ogni video, 401 per il
+ * video privato, 404 per quello rimosso. Il server dei test lo usa tramite YOUTUBE_OEMBED_URL (playwright.config.ts).
  */
 async function startFakeOEmbed(): Promise<() => Promise<void>> {
   const server = createServer((request, response) => {
@@ -159,10 +160,15 @@ async function startFakeOEmbed(): Promise<() => Promise<void>> {
       response.writeHead(401).end("Unauthorized");
       return;
     }
+    if (id === E2E_REMOVED_VIDEO_ID) {
+      response.writeHead(404).end("Not Found");
+      return;
+    }
     response.writeHead(200, { "content-type": "application/json" });
     response.end(
       JSON.stringify({
         title: `Video di prova ${id}`,
+        author_name: "Canale di prova",
         thumbnail_url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       }),
     );

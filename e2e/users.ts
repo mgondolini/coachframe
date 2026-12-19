@@ -52,3 +52,5 @@ export const E2E_MODULE_PREFIX = "E2E ";
 export const E2E_OEMBED_PORT = 55398;
 /** Id che l'oEmbed finto tratta come video privato (401). */
 export const E2E_PRIVATE_VIDEO_ID = "privato0000";
+/** Id che l'oEmbed finto tratta come video rimosso (404). */
+export const E2E_REMOVED_VIDEO_ID = "rimosso0000";

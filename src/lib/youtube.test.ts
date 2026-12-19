@@ -10,6 +10,8 @@ describe("parseYouTubeId", () => {
     ["https://youtu.be/dQw4w9WgXcQ?si=abc", "dQw4w9WgXcQ"],
     ["youtu.be/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
     ["https://www.youtube.com/shorts/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://youtube.com/shorts/dQw4w9WgXcQ?si=Ab12_cd", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/watch?si=Ab12&v=dQw4w9WgXcQ&t=1m30s", "dQw4w9WgXcQ"],
     ["https://www.youtube.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
     ["https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
     ["https://www.youtube.com/live/dQw4w9WgXcQ?feature=share", "dQw4w9WgXcQ"],
@@ -26,6 +28,9 @@ describe("parseYouTubeId", () => {
     "https://www.youtube.com/channel/UCabcdefghijk",
     "https://evil.example/watch?v=dQw4w9WgXcQ",
     "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ",
+    "https://youtu.be/",
+    "https://www.youtube.com/shorts/",
+    "javascript:alert(1)",
   ])("rifiuta %j", (input) => {
     expect(parseYouTubeId(input)).toBeNull();
   });

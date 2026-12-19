@@ -2,7 +2,14 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, type Page, test } from "@playwright/test";
 
 import { login } from "./helpers";
-import { E2E_ACTIVE_CLIENTS, E2E_MODULE_PREFIX, E2E_PASSWORD, E2E_USERS } from "./users";
+import {
+  E2E_ACTIVE_CLIENTS,
+  E2E_MODULE_PREFIX,
+  E2E_PASSWORD,
+  E2E_PRIVATE_VIDEO_ID,
+  E2E_REMOVED_VIDEO_ID,
+  E2E_USERS,
+} from "./users";
 
 // Moduli e ordine sono condivisi da tutti: i test di questo file girano uno dopo l'altro.
 test.describe.configure({ mode: "serial" });
@@ -33,30 +40,56 @@ async function createModule(page: Page, trigger: RegExp | string, title: string)
   await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
 }
 
-async function addVideo(
-  page: Page,
-  input: { url: string; title: string; module: string; draft?: boolean },
-) {
-  await page.getByRole("link", { name: "Aggiungi video" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aggiungi video");
-  await page.getByLabel("Link del video YouTube").fill(input.url);
-  await page.getByRole("button", { name: "Verifica" }).click();
-  await expect(page.getByText("Collegato")).toBeVisible();
-  // Il titolo letto da YouTube si può cambiare.
-  await expect(page.getByLabel("Titolo visibile ai clienti")).not.toHaveValue("");
-  await page.getByLabel("Titolo visibile ai clienti").fill(input.title);
-  await page.getByLabel("Modulo", { exact: true }).selectOption({ label: input.module });
-  await page.getByLabel("Nota per i clienti (facoltativa)").fill("Da guardare con calma.");
-  if (input.draft) await page.getByLabel("Salva come bozza").check();
-  await expect(page.getByRole("region", { name: "Come lo vedranno i clienti" })).toContainText(
-    input.title,
-  );
-  await page.getByRole("button", { name: "Salva video" }).click();
-  await expect(page).toHaveURL(/\/admin\/video\?modulo=/);
-  await expect(page.getByRole("row").filter({ hasText: input.title })).toBeVisible();
+const NOTE = "Nota per i clienti (facoltativa)";
+
+/** Apre "Aggiungi video": riprova il clic finché la modale si apre. */
+async function openAddVideo(page: Page) {
+  const dialog = page.getByRole("dialog", { name: "Aggiungi video" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Aggiungi video" }).first().click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  return dialog;
 }
 
-test("una coach crea due moduli con un sottomodulo e aggiunge tre video", async ({ page }) => {
+async function addVideo(
+  page: Page,
+  input: { url: string; youtubeId: string; title: string; module: string; draft?: boolean },
+) {
+  const dialog = await openAddVideo(page);
+  const publish = dialog.getByRole("button", {
+    name: input.draft ? "Salva come bozza" : "Pubblica",
+  });
+  await expect(publish).toBeDisabled();
+
+  // Il link si verifica da solo; titolo, canale e anteprima arrivano da YouTube.
+  await dialog.getByLabel("Link del video YouTube").fill(input.url);
+  await expect(dialog.getByText("Video trovato e riproducibile nell'app")).toBeVisible();
+  const preview = dialog.getByRole("region", { name: "Anteprima da YouTube" });
+  await expect(preview).toContainText(`Video di prova ${input.youtubeId}`);
+  await expect(preview).toContainText("Canale di prova · YouTube");
+  await expect(preview.locator("img")).toHaveAttribute(
+    "src",
+    `https://i.ytimg.com/vi/${input.youtubeId}/hqdefault.jpg`,
+  );
+  const title = dialog.getByLabel("Titolo visibile ai clienti");
+  await expect(title).toHaveValue(`Video di prova ${input.youtubeId}`);
+  await title.fill(input.title);
+  await dialog.getByLabel("Modulo", { exact: true }).selectOption({ label: input.module });
+
+  await publish.click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByText(
+      input.draft ? `«${input.title}» salvato come bozza.` : `«${input.title}» pubblicato.`,
+    ),
+  ).toBeVisible();
+  return dialog;
+}
+
+test("una coach crea due moduli con un sottomodulo, aggiunge tre video e ne modifica uno dalla stessa modale", async ({
+  page,
+}) => {
   await login(page, E2E_USERS.coach.email);
   await expect(page).toHaveURL(/\/admin$/);
   await page.getByRole("link", { name: "Video" }).first().click();
@@ -70,19 +103,30 @@ test("una coach crea due moduli con un sottomodulo e aggiunge tre video", async 
     page.getByRole("region", { name: names.recipes }).getByRole("link", { name: names.food }),
   ).toBeVisible();
 
+  // Il modulo aperto nella pagina è già scelto nella modale.
+  const dialog = await openAddVideo(page);
+  await expect(dialog.getByLabel("Modulo", { exact: true }).locator("option:checked")).toHaveText(
+    `${names.food} › ${names.recipes}`,
+  );
+  await dialog.getByRole("button", { name: "Annulla", exact: true }).click();
+  await expect(dialog).toBeHidden();
+
   await addVideo(page, {
     url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    youtubeId: "dQw4w9WgXcQ",
     title: "Colazione proteica",
     module: `${names.food} › ${names.recipes}`,
   });
   await addVideo(page, {
     url: "https://youtu.be/jNQXAC9IVRw",
+    youtubeId: "jNQXAC9IVRw",
     title: "Overnight oats",
     module: `${names.food} › ${names.recipes}`,
     draft: true,
   });
   await addVideo(page, {
     url: "https://www.youtube.com/shorts/9bZkp7q19f0",
+    youtubeId: "9bZkp7q19f0",
     title: "Riscaldamento",
     module: names.training,
   });
@@ -98,23 +142,91 @@ test("una coach crea due moduli con un sottomodulo e aggiunge tre video", async 
   );
   await expect(page.getByRole("link", { name: new RegExp(names.recipes) })).toContainText("2");
   await expect(page.getByRole("link", { name: new RegExp(names.training) })).toContainText("1");
+
+  // Un clic sul titolo apre la stessa modale, già verificata: si cambiano titolo e nota.
+  await page.getByRole("button", { name: "Colazione proteica", exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Modifica video" });
+  await expect(edit.getByText("Video trovato e riproducibile nell'app")).toBeVisible();
+  await expect(edit.getByRole("button", { name: "Pubblica" })).toHaveCount(0);
+  await edit.getByLabel("Titolo visibile ai clienti").fill("Colazione proteica veloce");
+  const note = edit.getByRole("textbox", { name: NOTE });
+  await note.click();
+  await edit.getByRole("button", { name: "Grassetto" }).click();
+  await page.keyboard.type("Ingredienti");
+  await edit.getByRole("button", { name: "Grassetto" }).click();
+  await page.keyboard.press("Enter");
+  await edit.getByRole("button", { name: "Elenco puntato" }).click();
+  await page.keyboard.type("Uova");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Avena");
+  await expect(edit.getByText("20/1.000")).toBeVisible();
+  await edit.getByRole("button", { name: "Salva modifiche" }).click();
+  await expect(edit).toBeHidden();
+  await expect(page.getByText("Modifiche a «Colazione proteica veloce» salvate.")).toBeVisible();
+  await expect(rows.filter({ hasText: "Colazione proteica veloce" })).toContainText("Pubblicato");
+
+  // Riaperta da "Modifica": la nota formattata è stata salvata.
+  await page.getByRole("button", { name: "Modifica Colazione proteica veloce" }).click();
+  await expect(edit.getByRole("textbox", { name: NOTE }).locator("strong")).toHaveText(
+    "Ingredienti",
+  );
+  await expect(edit.getByRole("textbox", { name: NOTE }).locator("li")).toHaveText([
+    "Uova",
+    "Avena",
+  ]);
+  // Senza modifiche si chiude senza conferma.
+  await page.keyboard.press("Escape");
+  await expect(edit).toBeHidden();
 });
 
-test("Verifica rifiuta link non validi e video privati", async ({ page }) => {
+test("la modale spiega i link non validi, privati o rimossi e chiede conferma prima di perdere le modifiche", async ({
+  page,
+}) => {
   await login(page, E2E_USERS.coach.email);
   await expect(page).toHaveURL(/\/admin$/);
-  await page.goto("/admin/video/nuovo");
-  const url = page.getByLabel("Link del video YouTube");
+  await page.goto("/admin/video");
+  const dialog = await openAddVideo(page);
+  const url = dialog.getByLabel("Link del video YouTube");
+  const publish = dialog.getByRole("button", { name: "Pubblica" });
+
   await url.fill("https://vimeo.com/123");
-  await page.getByRole("button", { name: "Verifica" }).click();
-  await expect(page.getByText("Questo non sembra il link di un video YouTube.")).toBeVisible();
-  await url.fill("https://www.youtube.com/watch?v=privato0000");
-  await page.getByRole("button", { name: "Verifica" }).click();
-  await expect(page.getByText(/Non troviamo il video/)).toBeVisible();
-  // Senza verifica non si salva.
-  await page.getByLabel("Titolo visibile ai clienti").fill("Senza link");
-  await page.getByRole("button", { name: "Salva video" }).click();
-  await expect(page.getByText(/Premi "Verifica"/)).toBeVisible();
+  await expect(
+    dialog.getByText("Link non valido: incolla il link di un video YouTube."),
+  ).toBeVisible();
+  await url.fill(`https://www.youtube.com/watch?v=${E2E_PRIVATE_VIDEO_ID}`);
+  await expect(dialog.getByText(/Video privato o con l'incorporamento disattivato/)).toBeVisible();
+  await url.fill(`https://youtu.be/${E2E_REMOVED_VIDEO_ID}`);
+  await expect(dialog.getByText("Video non trovato o rimosso: controlla il link.")).toBeVisible();
+  // Senza un video verificato non si salva.
+  await expect(publish).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Salva come bozza" })).toBeDisabled();
+
+  // Con modifiche, Esc e Annulla chiedono conferma.
+  await page.keyboard.press("Escape");
+  const discard = page.getByRole("dialog", { name: "Uscire senza salvare?" });
+  await expect(discard).toBeVisible();
+  await discard.getByRole("button", { name: "Continua a modificare" }).click();
+  await expect(discard).toBeHidden();
+  await expect(url).toHaveValue(`https://youtu.be/${E2E_REMOVED_VIDEO_ID}`);
+  await dialog.getByRole("button", { name: "Annulla", exact: true }).click();
+  await discard.getByRole("button", { name: "Esci senza salvare" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("un video si elimina dalla modale, dopo una conferma", async ({ page }) => {
+  await login(page, E2E_USERS.coach.email);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/video");
+  await openModule(page, names.training);
+  await page.getByRole("button", { name: "Modifica Riscaldamento" }).click();
+  const edit = page.getByRole("dialog", { name: "Modifica video" });
+  await edit.getByRole("button", { name: "Elimina video" }).click();
+  const confirm = page.getByRole("dialog", { name: "Eliminare il video?" });
+  await expect(confirm).toContainText("perdono il loro avanzamento");
+  await confirm.getByRole("button", { name: "Elimina video" }).click();
+  await expect(edit).toBeHidden();
+  await expect(page.getByText("«Riscaldamento» eliminato.")).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "Riscaldamento" })).toHaveCount(0);
 });
 
 test("un modulo con contenuti non si elimina; uno vuoto sì; l'ordine si cambia da tastiera", async ({

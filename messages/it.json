@@ -144,8 +144,9 @@
     "videoTitleTooLong": "Il titolo può avere al massimo {videoTitleMax} caratteri.",
     "videoNoteTooLong": "La nota può avere al massimo {videoNoteMax} caratteri.",
     "youtubeUrlRequired": "Incolla il link del video YouTube.",
-    "youtubeUrlInvalid": "Questo non sembra il link di un video YouTube.",
-    "moduleRequired": "Scegli il modulo."
+    "youtubeUrlInvalid": "Link non valido: incolla il link di un video YouTube.",
+    "moduleRequired": "Scegli il modulo.",
+    "videoNoteInvalid": "La nota contiene un formato non ammesso. Riscrivila e riprova."
   },
   "auth": {
     "errors": {
@@ -500,7 +501,6 @@
     "team": "Team",
     "settings": "Impostazioni studio",
     "videos": "Video",
-    "addVideo": "Aggiungi video",
     "clientModules": "Moduli e avanzamento",
     "clientVideos": "Video",
     "clientVideoModule": "Modulo",
@@ -663,10 +663,11 @@
       "moduleNotEmpty": "Il modulo ha ancora video o sottomoduli: toglili prima di eliminarlo.",
       "tooDeep": "Un sottomodulo non può avere altri sottomoduli.",
       "reorderStale": "L'elenco è cambiato nel frattempo. Aggiorna la pagina e riprova.",
-      "youtubeNotFound": "Non troviamo il video: controlla il link e che il video non sia privato.",
+      "youtubeNotFound": "Video non trovato o rimosso: controlla il link.",
       "youtubeUnavailable": "YouTube non risponde. Riprova tra qualche istante.",
-      "verifyFirst": "Premi \"Verifica\" per collegare il video prima di salvarlo.",
-      "videoNotFound": "Video non trovato."
+      "verifyFirst": "Incolla il link di un video YouTube e aspetta la verifica prima di salvare.",
+      "videoNotFound": "Video non trovato.",
+      "youtubeNotEmbeddable": "Video privato o con l'incorporamento disattivato: su YouTube rendilo pubblico o \"Non in elenco\" e consenti l'incorporamento."
     },
     "tree": {
       "heading": "Moduli",
@@ -703,7 +704,9 @@
       "footnote": "I video in bozza non sono visibili ai clienti. Su YouTube caricali come “Non in elenco”. \"Aperto da\" conta i clienti che hanno avviato il video almeno una volta.",
       "emptyTitle": "Nessun video in questo modulo",
       "emptyDescription": "Aggiungi un video incollando il link di YouTube.",
-      "sourceWithDuration": "YouTube · {duration}"
+      "sourceWithDuration": "YouTube · {duration}",
+      "actions": "Azioni",
+      "edit": "Modifica<sr> {title}</sr>"
     },
     "moduleDialog": {
       "createTitle": "Nuovo modulo",
@@ -721,39 +724,6 @@
       "saving": "Salvataggio…",
       "created": "Modulo {title} creato.",
       "updated": "Modulo aggiornato."
-    },
-    "add": {
-      "title": "Aggiungi un video",
-      "back": "Torna ai video",
-      "url": "Link del video YouTube",
-      "verify": "Verifica",
-      "verifying": "Verifica…",
-      "urlHint": "Carica il video su YouTube come “Non in elenco”, poi incolla qui il link. Titolo e anteprima vengono letti dal link.",
-      "found": "Video trovato su YouTube",
-      "linked": "Collegato",
-      "thumbnailAlt": "Anteprima di {title}",
-      "titleLabel": "Titolo visibile ai clienti",
-      "titleHint": "{count}/{max}",
-      "module": "Modulo",
-      "moduleOption": "{parent} › {title}",
-      "chooseModule": "Scegli un modulo",
-      "note": "Nota per i clienti (facoltativa)",
-      "noteHint": "{count}/{max}",
-      "publish": "Quando pubblicarlo",
-      "publishNow": "Pubblica subito",
-      "publishNowHint": "I clienti con il modulo sbloccato lo vedono da adesso.",
-      "draft": "Salva come bozza",
-      "draftHint": "Lo vedi solo tu e le altre coach finché non lo pubblichi.",
-      "cancel": "Annulla",
-      "save": "Salva video",
-      "saving": "Salvataggio…",
-      "saved": "Video {title} salvato.",
-      "previewTitle": "Come lo vedranno i clienti",
-      "previewPlaceholder": "Verifica il link per vedere l'anteprima.",
-      "newBadge": "Nuovo",
-      "newBadgeHint": "Il badge \"Nuovo\" resta per 14 giorni o finché il cliente non apre il video.",
-      "noModulesTitle": "Prima crea un modulo",
-      "noModulesDescription": "Ogni video sta in un modulo: crealo dalla pagina Video."
     },
     "drag": {
       "handle": "Sposta {title}",
@@ -820,6 +790,71 @@
         "title": "Video non trovato",
         "description": "Questo contenuto non c'è o non fa parte del tuo percorso.",
         "back": "Torna ai video"
+      }
+    },
+    "dialog": {
+      "addTitle": "Aggiungi video",
+      "addDescription": "Incolla il link di un video YouTube: titolo e anteprima arrivano da soli.",
+      "editTitle": "Modifica video",
+      "editDescription": "Cambia link, titolo, modulo o nota. I clienti vedono subito le modifiche.",
+      "url": "Link del video YouTube",
+      "urlPlaceholder": "https://www.youtube.com/watch?v=…",
+      "checking": "Verifico il video…",
+      "found": "Video trovato e riproducibile nell'app",
+      "formats": "Link accettati: youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…. Funzionano i video pubblici e \"Non in elenco\", non quelli privati.",
+      "preview": "Anteprima da YouTube",
+      "channel": "{channel} · YouTube",
+      "channelUnknown": "YouTube",
+      "titleLabel": "Titolo visibile ai clienti",
+      "titleHint": "Preso da YouTube, puoi modificarlo.",
+      "module": "Modulo",
+      "moduleOption": "{parent} › {title}",
+      "note": "Nota per i clienti (facoltativa)",
+      "noteHint": "La vedono i clienti sotto il video. I link si aprono in una nuova scheda.",
+      "editor": {
+        "toolbar": "Formattazione della nota",
+        "style": "Stile del paragrafo",
+        "styles": {
+          "text": "Testo",
+          "title": "Titolo",
+          "subtitle": "Sottotitolo"
+        },
+        "bold": "Grassetto",
+        "italic": "Corsivo",
+        "strike": "Barrato",
+        "bulletList": "Elenco puntato",
+        "orderedList": "Elenco numerato",
+        "link": "Link",
+        "undo": "Annulla modifica",
+        "redo": "Ripeti modifica",
+        "linkLabel": "Indirizzo del link",
+        "linkPlaceholder": "https://…",
+        "linkApply": "Applica",
+        "linkRemove": "Togli il link",
+        "linkCancel": "Chiudi",
+        "linkInvalid": "Inserisci un indirizzo che inizia con https://, http:// o mailto:.",
+        "counter": "{count, number, count}/{max, number, count}"
+      },
+      "cancel": "Annulla",
+      "saveDraft": "Salva come bozza",
+      "publish": "Pubblica",
+      "publishing": "Pubblicazione…",
+      "save": "Salva modifiche",
+      "saving": "Salvataggio…",
+      "delete": "Elimina video",
+      "deleteTitle": "Eliminare il video?",
+      "deleteDescription": "«{title}» sparisce dal modulo e i clienti perdono il loro avanzamento su questo video. Non si può annullare.",
+      "deleteConfirm": "Elimina video",
+      "keep": "Non eliminare",
+      "discardTitle": "Uscire senza salvare?",
+      "discardDescription": "Le modifiche a questo video andranno perse.",
+      "keepEditing": "Continua a modificare",
+      "discard": "Esci senza salvare",
+      "toast": {
+        "published": "«{title}» pubblicato.",
+        "draft": "«{title}» salvato come bozza.",
+        "saved": "Modifiche a «{title}» salvate.",
+        "deleted": "«{title}» eliminato."
       }
     }
   }

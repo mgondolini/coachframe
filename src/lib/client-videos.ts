@@ -202,21 +202,3 @@ export function newVideos(videos: VideoItem[], limit = HOME_NEW_VIDEOS): VideoIt
 export function resumeFrom(video: { seen: boolean; positionSeconds: number }): number {
   return !video.seen && video.positionSeconds >= 5 ? video.positionSeconds : 0;
 }
-
-export type NotePart = { type: "text"; text: string } | { type: "link"; href: string };
-
-/** Nota della coach: testo con i link http e https resi cliccabili. */
-export function splitNoteLinks(note: string): NotePart[] {
-  const parts: NotePart[] = [];
-  let last = 0;
-  for (const match of note.matchAll(/https?:\/\/[^\s<>"]+/g)) {
-    // La punteggiatura finale non fa parte del link (es. "vedi https://x.it.").
-    const href = match[0].replace(/[.,;:!?)\]]+$/, "");
-    const start = match.index;
-    if (start > last) parts.push({ type: "text", text: note.slice(last, start) });
-    parts.push({ type: "link", href });
-    last = start + href.length;
-  }
-  if (last < note.length) parts.push({ type: "text", text: note.slice(last) });
-  return parts;
-}

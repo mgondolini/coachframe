@@ -30,4 +30,8 @@ export const formats = {
     /** "18:30" */
     time: { hour: "2-digit", minute: "2-digit" },
   },
+  number: {
+    /** "1.000": in italiano Intl non separa le migliaia sotto 10.000, nei contatori sì. */
+    count: { useGrouping: "always" },
+  },
 } satisfies Formats;

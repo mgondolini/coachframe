@@ -17,25 +17,37 @@ import {
 } from "@/lib/client-videos";
 import type { VideoStatus } from "@/lib/constants";
 import { buildModuleTree, type ModuleNode } from "@/lib/modules";
-import { parseYouTubeId, youtubeThumbnailUrl } from "@/lib/youtube";
+import { type RichDoc, richDocSchema } from "@/lib/rich-text";
+import { parseYouTubeId, youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/youtube";
 import * as modulesRepository from "@/server/repositories/modules.repository";
 import * as videosRepository from "@/server/repositories/videos.repository";
-import * as youtubeRepository from "@/server/repositories/youtube.repository";
-import type { AddVideoOutput } from "@/server/validation/videos.schema";
+import type { VideoWrite } from "@/server/repositories/videos.repository";
+import type { UpdateVideoOutput, VideoOutput } from "@/server/validation/videos.schema";
 
 export type AdminVideo = {
   id: string;
+  moduleId: string;
   title: string;
   youtubeId: string;
+  youtubeTitle: string;
+  youtubeChannel: string;
   thumbnailUrl: string;
   status: VideoStatus;
   durationSeconds: number | null;
   /** Data mostrata nella colonna "Aggiunto": la pubblicazione, o la creazione per le bozze. */
   date: string;
   openedBy: number;
+  note: RichDoc | null;
 };
 
-/** Tabella dei video di un modulo (A-08), con "Aperto da N clienti". */
+/** Nota salvata, controllata di nuovo: un JSON non valido non si mostra. */
+function storedNote(value: unknown): RichDoc | null {
+  if (value === null || value === undefined) return null;
+  const parsed = richDocSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Tabella dei video di un modulo (A-08), con "Aperto da N clienti" e i dati per modificarli. */
 export async function listModuleVideos(moduleId: string): Promise<AdminVideo[]> {
   const [videos, opens] = await Promise.all([
     videosRepository.listVideosByModule(moduleId),
@@ -43,38 +55,136 @@ export async function listModuleVideos(moduleId: string): Promise<AdminVideo[]> 
   ]);
   return videos.map((video) => ({
     id: video.id,
+    moduleId: video.moduleId,
     title: video.title,
     youtubeId: video.youtubeId,
-    thumbnailUrl: youtubeThumbnailUrl(video.youtubeId),
+    youtubeTitle: video.youtubeTitle,
+    youtubeChannel: video.youtubeChannel,
+    thumbnailUrl: video.thumbnailUrl ?? youtubeThumbnailUrl(video.youtubeId),
     status: video.status,
     durationSeconds: video.durationSeconds,
     date: video.publishedAt ?? video.createdAt,
     openedBy: opens.get(video.id) ?? 0,
+    note: storedNote(video.note),
   }));
 }
 
-export type VerifyOutcome =
-  | { ok: true; youtubeId: string; title: string; thumbnailUrl: string }
-  | { ok: false; reason: "invalid" | "not_found" | "unavailable" };
+// ---------------------------------------------------------------------------
+// Verifica del link (A-10): oEmbed di YouTube, senza chiave API. A YouTube arriva solo il
+// link del video. Nei test e2e l'indirizzo si cambia con YOUTUBE_OEMBED_URL.
+// ---------------------------------------------------------------------------
 
-/** "Verifica" (A-10): id dal link, poi titolo e anteprima da oEmbed. */
-export async function verifyYouTubeLink(url: string): Promise<VerifyOutcome> {
-  const youtubeId = parseYouTubeId(url);
-  if (!youtubeId) return { ok: false, reason: "invalid" };
-  const oembed = await youtubeRepository.fetchYouTubeOEmbed(youtubeId);
-  if (!oembed.ok) return oembed;
+const OEMBED_URL = process.env.YOUTUBE_OEMBED_URL ?? "https://www.youtube.com/oembed";
+const THUMBNAIL = /^https:\/\/i\.ytimg\.com\/[A-Za-z0-9_./-]+$/;
+
+export type YouTubeVideo = {
+  youtubeId: string;
+  title: string;
+  channel: string;
+  thumbnailUrl: string;
+};
+
+export type VerifyOutcome =
+  | ({ ok: true } & YouTubeVideo)
+  | { ok: false; reason: "invalid" | "not_found" | "not_embeddable" | "unavailable" };
+
+/**
+ * Risposte di oEmbed: 401 e 403 per un video privato o con l'incorporamento disattivato
+ * (YouTube non dice quale dei due), 404 e 400 per un video rimosso o inesistente.
+ */
+async function fetchOEmbed(youtubeId: string): Promise<VerifyOutcome> {
+  const url = `${OEMBED_URL}?format=json&url=${encodeURIComponent(youtubeWatchUrl(youtubeId))}`;
+  let response: Response;
+  try {
+    response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+  if (response.status === 401 || response.status === 403) {
+    return { ok: false, reason: "not_embeddable" };
+  }
+  if (response.status >= 400 && response.status < 500) return { ok: false, reason: "not_found" };
+  if (!response.ok) return { ok: false, reason: "unavailable" };
+
+  const body: unknown = await response.json().catch(() => null);
+  if (!body || typeof body !== "object") return { ok: false, reason: "unavailable" };
+  const fields = body as Record<string, unknown>;
+  const title = typeof fields.title === "string" ? fields.title.trim() : "";
+  if (!title) return { ok: false, reason: "not_found" };
+  const channel = typeof fields.author_name === "string" ? fields.author_name.trim() : "";
+  const thumbnail = typeof fields.thumbnail_url === "string" ? fields.thumbnail_url : "";
   return {
     ok: true,
     youtubeId,
-    title: oembed.title,
-    thumbnailUrl: oembed.thumbnailUrl ?? youtubeThumbnailUrl(youtubeId),
+    title: title.slice(0, 300),
+    channel: channel.slice(0, 200),
+    thumbnailUrl: THUMBNAIL.test(thumbnail) ? thumbnail : youtubeThumbnailUrl(youtubeId),
   };
 }
 
-export async function createVideo(
-  input: AddVideoOutput,
-): Promise<videosRepository.VideoWriteResult<{ id: string }>> {
-  return videosRepository.createVideo(input);
+/** Link incollato nella modale: id dal link (watch, youtu.be, shorts), poi oEmbed. */
+export async function verifyYouTubeLink(url: string): Promise<VerifyOutcome> {
+  const youtubeId = parseYouTubeId(url);
+  if (!youtubeId) return { ok: false, reason: "invalid" };
+  return fetchOEmbed(youtubeId);
+}
+
+export type SaveVideoOutcome =
+  | { ok: true; id: string }
+  | {
+      ok: false;
+      reason:
+        | "module_not_found"
+        | "not_allowed"
+        | "not_found"
+        | "stale"
+        | Exclude<(VerifyOutcome & { ok: false })["reason"], "invalid">;
+    };
+
+/**
+ * Salva dalla modale. Il video si verifica di nuovo su YouTube: così titolo originale,
+ * canale e anteprima vengono sempre da oEmbed e un video diventato privato non passa.
+ */
+async function withYouTube(
+  input: VideoOutput,
+): Promise<{ ok: true; video: VideoWrite } | (VerifyOutcome & { ok: false })> {
+  const youtube = await fetchOEmbed(input.youtubeId);
+  if (!youtube.ok) return youtube;
+  return {
+    ok: true,
+    video: {
+      moduleId: input.moduleId,
+      title: input.title,
+      youtubeId: input.youtubeId,
+      youtubeTitle: youtube.title,
+      youtubeChannel: youtube.channel,
+      thumbnailUrl: youtube.thumbnailUrl,
+      note: input.note,
+      status: input.status,
+    },
+  };
+}
+
+/** L'id arriva già controllato dallo schema: "invalid" qui vuol dire video non trovato. */
+function verifyFailure(outcome: VerifyOutcome & { ok: false }): SaveVideoOutcome {
+  return { ok: false, reason: outcome.reason === "invalid" ? "not_found" : outcome.reason };
+}
+
+export async function createVideo(input: VideoOutput): Promise<SaveVideoOutcome> {
+  const checked = await withYouTube(input);
+  if (!checked.ok) return verifyFailure(checked);
+  return videosRepository.createVideo(checked.video);
+}
+
+export async function updateVideo(input: UpdateVideoOutput): Promise<SaveVideoOutcome> {
+  const checked = await withYouTube(input);
+  if (!checked.ok) return verifyFailure(checked);
+  const result = await videosRepository.updateVideo(input.videoId, checked.video);
+  return result.ok ? { ok: true, id: input.videoId } : result;
+}
+
+export async function deleteVideo(videoId: string) {
+  return videosRepository.deleteVideo(videoId);
 }
 
 export async function reorderVideos(
@@ -141,7 +251,7 @@ export async function getClientModule(moduleId: string): Promise<ClientModulePag
 
 export type ClientVideoPage = {
   video: VideoItem;
-  note: string;
+  note: RichDoc | null;
   /** Modulo da cui si arriva: il sottomodulo, se il video è in un sottomodulo. */
   module: { id: string; title: string };
   root: { id: string; title: string };
@@ -155,8 +265,9 @@ export async function getClientVideo(videoId: string): Promise<ClientVideoPage |
   const library = await getClientLibrary();
   const video = library.videos.find((item) => item.id === videoId);
   if (!video) return null;
-  const note = await videosRepository.getVisibleVideoNote(videoId);
-  if (note === null) return null;
+  const stored = await videosRepository.getVisibleVideoNote(videoId);
+  if (!stored) return null;
+  const note = storedNote(stored.note);
   const root = library.tree.find(
     (node) => node.id === video.moduleId || node.children.some((c) => c.id === video.moduleId),
   );

@@ -1,34 +1,55 @@
 import { describe, expect, it } from "vitest";
 
 import { moduleSchema } from "./modules.schema";
-import { addVideoSchema, youtubeUrlField } from "./videos.schema";
+import { updateVideoSchema, videoSchema, youtubeUrlField } from "./videos.schema";
+
+const doc = (text: string) => ({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 
 const video = {
   youtubeId: "dQw4w9WgXcQ",
   title: " Overnight oats ",
   moduleId: "11111111-1111-4111-8111-111111111111",
-  note: "",
+  note: null,
   status: "published" as const,
 };
 
-describe("addVideoSchema", () => {
+describe("videoSchema", () => {
   it("accetta un video valido e pulisce il titolo", () => {
-    expect(addVideoSchema.parse(video).title).toBe("Overnight oats");
+    expect(videoSchema.parse(video).title).toBe("Overnight oats");
   });
 
   it.each([
     ["youtubeId", "", "videos.errors.verifyFirst"],
     ["title", " ", "validation.videoTitleRequired"],
-    ["title", "x".repeat(101), "validation.videoTitleTooLong"],
+    ["title", "x".repeat(121), "validation.videoTitleTooLong"],
     ["moduleId", "", "validation.moduleRequired"],
-    ["note", "x".repeat(1001), "validation.videoNoteTooLong"],
-  ] as const)("%s = %j dà %s", (field, value, code) => {
-    const result = addVideoSchema.safeParse({ ...video, [field]: value });
+    ["note", doc("x".repeat(1001)), "validation.videoNoteTooLong"],
+    ["note", { type: "doc", content: [{ type: "codeBlock" }] }, "validation.videoNoteInvalid"],
+    ["note", "<b>html</b>", "validation.videoNoteInvalid"],
+  ] as const)("%s = … dà %s", (field, value, code) => {
+    const result = videoSchema.safeParse({ ...video, [field]: value });
     expect(result.error?.issues[0]?.message).toBe(code);
   });
 
-  it("accetta una nota di 1.000 caratteri", () => {
-    expect(addVideoSchema.safeParse({ ...video, note: "x".repeat(1000) }).success).toBe(true);
+  it("accetta un titolo di 120 caratteri e una nota di 1.000", () => {
+    expect(videoSchema.safeParse({ ...video, title: "x".repeat(120) }).success).toBe(true);
+    expect(videoSchema.safeParse({ ...video, note: doc("x".repeat(1000)) }).success).toBe(true);
+  });
+
+  it("una nota senza testo diventa null", () => {
+    const empty = { type: "doc", content: [{ type: "paragraph" }] };
+    expect(videoSchema.parse({ ...video, note: empty }).note).toBeNull();
+  });
+
+  it("la modifica vuole l'id del video", () => {
+    expect(updateVideoSchema.safeParse(video).success).toBe(false);
+    expect(
+      updateVideoSchema.safeParse({ ...video, videoId: "22222222-2222-4222-8222-222222222222" })
+        .success,
+    ).toBe(true);
   });
 });
 

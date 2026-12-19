@@ -55,21 +55,38 @@ test.beforeAll(async () => {
         youtube_id: "dQw4w9WgXcQ",
         status: "published",
         duration_seconds: 600,
-        note: "Ricetta completa: https://esempio.it/ricetta.",
+        // Nota formattata (Tiptap): un grassetto e un link sicuro.
+        note: {
+          type: "doc",
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                { type: "text", text: "Ricetta", marks: [{ type: "bold" }] },
+                { type: "text", text: " completa: " },
+                {
+                  type: "text",
+                  text: "la ricetta",
+                  marks: [{ type: "link", attrs: { href: "https://esempio.it/ricetta" } }],
+                },
+              ],
+            },
+          ],
+        },
       },
       {
         module_id: ids.sub,
         title: names.second,
         youtube_id: "jNQXAC9IVRw",
         status: "published",
-        note: "",
+        note: null,
       },
       {
         module_id: ids.locked,
         title: names.secret,
         youtube_id: SECRET_YOUTUBE_ID,
         status: "published",
-        note: "",
+        note: null,
       },
     ])
     .select("id, title")
@@ -170,7 +187,9 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
   await page.goto(`/app/video/guarda/${ids.first}`);
   await expect(page.getByRole("heading", { level: 1, name: names.first })).toBeVisible();
   await expect(page.getByText("Nuovo").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "https://esempio.it/ricetta" })).toBeVisible();
+  const recipe = page.getByRole("link", { name: "la ricetta" });
+  await expect(recipe).toHaveAttribute("href", "https://esempio.it/ricetta");
+  await expect(recipe).toHaveAttribute("rel", "noopener noreferrer");
   await expect(page.getByRole("link", { name: /Video successivo/ })).toHaveAttribute(
     "href",
     `/app/video/guarda/${ids.second}`,

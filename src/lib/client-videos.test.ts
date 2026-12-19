@@ -9,7 +9,6 @@ import {
   nextVideo,
   resumeFrom,
   searchVideos,
-  splitNoteLinks,
   videosOfModule,
   type VideoView,
 } from "./client-videos";
@@ -130,22 +129,5 @@ describe("elenchi", () => {
     expect(resumeFrom({ seen: false, positionSeconds: 148 })).toBe(148);
     expect(resumeFrom({ seen: true, positionSeconds: 148 })).toBe(0);
     expect(resumeFrom({ seen: false, positionSeconds: 2 })).toBe(0);
-  });
-});
-
-describe("splitNoteLinks", () => {
-  it("rende cliccabili i link senza la punteggiatura finale", () => {
-    expect(splitNoteLinks("Vedi https://esempio.it/a?b=1. Poi http://x.it")).toEqual([
-      { type: "text", text: "Vedi " },
-      { type: "link", href: "https://esempio.it/a?b=1" },
-      { type: "text", text: ". Poi " },
-      { type: "link", href: "http://x.it" },
-    ]);
-  });
-
-  it("lascia il testo com'è senza link e ignora javascript:", () => {
-    expect(splitNoteLinks("javascript:alert(1)")).toEqual([
-      { type: "text", text: "javascript:alert(1)" },
-    ]);
   });
 });

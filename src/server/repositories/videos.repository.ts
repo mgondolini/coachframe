@@ -3,6 +3,7 @@ import "server-only";
 import type { LibraryVideo, VideoView } from "@/lib/client-videos";
 import type { VideoStatus } from "@/lib/constants";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { Json } from "@/types/database";
 
 export type VideoRow = {
   id: string;
@@ -14,6 +15,11 @@ export type VideoRow = {
   position: number;
   publishedAt: string | null;
   createdAt: string;
+  youtubeTitle: string;
+  youtubeChannel: string;
+  thumbnailUrl: string | null;
+  /** JSON di Tiptap così come è salvato: lo controlla chi lo usa. */
+  note: Json | null;
 };
 
 export type VideoWriteResult<T extends object = object> =
@@ -25,7 +31,7 @@ export async function listVideosByModule(moduleId: string): Promise<VideoRow[]> 
   const { data, error } = await supabase
     .from("videos")
     .select(
-      "id, module_id, title, youtube_id, status, duration_seconds, position, published_at, created_at",
+      "id, module_id, title, youtube_id, status, duration_seconds, position, published_at, created_at, youtube_title, youtube_channel, thumbnail_url, note",
     )
     .eq("module_id", moduleId)
     .order("position");
@@ -40,6 +46,10 @@ export async function listVideosByModule(moduleId: string): Promise<VideoRow[]> 
     position: row.position,
     publishedAt: row.published_at,
     createdAt: row.created_at,
+    youtubeTitle: row.youtube_title,
+    youtubeChannel: row.youtube_channel,
+    thumbnailUrl: row.thumbnail_url,
+    note: row.note,
   }));
 }
 
@@ -51,31 +61,76 @@ export async function countOpensByVideo(moduleId: string): Promise<Map<string, n
   return new Map((data ?? []).map((row) => [row.video_id, row.clients]));
 }
 
-export async function createVideo(input: {
+/** Campi che la coach salva dalla modale; titolo, canale e anteprima vengono da oEmbed. */
+export type VideoWrite = {
   moduleId: string;
   title: string;
   youtubeId: string;
-  note: string;
+  youtubeTitle: string;
+  youtubeChannel: string;
+  thumbnailUrl: string | null;
+  note: Json | null;
   status: VideoStatus;
-}): Promise<VideoWriteResult<{ id: string }>> {
+};
+
+function toColumns(input: VideoWrite) {
+  return {
+    module_id: input.moduleId,
+    title: input.title,
+    youtube_id: input.youtubeId,
+    youtube_title: input.youtubeTitle,
+    youtube_channel: input.youtubeChannel,
+    thumbnail_url: input.thumbnailUrl,
+    note: input.note,
+    status: input.status,
+  };
+}
+
+function writeError(error: { code: string; message: string }, what: string) {
+  if (error.code === "23503") return { ok: false as const, reason: "module_not_found" as const };
+  if (error.code === "42501") return { ok: false as const, reason: "not_allowed" as const };
+  throw new Error(`${what} non riuscita: ${error.message}`);
+}
+
+export async function createVideo(input: VideoWrite): Promise<VideoWriteResult<{ id: string }>> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("videos")
-    .insert({
-      module_id: input.moduleId,
-      title: input.title,
-      youtube_id: input.youtubeId,
-      note: input.note,
-      status: input.status,
-    })
+    .insert(toColumns(input))
     .select("id")
     .single();
-  if (error) {
-    if (error.code === "23503") return { ok: false, reason: "module_not_found" };
-    if (error.code === "42501") return { ok: false, reason: "not_allowed" };
-    throw new Error(`Creazione del video non riuscita: ${error.message}`);
-  }
+  if (error) return writeError(error, "Creazione del video");
   return { ok: true, id: data.id };
+}
+
+export async function updateVideo(
+  videoId: string,
+  input: VideoWrite,
+): Promise<VideoWriteResult | { ok: false; reason: "not_found" }> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("videos")
+    .update(toColumns(input))
+    .eq("id", videoId)
+    .select("id");
+  if (error) return writeError(error, "Modifica del video");
+  if (!data?.length) return { ok: false, reason: "not_found" };
+  return { ok: true };
+}
+
+/** Elimina il video; le aperture dei clienti se ne vanno con lui. */
+export async function deleteVideo(
+  videoId: string,
+): Promise<{ ok: true; moduleId: string } | { ok: false; reason: "not_found" }> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("videos")
+    .delete()
+    .eq("id", videoId)
+    .select("module_id");
+  if (error) throw new Error(`Eliminazione del video non riuscita: ${error.message}`);
+  const row = data?.[0];
+  return row ? { ok: true, moduleId: row.module_id } : { ok: false, reason: "not_found" };
 }
 
 export async function reorderVideos(moduleId: string, ids: string[]): Promise<VideoWriteResult> {
@@ -152,8 +207,8 @@ export async function listVisibleVideos(): Promise<LibraryVideo[]> {
   );
 }
 
-/** Nota della coach di un video visibile, o null se il video non è visibile. */
-export async function getVisibleVideoNote(id: string): Promise<string | null> {
+/** Nota della coach di un video visibile (JSON da controllare), o null se non è visibile. */
+export async function getVisibleVideoNote(id: string): Promise<{ note: Json | null } | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("videos")
@@ -162,7 +217,7 @@ export async function getVisibleVideoNote(id: string): Promise<string | null> {
     .eq("status", "published")
     .maybeSingle();
   if (error) throw new Error(`Lettura del video non riuscita: ${error.message}`);
-  return data?.note ?? null;
+  return data ? { note: data.note } : null;
 }
 
 /** Aperture del cliente che chiede (la RLS mostra solo le sue). */

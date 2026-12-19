@@ -7,46 +7,99 @@ import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import * as videosService from "@/server/services/videos.service";
 import {
-  addVideoSchema,
   reorderVideosSchema,
+  updateVideoSchema,
+  videoIdSchema,
   videoProgressSchema,
+  videoSchema,
   youtubeUrlField,
 } from "@/server/validation/videos.schema";
 
-/** "Verifica" (A-10): titolo e anteprima dal link YouTube. */
-export async function verifyYouTubeAction(
+type VerifyFailure = Exclude<
+  Awaited<ReturnType<typeof videosService.verifyYouTubeLink>>,
+  { ok: true }
+>;
+type SaveFailure = Exclude<Awaited<ReturnType<typeof videosService.createVideo>>, { ok: true }>;
+
+function youtubeFailure(reason: VerifyFailure["reason"]) {
+  switch (reason) {
+    case "invalid":
+      return fail("validation.youtubeUrlInvalid");
+    case "not_found":
+      return fail("videos.errors.youtubeNotFound");
+    case "not_embeddable":
+      return fail("videos.errors.youtubeNotEmbeddable");
+    default:
+      return fail("videos.errors.youtubeUnavailable");
+  }
+}
+
+function saveFailure(reason: SaveFailure["reason"]) {
+  switch (reason) {
+    case "module_not_found":
+      return fail("videos.errors.moduleNotFound");
+    case "not_found":
+      return fail("videos.errors.youtubeNotFound");
+    case "not_embeddable":
+    case "unavailable":
+      return youtubeFailure(reason);
+    default:
+      return fail("videos.errors.notAllowed");
+  }
+}
+
+/** Verifica del link mentre si incolla (A-10): titolo, canale e anteprima da oEmbed. */
+export async function verifyYoutubeLinkAction(
   url: unknown,
-): Promise<ActionResult<{ youtubeId: string; title: string; thumbnailUrl: string }>> {
+): Promise<ActionResult<videosService.YouTubeVideo>> {
   await requireUser(STAFF_ROLES);
   const parsed = youtubeUrlField.safeParse(url);
   if (!parsed.success) return fail("validation.youtubeUrlInvalid");
   const result = await videosService.verifyYouTubeLink(parsed.data);
-  if (!result.ok) {
-    if (result.reason === "invalid") return fail("validation.youtubeUrlInvalid");
-    if (result.reason === "not_found") return fail("videos.errors.youtubeNotFound");
-    return fail("videos.errors.youtubeUnavailable");
-  }
+  if (!result.ok) return youtubeFailure(result.reason);
   return ok({
     youtubeId: result.youtubeId,
     title: result.title,
+    channel: result.channel,
     thumbnailUrl: result.thumbnailUrl,
   });
 }
 
-/** "Salva video" (A-10): pubblicato subito o bozza. */
+/** "Pubblica" o "Salva come bozza" dalla modale (A-10). */
 export async function createVideoAction(
   input: unknown,
-): Promise<ActionResult<{ id: string; moduleId: string; title: string }>> {
+): Promise<ActionResult<{ id: string; title: string }>> {
   await requireUser(STAFF_ROLES);
-  const parsed = addVideoSchema.safeParse(input);
+  const parsed = videoSchema.safeParse(input);
   if (!parsed.success) return fail("common.errors.invalidInput");
   const result = await videosService.createVideo(parsed.data);
-  if (!result.ok) {
-    if (result.reason === "module_not_found") return fail("videos.errors.moduleNotFound");
-    return fail("videos.errors.notAllowed");
-  }
+  if (!result.ok) return saveFailure(result.reason);
   revalidatePath("/admin/video");
-  return ok({ id: result.id, moduleId: parsed.data.moduleId, title: parsed.data.title });
+  return ok({ id: result.id, title: parsed.data.title });
+}
+
+/** "Salva modifiche" (o "Pubblica" per una bozza) dalla stessa modale. */
+export async function updateVideoAction(input: unknown): Promise<ActionResult<{ title: string }>> {
+  await requireUser(STAFF_ROLES);
+  const parsed = updateVideoSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidInput");
+  const result = await videosService.updateVideo(parsed.data);
+  if (!result.ok) return saveFailure(result.reason);
+  revalidatePath("/admin/video");
+  revalidatePath("/app", "layout");
+  return ok({ title: parsed.data.title });
+}
+
+/** "Elimina video", dopo la conferma. */
+export async function deleteVideoAction(videoId: unknown): Promise<ActionResult> {
+  await requireUser(STAFF_ROLES);
+  const parsed = videoIdSchema.safeParse(videoId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const result = await videosService.deleteVideo(parsed.data);
+  if (!result.ok) return fail("videos.errors.videoNotFound");
+  revalidatePath("/admin/video");
+  revalidatePath("/app", "layout");
+  return ok();
 }
 
 /** Trascinamento nella tabella (A-08): nuovo ordine dei video del modulo. */
