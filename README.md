@@ -151,16 +151,16 @@ Le regole complete sono in [CLAUDE.md](CLAUDE.md). Le due più importanti:
 Sono tutte in [`.env.example`](.env.example), con un commento ciascuna. In locale le crea
 `npm run env:local`. `.env.local` non va mai committato.
 
-| Variabile                       | Dove si usa      | Note                                                  |
-| ------------------------------- | ---------------- | ----------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | browser e server | In locale `http://127.0.0.1:55321`                    |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser e server | Chiave pubblica: i permessi li decide la RLS          |
-| `SUPABASE_SERVICE_ROLE_KEY`     | **solo server**  | Ignora la RLS. Mai con il prefisso `NEXT_PUBLIC_`     |
-| `SUPABASE_INTERNAL_URL`         | solo server      | Facoltativa: la imposta docker-compose                |
-| `NEXT_PUBLIC_SITE_URL`          | browser e server | URL dell'app, per link nelle email e redirect         |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`  | browser          | Notifiche push, vuota per ora                         |
-| `VAPID_PRIVATE_KEY`             | **solo server**  | Notifiche push, vuota per ora                         |
-| `VAPID_SUBJECT`                 | solo server      | `mailto:` del mittente delle notifiche, vuota per ora |
+| Variabile                              | Dove si usa      | Note                                                  |
+| -------------------------------------- | ---------------- | ----------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | browser e server | In locale `http://127.0.0.1:55321`                    |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser e server | Chiave pubblica: i permessi li decide la RLS          |
+| `SUPABASE_SECRET_KEY`                  | **solo server**  | Ignora la RLS. Mai con il prefisso `NEXT_PUBLIC_`     |
+| `SUPABASE_INTERNAL_URL`                | solo server      | Facoltativa: la imposta docker-compose                |
+| `NEXT_PUBLIC_SITE_URL`                 | browser e server | URL dell'app, per link nelle email e redirect         |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | browser          | Notifiche push, vuota per ora                         |
+| `VAPID_PRIVATE_KEY`                    | **solo server**  | Notifiche push, vuota per ora                         |
+| `VAPID_SUBJECT`                        | solo server      | `mailto:` del mittente delle notifiche, vuota per ora |
 
 Le variabili `NEXT_PUBLIC_` vengono scritte nel codice al momento della build: se le cambi, devi
 rifare la build.
@@ -231,14 +231,14 @@ Così le anteprime non toccano mai i dati veri dei clienti.
 In _Project configuration_ → _Environment variables_ → _Add a variable_, scegli _Different value
 for each deploy context_ e inserisci:
 
-| Variabile                       | Production                 | Deploy Previews e Branch deploys | Note                                                                     |
-| ------------------------------- | -------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`      | URL del progetto coaching  | URL del progetto coaching-dev    | _Project Settings_ → _API_                                               |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable key coaching   | publishable key coaching-dev     | _Project Settings_ → _API Keys_, quella che inizia con `sb_publishable_` |
-| `SUPABASE_SERVICE_ROLE_KEY`     | secret key coaching        | secret key coaching-dev          | Quella che inizia con `sb_secret_`. Spunta _Contains secret values_      |
-| `NEXT_PUBLIC_SITE_URL`          | indirizzo del sito Netlify | lascia vuoto per ora             | Serve per i link nelle email                                             |
+| Variabile                              | Production                 | Deploy Previews e Branch deploys | Note                                                                     |
+| -------------------------------------- | -------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | URL del progetto coaching  | URL del progetto coaching-dev    | _Project Settings_ → _API_                                               |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key coaching   | publishable key coaching-dev     | _Project Settings_ → _API Keys_, quella che inizia con `sb_publishable_` |
+| `SUPABASE_SECRET_KEY`                  | secret key coaching        | secret key coaching-dev          | Quella che inizia con `sb_secret_`. Spunta _Contains secret values_      |
+| `NEXT_PUBLIC_SITE_URL`                 | indirizzo del sito Netlify | lascia vuoto per ora             | Serve per i link nelle email                                             |
 
-Per `SUPABASE_SERVICE_ROLE_KEY` imposta lo _Scope_ su _Functions_: serve solo al server, non
+Per `SUPABASE_SECRET_KEY` imposta lo _Scope_ su _Functions_: serve solo al server, non
 alla build. Le variabili `NEXT_PUBLIC_` finiscono nel codice al momento della build: dopo averle
 cambiate rilancia il deploy (_Deploys_ → _Trigger deploy_ → _Clear cache and deploy site_).
 
@@ -279,7 +279,7 @@ controlla che continui a funzionare:
 ```bash
 docker build -t coachframe \
   --build-arg NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321 \
-  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=... \
+  --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=... \
   --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
   --build-arg APP_COMMIT=$(git rev-parse HEAD) .
 docker run --rm -p 3000:3000 --env-file .env.local coachframe

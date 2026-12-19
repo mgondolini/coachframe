@@ -13,9 +13,9 @@ import { AUTH_COOKIE_NAME, getPublicSupabaseEnv, getServerSupabaseUrl } from "./
  */
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
-  const { anonKey } = getPublicSupabaseEnv();
+  const { publishableKey } = getPublicSupabaseEnv();
 
-  return createServerClient<Database>(getServerSupabaseUrl(), anonKey, {
+  return createServerClient<Database>(getServerSupabaseUrl(), publishableKey, {
     cookieOptions: { name: AUTH_COOKIE_NAME },
     cookies: {
       getAll() {
