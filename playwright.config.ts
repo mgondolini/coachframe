@@ -15,6 +15,8 @@ const TEST_ENV = {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "e2e-publishable-key",
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? `http://localhost:${PORT}`,
   SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? "",
+  // oEmbed finto di YouTube, avviato da global-setup (porta E2E_OEMBED_PORT).
+  YOUTUBE_OEMBED_URL: process.env.YOUTUBE_OEMBED_URL ?? "http://127.0.0.1:55398/oembed",
 };
 
 export default defineConfig({

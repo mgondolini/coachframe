@@ -1,11 +1,21 @@
 import path from "node:path";
 
+import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
 
 import { login } from "./helpers";
 import { E2E_USERS } from "./users";
 
 const LOGO = path.join(__dirname, "fixtures", "avatar.png");
+
+/** Accesso diretto al database locale: per leggere e rimettere nome e logo di prima. */
+function adminDb() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:55321",
+    process.env.SUPABASE_SECRET_KEY ?? "",
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+}
 
 // Gira da solo, dopo gli altri test (vedi playwright.config.ts): cambia nome e logo di tutta l'app.
 test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) => {
@@ -15,7 +25,8 @@ test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Impostazioni studio");
 
   const nameField = page.getByLabel("Nome dell'app");
-  const original = await nameField.inputValue();
+  const db = adminDb();
+  const { data: original } = await db.from("app_settings").select("app_name, logo_path").single();
   try {
     await nameField.fill("");
     await page.getByRole("button", { name: "Salva impostazioni" }).click();
@@ -48,11 +59,13 @@ test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) 
       page.getByRole("link", { name: "Studio Prova E2E" }).first().locator("img"),
     ).toHaveCount(0);
   } finally {
-    await page.goto("/admin/impostazioni");
-    await page.getByLabel("Nome dell'app").fill(original);
-    const remove = page.getByRole("button", { name: "Rimuovi logo" });
-    if (await remove.isVisible()) await remove.click();
-    await page.getByRole("button", { name: "Salva impostazioni" }).click();
-    await expect(page.getByText("Impostazioni salvate.")).toBeVisible();
+    // Anche se il test si ferma a metà: nome e logo tornano quelli di prima.
+    await db
+      .from("app_settings")
+      .update({
+        app_name: original?.app_name ?? "Coachframe",
+        logo_path: original?.logo_path ?? null,
+      })
+      .eq("singleton", true);
   }
 });

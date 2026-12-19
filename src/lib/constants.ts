@@ -72,3 +72,13 @@ export const INVITE_VALIDITY_DAYS = 14;
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 export const AVATAR_SIZE_PX = 512;
 export const AVATAR_INPUT_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif"] as const;
+
+/** Moduli (A-09): nome e descrizione. */
+export const MODULE_TITLE_MAX_LENGTH = 40;
+export const MODULE_DESCRIPTION_MAX_LENGTH = 200;
+
+/** Video (A-10): stato, titolo e nota per i clienti. */
+export const VIDEO_STATUS_VALUES = ["published", "draft"] as const;
+export type VideoStatus = (typeof VIDEO_STATUS_VALUES)[number];
+export const VIDEO_TITLE_MAX_LENGTH = 100;
+export const VIDEO_NOTE_MAX_LENGTH = 1000;

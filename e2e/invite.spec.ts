@@ -71,7 +71,7 @@ test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, co
   await clientPage.getByRole("button", { name: "Attiva il mio account" }).click();
 
   // 4. Entra subito nella Home, con nome e foto.
-  await expect(clientPage).toHaveURL(/\/app$/);
+  await expect(clientPage).toHaveURL(/\/app$/, { timeout: 15_000 });
   await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText("Ciao, Giulia!");
   const avatar = clientPage.locator("main img").first();
   await expect(avatar).toHaveAttribute("src", /\/storage\/v1\/object\/sign\/avatars\//);

@@ -1,0 +1,232 @@
+import { FolderPlus, Pencil, Plus, Video } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
+import { PageSkeleton } from "@/components/page-skeleton";
+import { Button } from "@/components/ui/button";
+import { DeleteModuleButton } from "@/features/videos/delete-module-button";
+import { ModuleDialog } from "@/features/videos/module-dialog";
+import { ModuleTree } from "@/features/videos/module-tree";
+import { VideosTable } from "@/features/videos/videos-table";
+import { STAFF_ROLES } from "@/lib/constants";
+import { canDeleteModule, findModule, type ModuleNode, totalVideos } from "@/lib/modules";
+import { requireUser } from "@/server/services/auth.service";
+import { getModuleTree } from "@/server/services/modules.service";
+import { listModuleVideos } from "@/server/services/videos.service";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("videos") };
+}
+
+type SearchParams = PageProps<"/admin/video">["searchParams"];
+
+async function selectedModuleId(searchParams: SearchParams): Promise<string | undefined> {
+  const value = (await searchParams).modulo;
+  return typeof value === "string" ? value : undefined;
+}
+
+/** Pulsante "Nuovo modulo": un elemento Button, così la modale lo usa come trigger. */
+function newModuleButton(label: string) {
+  return (
+    <Button variant="outline">
+      <FolderPlus aria-hidden data-icon="inline-start" />
+      {label}
+    </Button>
+  );
+}
+
+function NewModuleFallback() {
+  const t = useTranslations("videos");
+  return newModuleButton(t("newModule"));
+}
+
+async function HeaderActions({ searchParams }: { searchParams: SearchParams }) {
+  await requireUser(STAFF_ROLES);
+  const [tree, moduleId, t] = await Promise.all([
+    getModuleTree(),
+    selectedModuleId(searchParams),
+    getTranslations("videos"),
+  ]);
+  const selected = findModule(tree, moduleId)?.module.id ?? tree[0]?.id;
+  return (
+    <>
+      <ModuleDialog mode="create" parent={null} trigger={newModuleButton(t("newModule"))} />
+      {tree.length > 0 ? (
+        <Button asChild>
+          <Link href={selected ? `/admin/video/nuovo?modulo=${selected}` : "/admin/video/nuovo"}>
+            <Plus aria-hidden data-icon="inline-start" />
+            {t("addVideo")}
+          </Link>
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
+  await requireUser(STAFF_ROLES);
+  const [tree, moduleId, t] = await Promise.all([
+    getModuleTree(),
+    selectedModuleId(searchParams),
+    getTranslations("videos"),
+  ]);
+
+  if (tree.length === 0) {
+    return (
+      <EmptyState
+        icon={Video}
+        title={t("emptyTitle")}
+        description={t("emptyDescription")}
+        action={
+          <ModuleDialog mode="create" parent={null} trigger={newModuleButton(t("newModule"))} />
+        }
+      />
+    );
+  }
+
+  const found = findModule(tree, moduleId) ?? { module: tree[0] as ModuleNode, parent: null };
+  const videoTotal = tree.reduce((sum, root) => sum + totalVideos(root), 0);
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+      <section aria-labelledby="moduli-titolo" className="rounded-2xl border bg-card p-4">
+        <div className="flex items-baseline justify-between gap-2 px-1 pb-3">
+          <h2 id="moduli-titolo" className="text-lg font-semibold">
+            {t("tree.heading")}
+          </h2>
+          <span className="text-sm text-muted-foreground">
+            {t("tree.summary", { modules: tree.length, videos: videoTotal })}
+          </span>
+        </div>
+        <ModuleTree tree={tree} selectedId={found.module.id} />
+      </section>
+      <Suspense key={found.module.id} fallback={<PageSkeleton />}>
+        <ModulePanel module={found.module} parent={found.parent} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ModulePanel({
+  module,
+  parent,
+}: {
+  module: ModuleNode | ModuleNode["children"][number];
+  parent: ModuleNode | null;
+}) {
+  const [videos, t] = await Promise.all([listModuleVideos(module.id), getTranslations("videos")]);
+  const visibility = parent
+    ? t("module.inheritsParent", { parent: parent.title })
+    : module.alwaysIncluded
+      ? t("module.alwaysIncluded")
+      : t("module.unlockOnly");
+
+  return (
+    <section aria-labelledby="modulo-titolo" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1">
+          {parent ? (
+            <p className="text-sm text-muted-foreground">
+              <Link
+                href={`/admin/video?modulo=${parent.id}`}
+                className="underline underline-offset-4"
+              >
+                {parent.title}
+              </Link>
+              {" › "}
+            </p>
+          ) : null}
+          <h2 id="modulo-titolo" className="text-xl font-semibold">
+            {module.title}
+          </h2>
+          <p className="text-base text-muted-foreground">
+            {module.description || t("module.noDescription")}
+          </p>
+          <p className="text-sm text-muted-foreground">{visibility}</p>
+        </div>
+        <div className="flex flex-wrap items-start gap-2">
+          <ModuleDialog
+            mode="edit"
+            module={{
+              id: module.id,
+              title: module.title,
+              description: module.description,
+              alwaysIncluded: module.alwaysIncluded,
+              isSubmodule: parent !== null,
+            }}
+            trigger={
+              <Button variant="outline">
+                <Pencil aria-hidden data-icon="inline-start" />
+                {t("module.edit")}
+              </Button>
+            }
+          />
+          {parent ? null : (
+            <ModuleDialog
+              mode="create"
+              parent={{ id: module.id, title: module.title }}
+              trigger={
+                <Button variant="outline">
+                  <FolderPlus aria-hidden data-icon="inline-start" />
+                  {t("module.newSubmodule")}
+                </Button>
+              }
+            />
+          )}
+          <DeleteModuleButton
+            moduleId={module.id}
+            title={module.title}
+            canDelete={canDeleteModule(module)}
+          />
+        </div>
+      </div>
+
+      {videos.length === 0 ? (
+        <EmptyState
+          icon={Video}
+          title={t("table.emptyTitle")}
+          description={t("table.emptyDescription")}
+          action={
+            <Button asChild>
+              <Link href={`/admin/video/nuovo?modulo=${module.id}`}>
+                <Plus aria-hidden data-icon="inline-start" />
+                {t("addVideo")}
+              </Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <VideosTable moduleId={module.id} moduleTitle={module.title} videos={videos} />
+          <p className="text-sm text-muted-foreground">{t("table.footnote")}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function VideosPage({ searchParams }: PageProps<"/admin/video">) {
+  const t = useTranslations("videos");
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={
+          <Suspense fallback={<NewModuleFallback />}>
+            <HeaderActions searchParams={searchParams} />
+          </Suspense>
+        }
+      />
+      <Suspense fallback={<PageSkeleton />}>
+        <VideosContent searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}

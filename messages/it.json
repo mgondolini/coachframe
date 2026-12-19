@@ -42,7 +42,8 @@
       "home": "Home",
       "clients": "Clienti",
       "team": "Team",
-      "settings": "Impostazioni studio"
+      "settings": "Impostazioni studio",
+      "videos": "Video"
     },
     "account": {
       "label": "Account di {name}",
@@ -126,7 +127,16 @@
     "noteTooLong": "Usa al massimo {noteMax} caratteri.",
     "avatarInvalid": "Controlla l'immagine del profilo.",
     "appNameRequired": "Inserisci il nome dell'app.",
-    "appNameTooLong": "Usa al massimo 30 caratteri."
+    "appNameTooLong": "Usa al massimo 30 caratteri.",
+    "moduleTitleRequired": "Inserisci il nome del modulo.",
+    "moduleTitleTooLong": "Il nome può avere al massimo {moduleTitleMax} caratteri.",
+    "moduleDescriptionTooLong": "La descrizione può avere al massimo {moduleDescriptionMax} caratteri.",
+    "videoTitleRequired": "Inserisci il titolo del video.",
+    "videoTitleTooLong": "Il titolo può avere al massimo {videoTitleMax} caratteri.",
+    "videoNoteTooLong": "La nota può avere al massimo {videoNoteMax} caratteri.",
+    "youtubeUrlRequired": "Incolla il link del video YouTube.",
+    "youtubeUrlInvalid": "Questo non sembra il link di un video YouTube.",
+    "moduleRequired": "Scegli il modulo."
   },
   "auth": {
     "errors": {
@@ -431,7 +441,9 @@
     "clients": "Clienti",
     "clientDetail": "Scheda cliente",
     "team": "Team",
-    "settings": "Impostazioni studio"
+    "settings": "Impostazioni studio",
+    "videos": "Video",
+    "addVideo": "Aggiungi video"
   },
   "home": {
     "client": {
@@ -566,5 +578,118 @@
     "previewWhatsApp": "Messaggio di invito su WhatsApp",
     "previewClientName": "Giulia",
     "previewLink": "https://…/invito/k3Xb9Q"
+  },
+  "videos": {
+    "title": "Video",
+    "description": "Moduli e sottomoduli con i video del percorso. Trascina per cambiare l'ordine in cui li vedono i clienti.",
+    "newModule": "Nuovo modulo",
+    "addVideo": "Aggiungi video",
+    "emptyTitle": "Ancora nessun modulo",
+    "emptyDescription": "Crea il primo modulo, poi aggiungi i video da YouTube.",
+    "errors": {
+      "notAllowed": "Questa operazione la può fare solo lo staff.",
+      "moduleNotFound": "Questo modulo non c'è più. Aggiorna la pagina.",
+      "moduleNotEmpty": "Il modulo ha ancora video o sottomoduli: toglili prima di eliminarlo.",
+      "tooDeep": "Un sottomodulo non può avere altri sottomoduli.",
+      "reorderStale": "L'elenco è cambiato nel frattempo. Aggiorna la pagina e riprova.",
+      "youtubeNotFound": "Non troviamo il video: controlla il link e che il video non sia privato.",
+      "youtubeUnavailable": "YouTube non risponde. Riprova tra qualche istante.",
+      "verifyFirst": "Premi \"Verifica\" per collegare il video prima di salvarlo."
+    },
+    "tree": {
+      "heading": "Moduli",
+      "summary": "{modules, plural, one {# modulo} other {# moduli}} · {videos, plural, one {# video} other {# video}}",
+      "videoCount": "{count, plural, one {# video} other {# video}}",
+      "saved": "Ordine salvato."
+    },
+    "module": {
+      "alwaysIncluded": "Sempre incluso: lo vedono tutti i clienti.",
+      "unlockOnly": "Visibile ai clienti che lo hanno sbloccato.",
+      "inheritsParent": "Visibile a chi ha sbloccato {parent}.",
+      "noDescription": "Nessuna descrizione.",
+      "edit": "Modifica modulo",
+      "newSubmodule": "Nuovo sottomodulo",
+      "delete": "Elimina modulo",
+      "deleteBlocked": "Per eliminarlo togli prima video e sottomoduli.",
+      "deleteConfirmTitle": "Eliminare {title}?",
+      "deleteConfirmDescription": "Il modulo è vuoto: sparisce dall'elenco dei moduli.",
+      "deleted": "Modulo eliminato."
+    },
+    "table": {
+      "caption": "Video del modulo {title}",
+      "order": "Ordine",
+      "video": "Video",
+      "status": "Stato",
+      "added": "Aggiunto",
+      "openedBy": "Aperto da",
+      "openedByCount": "{count, plural, =0 {—} one {# cliente} other {# clienti}}",
+      "source": "YouTube",
+      "statuses": {
+        "published": "Pubblicato",
+        "draft": "Bozza"
+      },
+      "footnote": "I video in bozza non sono visibili ai clienti. Su YouTube caricali come “Non in elenco”. \"Aperto da\" conta i clienti che hanno avviato il video almeno una volta.",
+      "emptyTitle": "Nessun video in questo modulo",
+      "emptyDescription": "Aggiungi un video incollando il link di YouTube.",
+      "sourceWithDuration": "YouTube · {duration}"
+    },
+    "moduleDialog": {
+      "createTitle": "Nuovo modulo",
+      "createSubTitle": "Nuovo sottomodulo di {parent}",
+      "editTitle": "Modifica modulo",
+      "description": "I clienti vedono nome e descrizione nell'elenco dei video.",
+      "name": "Nome",
+      "nameHint": "{count}/{max}",
+      "descriptionLabel": "Descrizione (facoltativa)",
+      "descriptionHint": "{count}/{max}",
+      "alwaysIncluded": "Sempre incluso",
+      "alwaysIncludedHint": "Lo vedono tutti i clienti, senza sblocco (es. Benvenuto).",
+      "subInherits": "Un sottomodulo è visibile a chi ha sbloccato il modulo principale.",
+      "save": "Salva modulo",
+      "saving": "Salvataggio…",
+      "created": "Modulo {title} creato.",
+      "updated": "Modulo aggiornato."
+    },
+    "add": {
+      "title": "Aggiungi un video",
+      "back": "Torna ai video",
+      "url": "Link del video YouTube",
+      "verify": "Verifica",
+      "verifying": "Verifica…",
+      "urlHint": "Carica il video su YouTube come “Non in elenco”, poi incolla qui il link. Titolo e anteprima vengono letti dal link.",
+      "found": "Video trovato su YouTube",
+      "linked": "Collegato",
+      "thumbnailAlt": "Anteprima di {title}",
+      "titleLabel": "Titolo visibile ai clienti",
+      "titleHint": "{count}/{max}",
+      "module": "Modulo",
+      "moduleOption": "{parent} › {title}",
+      "chooseModule": "Scegli un modulo",
+      "note": "Nota per i clienti (facoltativa)",
+      "noteHint": "{count}/{max}",
+      "publish": "Quando pubblicarlo",
+      "publishNow": "Pubblica subito",
+      "publishNowHint": "I clienti con il modulo sbloccato lo vedono da adesso.",
+      "draft": "Salva come bozza",
+      "draftHint": "Lo vedi solo tu e le altre coach finché non lo pubblichi.",
+      "cancel": "Annulla",
+      "save": "Salva video",
+      "saving": "Salvataggio…",
+      "saved": "Video {title} salvato.",
+      "previewTitle": "Come lo vedranno i clienti",
+      "previewPlaceholder": "Verifica il link per vedere l'anteprima.",
+      "newBadge": "Nuovo",
+      "newBadgeHint": "Il badge \"Nuovo\" resta per 14 giorni o finché il cliente non apre il video.",
+      "noModulesTitle": "Prima crea un modulo",
+      "noModulesDescription": "Ogni video sta in un modulo: crealo dalla pagina Video."
+    },
+    "drag": {
+      "handle": "Sposta {title}",
+      "instructions": "Per spostare con la tastiera: vai sulla maniglia, premi Spazio, usa le frecce su e giù, poi premi di nuovo Spazio. Esc annulla.",
+      "picked": "Hai preso {title}.",
+      "over": "{title}: posizione {position} di {total}.",
+      "dropped": "{title} lasciato in posizione {position} di {total}.",
+      "cancelled": "Spostamento annullato."
+    }
   }
 }

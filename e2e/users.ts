@@ -16,6 +16,8 @@ export const E2E_USERS = {
   // Coach del Team (ST-06): una senza clienti da disattivare, una con un cliente di riferimento.
   freeCoach: { email: "coachlibera.e2e@coachframe.test", firstName: "Lia" },
   busyCoach: { email: "coachoccupata.e2e@coachframe.test", firstName: "Bice" },
+  // Cliente attivo per i controlli di accesso ai video (S-02).
+  viewer: { email: "spettatrice.e2e@coachframe.test", firstName: "Vera" },
 } as const;
 
 /** Coach del Team creati da global-setup. */
@@ -29,6 +31,7 @@ export const E2E_ACTIVE_CLIENTS = {
   toggle: "+393990000002",
   newPassword: "+393990000003",
   emailChange: "+393990000004",
+  viewer: "+393990000006",
 } as const;
 
 /** Mailpit di Supabase locale: raccoglie le email inviate in sviluppo e in CI. */
@@ -38,3 +41,11 @@ export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:55324";
 export const E2E_PHONE_PREFIX = "+39399";
 /** Email degli account creati dagli inviti nei test. */
 export const E2E_INVITE_EMAIL_DOMAIN = "invito.e2e.coachframe.test";
+
+/** Moduli creati dai test: titoli con questo prefisso, ripuliti da global-setup. */
+export const E2E_MODULE_PREFIX = "E2E ";
+
+/** oEmbed finto di YouTube per i test (vedi global-setup): risponde a qualsiasi video. */
+export const E2E_OEMBED_PORT = 55398;
+/** Id che l'oEmbed finto tratta come video privato (401). */
+export const E2E_PRIVATE_VIDEO_ID = "privato0000";

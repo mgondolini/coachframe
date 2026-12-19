@@ -115,6 +115,70 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"module_access": {
+                  Row: {
+                    "client_id": string,"module_id": string,"unlocked_at": string,"unlocked_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"module_id": string,"unlocked_at"?: string,"unlocked_by"?: string | null
+                  }
+                  Update: {
+                    "client_id"?: string,"module_id"?: string,"unlocked_at"?: string,"unlocked_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "module_access_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "module_access_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients_staff"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "module_access_module_id_fkey"
+      columns: ["module_id"]
+isOneToOne: false
+      referencedRelation: "modules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "module_access_unlocked_by_fkey"
+      columns: ["unlocked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"modules": {
+                  Row: {
+                    "always_included": boolean,"created_at": string,"created_by": string | null,"description": string,"id": string,"parent_id": string | null,"position": number,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "always_included"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"parent_id"?: string | null,"position"?: number,"title": string
+                  }
+                  Update: {
+                    "always_included"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"parent_id"?: string | null,"position"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "modules_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "modules_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "modules"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"last_seen_at": string | null,"role": Database["public"]['Enums']["user_role"],"status": Database["public"]['Enums']["account_status"],"updated_at": string
@@ -152,6 +216,64 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"video_views": {
+                  Row: {
+                    "client_id": string,"completed": boolean,"first_opened_at": string,"last_position_seconds": number,"updated_at": string,"video_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"completed"?: boolean,"first_opened_at"?: string,"last_position_seconds"?: number,"updated_at"?: string,"video_id": string
+                  }
+                  Update: {
+                    "client_id"?: string,"completed"?: boolean,"first_opened_at"?: string,"last_position_seconds"?: number,"updated_at"?: string,"video_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_views_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "video_views_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients_staff"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "video_views_video_id_fkey"
+      columns: ["video_id"]
+isOneToOne: false
+      referencedRelation: "videos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"videos": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"duration_seconds": number | null,"id": string,"module_id": string,"note": string,"position": number,"published_at": string | null,"status": Database["public"]['Enums']["video_status"],"title": string,"youtube_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"id"?: string,"module_id": string,"note"?: string,"position"?: number,"published_at"?: string | null,"status"?: Database["public"]['Enums']["video_status"],"title": string,"youtube_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"id"?: string,"module_id"?: string,"note"?: string,"position"?: number,"published_at"?: string | null,"status"?: Database["public"]['Enums']["video_status"],"title"?: string,"youtube_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "videos_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "videos_module_id_fkey"
+      columns: ["module_id"]
+isOneToOne: false
+      referencedRelation: "modules"
       referencedColumns: ["id"]
     }
                   ]
@@ -214,6 +336,12 @@ isOneToOne: true
 "renew_staff_invite":
 { Args: { "p_expires_at": string,"p_invite_id": string,"p_token_hash": string }; Returns: string
                            },
+"reorder_modules":
+{ Args: { "p_ids": (string)[],"p_parent_id": string }; Returns: undefined
+                           },
+"reorder_videos":
+{ Args: { "p_ids": (string)[],"p_module_id": string }; Returns: undefined
+                           },
 "set_client_account_disabled":
 { Args: { "p_actor_id": string,"p_client_id": string,"p_disabled": boolean }; Returns: string
                            },
@@ -231,10 +359,15 @@ isOneToOne: true
                            },
 "use_password_invite":
 { Args: { "p_token_hash": string }; Returns: string
+                           },
+"video_open_counts":
+{ Args: { "p_module_id": string }; Returns: {
+              "clients": number,"video_id": string
+            }[]
                            }
           }
           Enums: {
-            "account_status": "active"|"disabled","client_account_status": "to_invite"|"invited"|"active"|"disabled","client_event_type": "created"|"invite_sent"|"activated"|"phase_changed"|"coach_changed"|"module_unlocked"|"module_locked"|"details_updated"|"note_updated"|"account_disabled"|"account_enabled"|"password_reset","client_phase": "in_progress"|"paused"|"completed","user_role": "admin"|"coach"|"client"
+            "account_status": "active"|"disabled","client_account_status": "to_invite"|"invited"|"active"|"disabled","client_event_type": "created"|"invite_sent"|"activated"|"phase_changed"|"coach_changed"|"module_unlocked"|"module_locked"|"details_updated"|"note_updated"|"account_disabled"|"account_enabled"|"password_reset","client_phase": "in_progress"|"paused"|"completed","user_role": "admin"|"coach"|"client","video_status": "published"|"draft"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -350,7 +483,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_status": ["active", "disabled"],"client_account_status": ["to_invite", "invited", "active", "disabled"],"client_event_type": ["created", "invite_sent", "activated", "phase_changed", "coach_changed", "module_unlocked", "module_locked", "details_updated", "note_updated", "account_disabled", "account_enabled", "password_reset"],"client_phase": ["in_progress", "paused", "completed"],"user_role": ["admin", "coach", "client"]
+            "account_status": ["active", "disabled"],"client_account_status": ["to_invite", "invited", "active", "disabled"],"client_event_type": ["created", "invite_sent", "activated", "phase_changed", "coach_changed", "module_unlocked", "module_locked", "details_updated", "note_updated", "account_disabled", "account_enabled", "password_reset"],"client_phase": ["in_progress", "paused", "completed"],"user_role": ["admin", "coach", "client"],"video_status": ["published", "draft"]
           }
         }
 } as const

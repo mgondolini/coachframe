@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createServer } from "node:http";
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -6,6 +7,9 @@ import {
   E2E_ACTIVE_CLIENTS,
   E2E_BUSY_COACH_CLIENT_PHONE,
   E2E_INVITE_EMAIL_DOMAIN,
+  E2E_MODULE_PREFIX,
+  E2E_OEMBED_PORT,
+  E2E_PRIVATE_VIDEO_ID,
   E2E_PASSWORD,
   E2E_PHONE_PREFIX,
   E2E_TEAM_COACHES,
@@ -33,6 +37,25 @@ export default async function globalSetup() {
   // Toglie clienti e utenti dei test rimasti da un giro precedente.
   await supabase.from("clients").delete().like("phone", `${E2E_PHONE_PREFIX}%`);
   await supabase.from("staff_invites").delete().like("phone", `${E2E_PHONE_PREFIX}%`);
+  // Moduli dei test: prima i video, poi i sottomoduli, poi i moduli principali.
+  const { data: testModules } = await supabase
+    .from("modules")
+    .select("id, parent_id")
+    .like("title", `${E2E_MODULE_PREFIX}%`);
+  const moduleIds = (testModules ?? []).map((row) => row.id);
+  if (moduleIds.length > 0) {
+    await supabase.from("videos").delete().in("module_id", moduleIds);
+    const { data: children } = await supabase
+      .from("modules")
+      .select("id")
+      .in("parent_id", moduleIds);
+    const childIds = (children ?? []).map((row) => row.id);
+    if (childIds.length > 0) {
+      await supabase.from("videos").delete().in("module_id", childIds);
+      await supabase.from("modules").delete().in("id", childIds);
+    }
+    await supabase.from("modules").delete().in("id", moduleIds);
+  }
   const emails = Object.values(E2E_USERS).map((user) => user.email);
   const { data: fixed } = await supabase.from("profiles").select("id").in("email", emails);
   const { data: invited } = await supabase
@@ -67,6 +90,7 @@ export default async function globalSetup() {
     "toggle",
     "newPassword",
     "emailChange",
+    "viewer",
     ...E2E_TEAM_COACHES,
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};
@@ -118,4 +142,33 @@ export default async function globalSetup() {
     coach_id: ids.busyCoach,
   });
   if (busyError) throw new Error(`Cliente di busyCoach: ${busyError.message}`);
+
+  return startFakeOEmbed();
+}
+
+/**
+ * oEmbed finto di YouTube: titolo "Video di prova <id>" per ogni video, 401 per il video
+ * privato. Il server dei test lo usa tramite YOUTUBE_OEMBED_URL (playwright.config.ts).
+ */
+async function startFakeOEmbed(): Promise<() => Promise<void>> {
+  const server = createServer((request, response) => {
+    const requested = new URL(request.url ?? "/", "http://localhost").searchParams.get("url") ?? "";
+    const id = new URL(requested, "https://www.youtube.com").searchParams.get("v") ?? "";
+    if (!id || id === E2E_PRIVATE_VIDEO_ID) {
+      response.writeHead(401).end("Unauthorized");
+      return;
+    }
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(
+      JSON.stringify({
+        title: `Video di prova ${id}`,
+        thumbnail_url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      }),
+    );
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(E2E_OEMBED_PORT, "127.0.0.1", () => resolve());
+  });
+  return () => new Promise<void>((resolve) => server.close(() => resolve()));
 }
