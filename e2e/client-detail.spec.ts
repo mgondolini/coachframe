@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { login } from "./helpers";
-import { E2E_PASSWORD, E2E_USERS } from "./users";
+import { E2E_INVITE_EMAIL_DOMAIN, E2E_PASSWORD, E2E_USERS } from "./users";
 
 async function loginAsAdmin(page: Page) {
   await login(page, E2E_USERS.admin.email);
@@ -55,7 +55,6 @@ test("scheda: dati, nota interna, fase e storico", async ({ page }) => {
   // Dati del cliente: data di nascita.
   await page.getByRole("button", { name: "Modifica" }).click();
   const edit = page.getByRole("dialog", { name: "Modifica i dati del cliente" });
-  await expect(edit.getByLabel("Email")).toHaveAttribute("readonly", "");
   await edit.getByLabel("Data di nascita").fill("1988-03-14");
   await edit.getByRole("button", { name: "Salva" }).click();
   await expect(edit).toBeHidden();
@@ -208,4 +207,37 @@ test("nuovo link a un cliente attivo: sceglie una nuova password ed entra", asyn
       .getByRole("region", { name: "Storico del percorso" })
       .getByText("Nuova password scelta dal link"),
   ).toBeVisible();
+});
+
+test("lo staff cambia l'email di un cliente con account: entra con quella nuova", async ({
+  page,
+  browser,
+}) => {
+  const { email, firstName } = E2E_USERS.emailChange;
+  // Nel dominio degli inviti: global-setup ripulisce l'account al giro successivo.
+  const newEmail = `elena@${E2E_INVITE_EMAIL_DOMAIN}`;
+  await loginAsAdmin(page);
+  await openClient(page, email, `${firstName} Test`);
+
+  const details = page.getByRole("region", { name: "Dati del cliente" });
+  await details.getByRole("button", { name: "Modifica" }).click();
+  const edit = page.getByRole("dialog", { name: "Modifica i dati del cliente" });
+
+  // Un'email già usata da un altro account viene rifiutata.
+  await edit.getByLabel("Email").fill(E2E_USERS.admin.email);
+  await edit.getByRole("button", { name: "Salva" }).click();
+  await expect(edit.getByText("Questa email è già usata da un altro account.")).toBeVisible();
+
+  await edit.getByLabel("Email").fill(newEmail);
+  await edit.getByRole("button", { name: "Salva" }).click();
+  await expect(edit).toBeHidden();
+  await expect(details.getByText(newEmail)).toBeVisible();
+
+  const clientContext = await browser.newContext();
+  const clientPage = await clientContext.newPage();
+  await login(clientPage, email);
+  await expect(clientPage).toHaveURL(/\/login/);
+  await login(clientPage, newEmail);
+  await expect(clientPage).toHaveURL(/\/app$/);
+  await clientContext.close();
 });

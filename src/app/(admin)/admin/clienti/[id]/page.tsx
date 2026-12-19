@@ -94,7 +94,7 @@ async function ClientDetailView({ params }: { params: Params }) {
             lastName={client.lastName}
             phone={client.phone}
             email={client.email}
-            emailEditable={client.emailEditable}
+            hasAccount={client.hasAccount}
             birthDate={client.birthDate}
           />
           <ClientHistory items={client.history} />

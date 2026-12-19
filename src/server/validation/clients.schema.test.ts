@@ -41,6 +41,7 @@ describe("clientDetailsSchema", () => {
 
   it("accetta una data di nascita vuota o valida", () => {
     expect(clientDetailsSchema.parse({ ...base, birthDate: "" }).birthDate).toBeNull();
+    expect(clientDetailsSchema.parse({ ...base, birthDate: null }).birthDate).toBeNull();
     expect(clientDetailsSchema.parse({ ...base, birthDate: "1988-03-14" }).birthDate).toBe(
       "1988-03-14",
     );

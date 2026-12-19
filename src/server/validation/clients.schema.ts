@@ -38,24 +38,27 @@ export type NewClientInput = z.input<typeof newClientSchema>;
 export const clientIdSchema = z.uuid();
 
 /** Data di nascita facoltativa, AAAA-MM-GG dal campo data: dal 1900 a oggi. */
-export const birthDateField = z
-  .string()
-  .trim()
-  .refine(
-    (value) => {
-      if (value === "") return true;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-      const date = new Date(`${value}T00:00:00Z`);
-      return (
-        !Number.isNaN(date.getTime()) &&
-        date.toISOString().startsWith(value) &&
-        value >= "1900-01-01" &&
-        value <= new Date().toISOString().slice(0, 10)
-      );
-    },
-    { message: "Controlla la data di nascita." },
-  )
-  .transform((value) => (value === "" ? null : value));
+// Accetta anche null: la Server Action riceve il valore già trasformato dal form.
+export const birthDateField = z.null().or(
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => {
+        if (value === "") return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return (
+          !Number.isNaN(date.getTime()) &&
+          date.toISOString().startsWith(value) &&
+          value >= "1900-01-01" &&
+          value <= new Date().toISOString().slice(0, 10)
+        );
+      },
+      { message: "Controlla la data di nascita." },
+    )
+    .transform((value) => (value === "" ? null : value)),
+);
 
 /** "Modifica" nei Dati del cliente (A-04). */
 export const clientDetailsSchema = z.object({

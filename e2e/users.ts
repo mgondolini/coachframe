@@ -12,6 +12,7 @@ export const E2E_USERS = {
   detail: { email: "scheda.e2e@coachframe.test", firstName: "Sofia" },
   toggle: { email: "sospesa.e2e@coachframe.test", firstName: "Dora" },
   newPassword: { email: "nuovapassword.e2e@coachframe.test", firstName: "Nadia" },
+  emailChange: { email: "cambioemail.e2e@coachframe.test", firstName: "Elena" },
 } as const;
 
 /** Clienti attivi creati da global-setup, con il cellulare nel prefisso dei test. */
@@ -19,6 +20,7 @@ export const E2E_ACTIVE_CLIENTS = {
   detail: "+393990000001",
   toggle: "+393990000002",
   newPassword: "+393990000003",
+  emailChange: "+393990000004",
 } as const;
 
 /** Mailpit di Supabase locale: raccoglie le email inviate in sviluppo e in CI. */

@@ -92,6 +92,8 @@ export async function updateClientDetailsAction(input: unknown): Promise<ActionR
     switch (result.reason) {
       case "phone_taken":
         return fail("Esiste già un cliente con questo cellulare.");
+      case "email_taken":
+        return fail("Questa email è già usata da un altro account.");
       case "not_found":
         return fail("Cliente non trovato.");
       default:

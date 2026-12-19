@@ -63,6 +63,7 @@ export default async function globalSetup() {
     "detail",
     "toggle",
     "newPassword",
+    "emailChange",
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};
   for (const key of keys) {

@@ -37,7 +37,7 @@ type ClientDetailsCardProps = {
   lastName: string;
   phone: string;
   email: string | null;
-  emailEditable: boolean;
+  hasAccount: boolean;
   birthDate: string | null;
 };
 
@@ -69,7 +69,7 @@ function EditDetailsDialog({
   lastName,
   phone,
   email,
-  emailEditable,
+  hasAccount,
   birthDate,
 }: ClientDetailsCardProps) {
   const [open, setOpen] = useState(false);
@@ -157,11 +157,8 @@ function EditDetailsDialog({
             type="email"
             inputMode="email"
             autoComplete="off"
-            readOnly={!emailEditable}
             hint={
-              emailEditable
-                ? undefined
-                : "È l'email con cui il cliente entra: la cambia lui dal suo Profilo."
+              hasAccount ? "È l'email con cui il cliente entra nell'app: cambia subito." : undefined
             }
             error={errors.email?.message}
             {...register("email")}

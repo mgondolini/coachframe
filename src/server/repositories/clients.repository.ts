@@ -226,15 +226,21 @@ export async function getLastCoachChange(clientId: string): Promise<string | nul
   return data?.created_at ?? null;
 }
 
-export type ClientUpdateResult =
-  { ok: true } | { ok: false; reason: "not_found" | "phone_taken" | "not_allowed" | "invalid" };
+export type ClientUpdateFailure = {
+  ok: false;
+  reason: "not_found" | "phone_taken" | "email_taken" | "not_allowed" | "invalid";
+};
+export type ClientUpdateResult = { ok: true } | ClientUpdateFailure;
 
-function updateError(error: { code: string; message: string }, what: string): ClientUpdateResult {
+function updateError(
+  error: { code: string; message: string; hint?: string | null },
+  what: string,
+): ClientUpdateFailure {
   switch (error.code) {
     case "P0002":
       return { ok: false, reason: "not_found" };
     case "23505":
-      return { ok: false, reason: "phone_taken" };
+      return { ok: false, reason: error.hint === "email_taken" ? "email_taken" : "phone_taken" };
     case "42501":
     case "P0001":
       return { ok: false, reason: "not_allowed" };
@@ -252,9 +258,9 @@ export async function updateClientDetails(input: {
   phone: string;
   email: string;
   birthDate: string | null;
-}): Promise<ClientUpdateResult> {
+}): Promise<{ ok: true; emailChangedFor: string | null } | ClientUpdateFailure> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("update_client_details", {
+  const { data, error } = await supabase.rpc("update_client_details", {
     p_client_id: input.clientId,
     p_first_name: input.firstName,
     p_last_name: input.lastName,
@@ -263,7 +269,9 @@ export async function updateClientDetails(input: {
     // La funzione accetta una data vuota: il tipo generato non lo sa.
     p_birth_date: input.birthDate as string,
   });
-  return error ? updateError(error, "Salvataggio dei dati") : { ok: true };
+  if (error) return updateError(error, "Salvataggio dei dati");
+  // L'utente del cliente se la sua email di accesso è cambiata.
+  return { ok: true, emailChangedFor: data ?? null };
 }
 
 export async function updateClientNote(
@@ -323,4 +331,11 @@ export async function setClientAccountDisabled(input: {
     throw new Error(`Cambio di stato dell'account non riuscito: ${error.message}`);
   }
   return { ok: true, userId: data };
+}
+
+/** Riporta la scheda all'email precedente se Supabase Auth rifiuta quella nuova. Secret key. */
+export async function restoreClientEmail(clientId: string, email: string | null): Promise<void> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("clients").update({ email }).eq("id", clientId);
+  if (error) throw new Error(`Ripristino dell'email non riuscito: ${error.message}`);
 }

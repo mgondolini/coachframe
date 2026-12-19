@@ -186,7 +186,7 @@ isOneToOne: true
 { Args: { "p_client_id": string,"p_phase": Database["public"]['Enums']["client_phase"] }; Returns: undefined
                            },
 "update_client_details":
-{ Args: { "p_birth_date": string,"p_client_id": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_phone": string }; Returns: undefined
+{ Args: { "p_birth_date": string,"p_client_id": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_phone": string }; Returns: string
                            },
 "update_client_note":
 { Args: { "p_client_id": string,"p_note": string }; Returns: undefined

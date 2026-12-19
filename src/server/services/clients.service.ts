@@ -148,8 +148,6 @@ export type ClientDetail = {
   fullName: string;
   phone: string;
   email: string | null;
-  /** L'email di un cliente con account la cambia solo lui, dal Profilo. */
-  emailEditable: boolean;
   birthDate: string | null;
   avatarUrl: string | null;
   status: ClientAccountStatus;
@@ -275,7 +273,6 @@ export async function getClientDetail(id: string): Promise<ClientDetail | null> 
     fullName: fullName(row.first_name, row.last_name),
     phone: row.phone,
     email: row.profile?.email ?? row.email,
-    emailEditable: !row.user_id,
     birthDate: row.birth_date,
     avatarUrl: urlFor(row.profile?.avatar_path),
     status: displayClientStatus(row.account_status, lastInvite?.expires_at ?? null, now),
@@ -312,7 +309,31 @@ export async function getClientDetail(id: string): Promise<ClientDetail | null> 
   };
 }
 
-export const updateClientDetails = clientsRepository.updateClientDetails;
+/**
+ * Dati del cliente (A-04). Se cambia l'email di un cliente con account, cambia anche quella
+ * con cui entra, in Supabase Auth; se Auth la rifiuta, la scheda torna all'email di prima.
+ */
+export async function updateClientDetails(input: {
+  clientId: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  birthDate: string | null;
+}): Promise<clientsRepository.ClientUpdateResult> {
+  const before = await clientsRepository.getClientDetail(input.clientId);
+  if (!before) return { ok: false, reason: "not_found" };
+  const details = input;
+  const result = await clientsRepository.updateClientDetails(details);
+  if (!result.ok || !result.emailChangedFor) return result.ok ? { ok: true } : result;
+
+  const auth = await authRepository.setUserEmail(result.emailChangedFor, details.email);
+  if (auth.ok) return { ok: true };
+  await clientsRepository.restoreClientEmail(details.clientId, before.email);
+  if (auth.reason === "email_taken") return { ok: false, reason: "email_taken" };
+  throw new Error("Cambio dell'email di accesso non riuscito.");
+}
+
 export const updateClientNote = clientsRepository.updateClientNote;
 export const setClientPhase = clientsRepository.setClientPhase;
 

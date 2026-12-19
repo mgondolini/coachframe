@@ -141,3 +141,17 @@ export async function setUserPassword(
   if (error.code === "weak_password") return { ok: false, reason: "weak_password" };
   return { ok: false, reason: "unknown" };
 }
+
+export type SetEmailResult = { ok: true } | { ok: false; reason: "email_taken" | "unknown" };
+
+/** Email di accesso cambiata dallo staff (A-04): già confermata, vale subito. Secret key. */
+export async function setUserEmail(userId: string, email: string): Promise<SetEmailResult> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.auth.admin.updateUserById(userId, {
+    email,
+    email_confirm: true,
+  });
+  if (!error) return { ok: true };
+  if (error.code === "email_exists") return { ok: false, reason: "email_taken" };
+  return { ok: false, reason: "unknown" };
+}
