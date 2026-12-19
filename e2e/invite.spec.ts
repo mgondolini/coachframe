@@ -23,7 +23,7 @@ test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, co
 
   // 1. La coach (qui l'admin) apre la modale "Aggiungi cliente" e compila i dati.
   await login(page, E2E_USERS.admin.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/clienti");
   await page.getByRole("button", { name: "Aggiungi cliente" }).click();
   const dialog = page.getByRole("dialog", { name: "Aggiungi cliente" });

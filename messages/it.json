@@ -520,16 +520,6 @@
       "resume": "Riprendi",
       "newVideos": "Nuovi video",
       "new": "Nuovo"
-    },
-    "admin": {
-      "greeting": "Ciao, {name}",
-      "greetingNoName": "Ciao",
-      "description": "Questa è l'area di lavoro dello studio.",
-      "account": "Il tuo account",
-      "name": "Nome",
-      "notSet": "Non indicato",
-      "email": "Email",
-      "role": "Ruolo"
     }
   },
   "team": {

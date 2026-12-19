@@ -259,7 +259,7 @@ test("avanzamento: Continua a guardare, Riprendi, spunta sui visti", async ({ pa
 
 test("la coach salva il suo cellulare dal Profilo", async ({ page }) => {
   await login(page, E2E_USERS.coach.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/profilo");
   await page.getByRole("textbox", { name: "Cellulare" }).fill("12");
   await page.getByRole("button", { name: "Salva il cellulare" }).click();

@@ -5,7 +5,7 @@ import { E2E_INVITE_EMAIL_DOMAIN, E2E_PASSWORD, E2E_USERS } from "./users";
 
 async function loginAsAdmin(page: Page) {
   await login(page, E2E_USERS.admin.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
 }
 
 /** Apre la scheda dall'elenco, passando dalla ricerca per email. */
@@ -139,7 +139,7 @@ test("solo l'admin cambia la coach di riferimento", async ({ page, browser }) =>
   const coachContext = await browser.newContext();
   const coachPage = await coachContext.newPage();
   await login(coachPage, E2E_USERS.coach.email);
-  await expect(coachPage).toHaveURL(/\/admin$/);
+  await expect(coachPage).toHaveURL(/\/admin\/clienti$/);
   await openClient(coachPage, email, `${firstName} Test`);
   const coachCard = coachPage.getByRole("region", { name: "Coach di riferimento" });
   await expect(coachCard.getByText("Ada Test")).toBeVisible();

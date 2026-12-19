@@ -53,18 +53,23 @@ describe("decideRoute: chi non è loggato", () => {
 });
 
 describe("decideRoute: admin e coach", () => {
-  it.each([admin, coach])("dalla radice e dal login vanno in /admin (%o)", (visitor) => {
-    expect(decideRoute("/", "", visitor)).toEqual({ type: "redirect", to: "/admin" });
-    expect(decideRoute("/login", "", visitor)).toEqual({ type: "redirect", to: "/admin" });
+  it.each([admin, coach])("dalla radice e dal login vanno in Clienti (%o)", (visitor) => {
+    expect(decideRoute("/", "", visitor)).toEqual({ type: "redirect", to: "/admin/clienti" });
+    expect(decideRoute("/login", "", visitor)).toEqual({ type: "redirect", to: "/admin/clienti" });
   });
 
   it.each([admin, coach])("aprono l'area admin (%o)", (visitor) => {
-    expect(decideRoute("/admin", "", visitor)).toEqual({ type: "next" });
     expect(decideRoute("/admin/clienti", "", visitor)).toEqual({ type: "next" });
+    expect(decideRoute("/admin/video", "", visitor)).toEqual({ type: "next" });
   });
 
-  it.each([admin, coach])("dall'area cliente tornano in /admin (%o)", (visitor) => {
-    expect(decideRoute("/app", "", visitor)).toEqual({ type: "redirect", to: "/admin" });
+  it.each(["/admin", "/admin/"])("da %s vanno in Clienti: l'area non ha una home", (path) => {
+    expect(decideRoute(path, "", admin)).toEqual({ type: "redirect", to: "/admin/clienti" });
+    expect(decideRoute(path, "", coach)).toEqual({ type: "redirect", to: "/admin/clienti" });
+  });
+
+  it.each([admin, coach])("dall'area cliente tornano in Clienti (%o)", (visitor) => {
+    expect(decideRoute("/app", "", visitor)).toEqual({ type: "redirect", to: "/admin/clienti" });
   });
 });
 
@@ -119,8 +124,8 @@ describe("decideRoute: account disattivato o senza profilo", () => {
 
 describe("resolvePostLoginPath", () => {
   it("senza next porta alla home del ruolo", () => {
-    expect(resolvePostLoginPath("admin", null)).toBe("/admin");
-    expect(resolvePostLoginPath("coach", undefined)).toBe("/admin");
+    expect(resolvePostLoginPath("admin", null)).toBe("/admin/clienti");
+    expect(resolvePostLoginPath("coach", undefined)).toBe("/admin/clienti");
     expect(resolvePostLoginPath("client", "")).toBe("/app");
   });
 
@@ -129,15 +134,19 @@ describe("resolvePostLoginPath", () => {
     expect(resolvePostLoginPath("client", "/app/video?m=1")).toBe("/app/video?m=1");
   });
 
+  it.each(["/admin", "/admin/", "/admin?x=1"])("da next %s porta a Clienti", (next) => {
+    expect(resolvePostLoginPath("admin", next)).toBe("/admin/clienti");
+  });
+
   it("ignora next se il ruolo non può aprirlo", () => {
     expect(resolvePostLoginPath("client", "/admin")).toBe("/app");
-    expect(resolvePostLoginPath("coach", "/app")).toBe("/admin");
+    expect(resolvePostLoginPath("coach", "/app")).toBe("/admin/clienti");
   });
 
   it.each(["https://esempio.com", "//esempio.com", "/\\esempio.com", "/login", "/"])(
     "non segue next pericolosi o inutili: %s",
     (next) => {
-      expect(resolvePostLoginPath("admin", next)).toBe("/admin");
+      expect(resolvePostLoginPath("admin", next)).toBe("/admin/clienti");
     },
   );
 });

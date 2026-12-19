@@ -41,6 +41,12 @@ function isGuestPage(pathname: string): boolean {
   return GUEST_PATHS.some((base) => matches(pathname, base));
 }
 
+/** L'area admin non ha una pagina sua: /admin porta alla pagina iniziale dello staff. */
+function isAdminRoot(pathname: string): boolean {
+  const path = pathname.split(/[?#]/, 1)[0];
+  return path === "/admin" || path === "/admin/";
+}
+
 /** Vero se il ruolo può aprire il percorso. */
 export function canAccess(pathname: string, role: Role): boolean {
   if (matches(pathname, "/admin")) return STAFF_ROLES.includes(role);
@@ -60,6 +66,7 @@ export function resolvePostLoginPath(role: Role, next: string | null | undefined
     !next.startsWith("/\\") &&
     next !== "/" &&
     !isGuestPage(next) &&
+    !isAdminRoot(next) &&
     canAccess(next, role)
   ) {
     return next;
@@ -95,5 +102,6 @@ export function decideRoute(pathname: string, search: string, visitor: Visitor):
   const home = ROLE_HOME[visitor.role];
   if (pathname === "/" || isGuestPage(pathname)) return { type: "redirect", to: home };
   if (!canAccess(pathname, visitor.role)) return { type: "redirect", to: home };
+  if (isAdminRoot(pathname)) return { type: "redirect", to: home };
   return { type: "next" };
 }

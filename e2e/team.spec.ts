@@ -19,7 +19,7 @@ test("l'admin invita una coach, che si registra ed entra nell'area staff", async
   const email = `marta.${phoneDigits}@${E2E_INVITE_EMAIL_DOMAIN}`;
 
   await login(page, E2E_USERS.admin.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.getByRole("link", { name: "Team" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Team");
 
@@ -56,7 +56,7 @@ test("l'admin invita una coach, che si registra ed entra nell'area staff", async
   await coachPage.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD);
   await coachPage.getByLabel("Ripeti la password").fill(E2E_PASSWORD);
   await coachPage.getByRole("button", { name: "Attiva il mio account" }).click();
-  await expect(coachPage).toHaveURL(/\/admin$/, { timeout: 15_000 });
+  await expect(coachPage).toHaveURL(/\/admin\/clienti$/, { timeout: 15_000 });
   // Una coach non vede Team e Impostazioni studio.
   await expect(coachPage.getByRole("link", { name: "Clienti" }).first()).toBeVisible();
   await expect(coachPage.getByRole("link", { name: "Team" })).toHaveCount(0);
@@ -74,7 +74,7 @@ test("una coach con clienti non si disattiva; una senza sì, e si riattiva (ST-0
   page,
 }) => {
   await login(page, E2E_USERS.admin.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/team");
 
   const busy = page.getByRole("row").filter({ hasText: E2E_USERS.busyCoach.email });
@@ -100,10 +100,10 @@ test("una coach con clienti non si disattiva; una senza sì, e si riattiva (ST-0
 
 test("una coach non apre Team e Impostazioni studio", async ({ page }) => {
   await login(page, E2E_USERS.coach.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await expect(page.getByRole("link", { name: "Impostazioni studio" })).toHaveCount(0);
   await page.goto("/admin/team");
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/impostazioni");
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
 });

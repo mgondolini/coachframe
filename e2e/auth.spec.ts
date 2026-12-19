@@ -12,11 +12,13 @@ test("chi non è loggato viene mandato al login, anche da /admin", async ({ page
 test("l'admin creato dallo script entra e vede l'area admin", async ({ page }) => {
   await login(page, E2E_USERS.admin.email);
 
-  await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    `Ciao, ${E2E_USERS.admin.firstName}`,
-  );
-  await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clienti");
+  await expect(page.getByRole("link", { name: "Home" })).toHaveCount(0);
+
+  // L'area admin non ha una home: /admin porta a Clienti.
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
 
   // Esce dal menu dell'account e torna al login.
   await page
@@ -49,7 +51,7 @@ test("dopo il login si torna alla pagina richiesta", async ({ page }) => {
   await page.getByLabel("Email").fill(E2E_USERS.admin.email);
   await page.getByLabel("Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Accedi", exact: true }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
 });
 
 test("con la password sbagliata non entra", async ({ page }) => {

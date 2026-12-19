@@ -4,6 +4,7 @@ import { Brand, BrandSkeleton } from "@/components/layout/brand";
 import type { NavItem } from "@/components/layout/nav-types";
 import { RoleNav } from "@/components/layout/role-nav";
 import { SkipLink } from "@/components/layout/skip-link";
+import { ROLE_HOME } from "@/lib/constants";
 import { useTranslations } from "next-intl";
 
 type AdminShellProps = {
@@ -34,7 +35,7 @@ export function AdminShell({
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 md:flex">
         <Suspense fallback={<BrandSkeleton />}>
-          <Brand href="/admin" />
+          <Brand href={ROLE_HOME.admin} />
         </Suspense>
         <RoleNav items={items} adminItems={adminItems} variant="sidebar" label={t("mainMenu")} />
         {account ? <div className="mt-auto border-t pt-4">{account}</div> : null}
@@ -43,7 +44,7 @@ export function AdminShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:hidden">
           <Suspense fallback={<BrandSkeleton />}>
-            <Brand href="/admin" />
+            <Brand href={ROLE_HOME.admin} />
           </Suspense>
           <div className="flex items-center gap-2">
             <RoleNav items={items} adminItems={adminItems} variant="mobile" label={t("mainMenu")} />

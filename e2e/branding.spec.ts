@@ -20,7 +20,7 @@ function adminDb() {
 // Gira da solo, dopo gli altri test (vedi playwright.config.ts): cambia nome e logo di tutta l'app.
 test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) => {
   await login(page, E2E_USERS.admin.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.getByRole("link", { name: "Impostazioni studio" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Impostazioni studio");
 

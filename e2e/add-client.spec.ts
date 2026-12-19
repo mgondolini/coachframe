@@ -12,7 +12,7 @@ function uniqueDigits(): string {
 
 async function openDialog(page: Page) {
   await login(page, E2E_USERS.admin.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/clienti");
   await page.getByRole("button", { name: "Aggiungi cliente" }).click();
   return page.getByRole("dialog", { name: "Aggiungi cliente" });

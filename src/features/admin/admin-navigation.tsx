@@ -1,4 +1,4 @@
-import { House, PlaySquare, Settings, UsersRound, Users } from "lucide-react";
+import { PlaySquare, Settings, UsersRound, Users } from "lucide-react";
 
 import type { NavEntry } from "@/components/layout/nav-types";
 
@@ -7,7 +7,6 @@ import type { NavEntry } from "@/components/layout/nav-types";
  * (vedi CLAUDE.md).
  */
 export const ADMIN_NAV: NavEntry[] = [
-  { href: "/admin", labelKey: "home", icon: <House />, exact: true },
   { href: "/admin/clienti", labelKey: "clients", icon: <Users /> },
   { href: "/admin/video", labelKey: "videos", icon: <PlaySquare /> },
 ];

@@ -109,7 +109,7 @@ function foodSwitch(page: Page) {
 
 async function openModulesTab(page: Page) {
   await login(page, E2E_USERS.coach.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto(`/admin/clienti/${ids.client}`);
   await page.getByRole("link", { name: "Moduli e avanzamento" }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/clienti/${ids.client}/moduli$`));

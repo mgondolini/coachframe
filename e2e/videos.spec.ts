@@ -91,7 +91,7 @@ test("una coach crea due moduli con un sottomodulo, aggiunge tre video e ne modi
   page,
 }) => {
   await login(page, E2E_USERS.coach.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.getByRole("link", { name: "Video" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Video");
 
@@ -183,7 +183,7 @@ test("la modale spiega i link non validi, privati o rimossi e chiede conferma pr
   page,
 }) => {
   await login(page, E2E_USERS.coach.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/video");
   const dialog = await openAddVideo(page);
   const url = dialog.getByLabel("Link del video YouTube");
@@ -215,7 +215,7 @@ test("la modale spiega i link non validi, privati o rimossi e chiede conferma pr
 
 test("un video si elimina dalla modale, dopo una conferma", async ({ page }) => {
   await login(page, E2E_USERS.coach.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/video");
   await openModule(page, names.training);
   await page.getByRole("button", { name: "Modifica Riscaldamento" }).click();
@@ -233,7 +233,7 @@ test("un modulo con contenuti non si elimina; uno vuoto sì; l'ordine si cambia 
   page,
 }) => {
   await login(page, E2E_USERS.admin.email);
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/video");
 
   await openModule(page, names.food);

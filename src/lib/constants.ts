@@ -24,8 +24,8 @@ export const LOGO_MAX_BYTES = 10 * 1024 * 1024;
 
 /** Area di destinazione di ogni ruolo dopo il login. */
 export const ROLE_HOME: Record<Role, string> = {
-  admin: "/admin",
-  coach: "/admin",
+  admin: "/admin/clienti",
+  coach: "/admin/clienti",
   client: "/app",
 };
 
