@@ -28,3 +28,10 @@ export const reorderModulesSchema = z.object({
   parentId: z.uuid().nullable(),
   ids: z.array(z.uuid()).min(1).max(200),
 });
+
+/** Interruttore Sbloccato/Bloccato di un modulo per un cliente (A-06). */
+export const moduleAccessSchema = z.object({
+  clientId: z.uuid(),
+  moduleId: z.uuid(),
+  unlocked: z.boolean(),
+});

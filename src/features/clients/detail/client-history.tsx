@@ -35,6 +35,13 @@ export function ClientHistory({ items }: { items: ClientHistoryItem[] }) {
               fields: format.list(event.fields.map((field) => t(`fields.${enumKey(field)}`))),
             })
           : t("events.detailsUpdated");
+      case "module_unlocked":
+      case "module_locked": {
+        const key = event.type === "module_unlocked" ? "moduleUnlocked" : "moduleLocked";
+        return event.moduleTitle
+          ? t(`events.${key}Named`, { module: event.moduleTitle })
+          : t(`events.${key}`);
+      }
       default:
         return t(`events.${enumKey(event.type)}`);
     }

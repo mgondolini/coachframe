@@ -87,3 +87,35 @@ export async function reorderVideos(moduleId: string, ids: string[]): Promise<Vi
   }
   return { ok: true };
 }
+
+/** Tutti i video, solo i campi per l'avanzamento di un cliente (A-06). */
+export async function listVideosForProgress(): Promise<
+  { id: string; moduleId: string; title: string; published: boolean }[]
+> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.from("videos").select("id, module_id, title, status");
+  if (error) throw new Error(`Lettura dei video non riuscita: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    moduleId: row.module_id,
+    title: row.title,
+    published: row.status === "published",
+  }));
+}
+
+/** Aperture dei video di un cliente: completato e ultimo aggiornamento. */
+export async function listClientViews(
+  clientId: string,
+): Promise<{ videoId: string; completed: boolean; updatedAt: string }[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("video_views")
+    .select("video_id, completed, updated_at")
+    .eq("client_id", clientId);
+  if (error) throw new Error(`Lettura delle aperture non riuscita: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    videoId: row.video_id,
+    completed: row.completed,
+    updatedAt: row.updated_at,
+  }));
+}

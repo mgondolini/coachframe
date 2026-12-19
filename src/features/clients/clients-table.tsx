@@ -12,7 +12,7 @@ import { isSameRomeDay } from "@/lib/dates";
 
 /**
  * Elenco clienti (A-01): persona, registrazione e attivazione, coach di riferimento, stato
- * del percorso. Moduli e video visti arrivano con la fase 2.
+ * del percorso, moduli sbloccati e video visti nei moduli sbloccati (A-06).
  */
 export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
   const t = useTranslations("clients.table");
@@ -27,7 +27,7 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
 
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
-      <table className="w-full min-w-[820px] text-left text-base">
+      <table className="w-full min-w-[1000px] text-left text-base">
         <caption className="sr-only">{t("caption")}</caption>
         <thead className="border-b bg-muted text-sm text-muted-foreground">
           <tr>
@@ -42,6 +42,12 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
               {t("journey")}
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium">
+              {t("modules")}
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium">
+              {t("seenVideos")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
               <span className="sr-only">{t("actions")}</span>
@@ -85,6 +91,19 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
                     <ClientStatusBadge status={client.status} />
                   ) : null}
                 </div>
+              </td>
+              <td className="px-4 py-3 whitespace-nowrap">
+                {client.progress.totalModules > 0
+                  ? t("modulesCount", {
+                      open: client.progress.openModules,
+                      total: client.progress.totalModules,
+                    })
+                  : "—"}
+              </td>
+              <td className="px-4 py-3 whitespace-nowrap tabular-nums">
+                {client.progress.seenPercent === null
+                  ? "—"
+                  : format.number(client.progress.seenPercent / 100, { style: "percent" })}
               </td>
               <td className="px-4 py-3">
                 <div className="flex items-center justify-end gap-2">

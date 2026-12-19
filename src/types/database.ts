@@ -324,6 +324,11 @@ isOneToOne: true
 "change_client_coach":
 { Args: { "p_client_id": string,"p_coach_id": string }; Returns: undefined
                            },
+"client_progress_summary":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "client_id": string,"seen_videos": number,"total_modules": number,"total_videos": number,"unlocked_modules": number
+            }[]
+                           },
 "create_client":
 { Args: { "p_email"?: string,"p_expires_at"?: string,"p_first_name": string,"p_last_name": string,"p_phone": string,"p_token_hash"?: string }; Returns: string
                            },
@@ -348,8 +353,14 @@ isOneToOne: true
 "set_client_phase":
 { Args: { "p_client_id": string,"p_phase": Database["public"]['Enums']["client_phase"] }; Returns: undefined
                            },
+"set_module_access":
+{ Args: { "p_client_id": string,"p_module_id": string,"p_unlocked": boolean }; Returns: number
+                           },
 "set_staff_disabled":
 { Args: { "p_actor_id": string,"p_disabled": boolean,"p_user_id": string }; Returns: undefined
+                           },
+"unlock_all_modules":
+{ Args: { "p_client_id": string }; Returns: number
                            },
 "update_client_details":
 { Args: { "p_birth_date": string,"p_client_id": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_phone": string }; Returns: string

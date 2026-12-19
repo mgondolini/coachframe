@@ -208,7 +208,9 @@
       "coachAdminOnly": "La coach di riferimento la cambia solo l'admin.",
       "coachInactive": "Scegli una coach del team attiva.",
       "invalidPhase": "Fase non valida.",
-      "emailTaken": "Questa email è già di un altro cliente o di un account. Lasciala vuota o usane un'altra."
+      "emailTaken": "Questa email è già di un altro cliente o di un account. Lasciala vuota o usane un'altra.",
+      "moduleNotFound": "Modulo non trovato. Aggiorna la pagina.",
+      "moduleNotSwitchable": "Questo modulo non si sblocca a mano: è un sottomodulo o è sempre incluso."
     },
     "accountStatus": {
       "toInvite": "Da invitare",
@@ -246,7 +248,10 @@
       "notActivated": "Non attivato",
       "activatedSameDay": "Attivato subito",
       "activatedOn": "Attivato il {date}",
-      "open": "Apri<sr> la scheda di {name}</sr>"
+      "open": "Apri<sr> la scheda di {name}</sr>",
+      "modules": "Moduli",
+      "modulesCount": "{open} di {total}",
+      "seenVideos": "Video visti"
     },
     "sendInvite": {
       "send": "Invia invito su WhatsApp",
@@ -274,7 +279,8 @@
       "breadcrumb": "Percorso di navigazione",
       "activeSince": "Attivo dal {date}",
       "tabs": "Sezioni della scheda cliente",
-      "tabDetail": "Dettaglio"
+      "tabDetail": "Dettaglio",
+      "tabModules": "Moduli e avanzamento"
     },
     "history": {
       "title": "Storico del percorso",
@@ -308,7 +314,9 @@
         "accountEnabled": "Account riattivato",
         "passwordReset": "Nuova password scelta dal link",
         "moduleUnlocked": "Modulo sbloccato",
-        "moduleLocked": "Modulo bloccato"
+        "moduleLocked": "Modulo bloccato",
+        "moduleUnlockedNamed": "Modulo «{module}» sbloccato",
+        "moduleLockedNamed": "Modulo «{module}» bloccato"
       }
     },
     "account": {
@@ -427,6 +435,46 @@
         "copied": "Link copiato.",
         "copyFailed": "Non siamo riusciti a copiare il link. Usa \"Apri WhatsApp\"."
       }
+    },
+    "modules": {
+      "title": "Moduli video e avanzamento",
+      "description": "Sblocca i moduli compresi nel pacchetto. I sottomoduli seguono il modulo.",
+      "unlockAll": "Sblocca tutti",
+      "count": "{seen} di {total}",
+      "stats": {
+        "openModules": "Moduli sbloccati",
+        "seenVideos": "Video visti nei moduli sbloccati",
+        "lastVideo": "Ultimo video: {title}",
+        "noVideo": "Nessun video guardato finora"
+      },
+      "lastVideo": {
+        "today": "Oggi",
+        "yesterday": "Ieri",
+        "other": "{date}"
+      },
+      "summary": {
+        "always": "{count, plural, one {# video} other {# video}} · visibile a tutti",
+        "unlockedOn": "Sbloccato il {date} · {count, plural, one {# video} other {# video}}",
+        "unlockedNow": "Sbloccato · {count, plural, one {# video} other {# video}}",
+        "locked": "Bloccato · {count, plural, one {# video} other {# video}}"
+      },
+      "alwaysIncluded": "Sempre incluso",
+      "switchLabel": "Accesso al modulo {module}",
+      "unlockedLabel": "Sbloccato",
+      "lockedLabel": "Bloccato",
+      "progress": {
+        "module": "Avanzamento di {module}",
+        "seen": "{seen} di {total} visti"
+      },
+      "unlocked": "Modulo «{module}» sbloccato.",
+      "locked": "Modulo «{module}» bloccato. L'avanzamento resta salvato.",
+      "unlockedAll": "{count, plural, =0 {Erano già tutti sbloccati.} one {Sbloccato # modulo.} other {Sbloccati # moduli.}}",
+      "lockNote": "Un modulo bloccato resta visibile al cliente con il lucchetto. Se lo blocchi di nuovo, l'avanzamento resta salvato.",
+      "empty": {
+        "title": "Ancora nessun modulo",
+        "description": "Crea i moduli e carica i video nella pagina Video: poi li sblocchi qui per questo cliente.",
+        "action": "Vai a Video"
+      }
     }
   },
   "meta": {
@@ -443,7 +491,8 @@
     "team": "Team",
     "settings": "Impostazioni studio",
     "videos": "Video",
-    "addVideo": "Aggiungi video"
+    "addVideo": "Aggiungi video",
+    "clientModules": "Moduli e avanzamento"
   },
   "home": {
     "client": {

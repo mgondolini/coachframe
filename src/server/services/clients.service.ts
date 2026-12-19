@@ -9,6 +9,7 @@ import {
   isAwaitingActivation,
   nextPhases,
 } from "@/lib/clients";
+import { percent } from "@/lib/client-progress";
 import {
   type ClientAccountStatus,
   type ClientJourney,
@@ -19,6 +20,7 @@ import {
 import * as authRepository from "@/server/repositories/auth.repository";
 import * as avatarsRepository from "@/server/repositories/avatars.repository";
 import * as clientsRepository from "@/server/repositories/clients.repository";
+import * as modulesRepository from "@/server/repositories/modules.repository";
 import * as profilesRepository from "@/server/repositories/profiles.repository";
 import type { CurrentUser } from "@/server/services/auth.service";
 import type { AddClientOutput } from "@/server/validation/clients.schema";
@@ -46,6 +48,8 @@ export type ClientListItem = {
   activatedAt: string | null;
   /** Cliente non ancora attivo: l'invito su WhatsApp è l'azione principale della riga. */
   awaitingActivation: boolean;
+  /** Moduli aperti ("3 di 4") e video visti nei moduli aperti (A-01, A-06). */
+  progress: { openModules: number; totalModules: number; seenPercent: number | null };
 };
 
 export type ClientList = {
@@ -55,8 +59,22 @@ export type ClientList = {
   total: number;
 };
 
+function clientProgress(
+  summary: modulesRepository.ClientProgressSummary | undefined,
+): ClientListItem["progress"] {
+  if (!summary) return { openModules: 0, totalModules: 0, seenPercent: null };
+  return {
+    openModules: summary.openModules,
+    totalModules: summary.totalModules,
+    seenPercent: percent({ seen: summary.seenVideos, total: summary.totalVideos }),
+  };
+}
+
 export async function listClients(filters: ClientFilters): Promise<ClientList> {
-  const rows = await clientsRepository.listClients();
+  const [rows, progress] = await Promise.all([
+    clientsRepository.listClients(),
+    modulesRepository.listClientProgress(),
+  ]);
   const avatarPaths = rows.flatMap((row) =>
     [row.profile?.avatar_path, row.coach?.avatar_path].filter((path): path is string => !!path),
   );
@@ -81,6 +99,7 @@ export async function listClients(filters: ClientFilters): Promise<ClientList> {
       createdAt: row.created_at,
       activatedAt: row.activated_at,
       awaitingActivation: isAwaitingActivation(row.account_status),
+      progress: clientProgress(progress.get(row.id)),
     };
   });
 
@@ -126,10 +145,9 @@ export type ClientHistoryEvent =
         | "note_updated"
         | "account_disabled"
         | "account_enabled"
-        | "password_reset"
-        | "module_unlocked"
-        | "module_locked";
+        | "password_reset";
     }
+  | { type: "module_unlocked" | "module_locked"; moduleTitle: string | null }
   | { type: "invite_sent"; purpose: "password" | "activation" }
   | { type: "phase_changed"; from: ClientPhase | null; to: ClientPhase | null }
   | { type: "coach_changed"; coachName: string | null }
@@ -203,6 +221,12 @@ function historyEvent(
         ),
       };
     }
+    case "module_unlocked":
+    case "module_locked":
+      return {
+        type: event.type,
+        moduleTitle: typeof details.module_title === "string" ? details.module_title : null,
+      };
     default:
       return { type: event.type };
   }

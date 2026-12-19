@@ -130,3 +130,82 @@ export async function reorderModules(
   if (error) return writeError(error, "Riordino dei moduli");
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// Sblocchi per cliente (A-06, A-07): solo tramite le funzioni che scrivono lo storico.
+// ---------------------------------------------------------------------------
+
+export type ModuleAccessResult =
+  | { ok: true; changed: number }
+  | { ok: false; reason: "not_found" | "not_switchable" | "not_allowed" };
+
+function accessError(error: DbError, what: string): ModuleAccessResult {
+  switch (error.code) {
+    case "P0002":
+      return { ok: false, reason: "not_found" };
+    case "22023":
+      return { ok: false, reason: "not_switchable" };
+    case "42501":
+      return { ok: false, reason: "not_allowed" };
+    default:
+      throw new Error(`${what} non riuscito: ${error.message}`);
+  }
+}
+
+/** Moduli sbloccati per il cliente, con la data di sblocco. */
+export async function listModuleAccess(clientId: string): Promise<Map<string, string>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("module_access")
+    .select("module_id, unlocked_at")
+    .eq("client_id", clientId);
+  if (error) throw new Error(`Lettura degli sblocchi non riuscita: ${error.message}`);
+  return new Map((data ?? []).map((row) => [row.module_id, row.unlocked_at]));
+}
+
+export async function setModuleAccess(input: {
+  clientId: string;
+  moduleId: string;
+  unlocked: boolean;
+}): Promise<ModuleAccessResult> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("set_module_access", {
+    p_client_id: input.clientId,
+    p_module_id: input.moduleId,
+    p_unlocked: input.unlocked,
+  });
+  if (error) return accessError(error, input.unlocked ? "Sblocco" : "Blocco");
+  return { ok: true, changed: data ?? 0 };
+}
+
+export async function unlockAllModules(clientId: string): Promise<ModuleAccessResult> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("unlock_all_modules", { p_client_id: clientId });
+  if (error) return accessError(error, "Sblocco di tutti i moduli");
+  return { ok: true, changed: data ?? 0 };
+}
+
+export type ClientProgressSummary = {
+  openModules: number;
+  totalModules: number;
+  seenVideos: number;
+  totalVideos: number;
+};
+
+/** Moduli e video visti di ogni cliente, per l'elenco (A-01). */
+export async function listClientProgress(): Promise<Map<string, ClientProgressSummary>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("client_progress_summary");
+  if (error) throw new Error(`Lettura dell'avanzamento non riuscita: ${error.message}`);
+  return new Map(
+    (data ?? []).map((row) => [
+      row.client_id,
+      {
+        openModules: row.unlocked_modules,
+        totalModules: row.total_modules,
+        seenVideos: row.seen_videos,
+        totalVideos: row.total_videos,
+      },
+    ]),
+  );
+}

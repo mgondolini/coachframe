@@ -6,8 +6,10 @@ import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import * as modulesService from "@/server/services/modules.service";
+import { clientIdSchema } from "@/server/validation/clients.schema";
 import {
   createModuleSchema,
+  moduleAccessSchema,
   moduleIdSchema,
   reorderModulesSchema,
   updateModuleSchema,
@@ -74,4 +76,47 @@ export async function reorderModulesAction(input: unknown): Promise<ActionResult
   if (!result.ok) return moduleFailure(result.reason);
   revalidatePath("/admin/video");
   return ok();
+}
+
+type AccessFailure = modulesService.ModuleAccessOutcome & { ok: false };
+
+function accessFailure(reason: AccessFailure["reason"]) {
+  switch (reason) {
+    case "not_found":
+      return fail("clients.errors.moduleNotFound");
+    case "not_switchable":
+      return fail("clients.errors.moduleNotSwitchable");
+    default:
+      return fail("videos.errors.notAllowed");
+  }
+}
+
+function revalidateClient(clientId: string) {
+  revalidatePath("/admin/clienti");
+  revalidatePath(`/admin/clienti/${clientId}`);
+  revalidatePath(`/admin/clienti/${clientId}/moduli`);
+}
+
+/** Interruttore Sbloccato/Bloccato (A-06): va nello storico; bloccare non cancella l'avanzamento. */
+export async function setModuleAccessAction(input: unknown): Promise<ActionResult> {
+  await requireUser(STAFF_ROLES);
+  const parsed = moduleAccessSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const result = await modulesService.setModuleAccess(parsed.data);
+  if (!result.ok) return accessFailure(result.reason);
+  revalidateClient(parsed.data.clientId);
+  return ok();
+}
+
+/** "Sblocca tutti" (A-06): una riga di storico per ogni modulo sbloccato. */
+export async function unlockAllModulesAction(
+  clientId: unknown,
+): Promise<ActionResult<{ changed: number }>> {
+  await requireUser(STAFF_ROLES);
+  const parsed = clientIdSchema.safeParse(clientId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const result = await modulesService.unlockAllModules(parsed.data);
+  if (!result.ok) return accessFailure(result.reason);
+  revalidateClient(parsed.data);
+  return ok({ changed: result.changed });
 }
