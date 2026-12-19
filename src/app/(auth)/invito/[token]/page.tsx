@@ -39,7 +39,13 @@ async function Invite({ params }: Pick<PageProps<"/invito/[token]">, "params">) 
         title={`Ti diamo il benvenuto in ${appName}`}
         description="Completa il tuo profilo e scegli email e password: le userai per entrare."
       />
-      <AcceptInviteForm token={token} firstName={preview.firstName} phone={preview.phone} />
+      <AcceptInviteForm
+        token={token}
+        firstName={preview.firstName}
+        lastName={preview.lastName}
+        phone={preview.phone}
+        email={preview.email}
+      />
     </>
   );
 }

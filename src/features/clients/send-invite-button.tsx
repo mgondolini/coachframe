@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { prepareWhatsAppWindow } from "@/lib/whatsapp-window";
 import { sendInviteAction } from "@/server/actions/clients.actions";
 
 type SendInviteButtonProps = {
@@ -32,20 +33,15 @@ export function SendInviteButton({
 
   function handleClick() {
     setFallbackUrl(null);
-    const popup = window.open("", "_blank");
+    const whatsApp = prepareWhatsAppWindow();
     startTransition(async () => {
       const result = await sendInviteAction(clientId);
       if (!result.ok) {
-        popup?.close();
+        whatsApp.close();
         toast.error(result.error);
         return;
       }
-      if (popup && !popup.closed) {
-        popup.opener = null;
-        popup.location.href = result.data.whatsAppUrl;
-      } else {
-        setFallbackUrl(result.data.whatsAppUrl);
-      }
+      if (!whatsApp.open(result.data.whatsAppUrl)) setFallbackUrl(result.data.whatsAppUrl);
       toast.success(`Link per ${clientName} pronto: invialo da WhatsApp.`);
       router.refresh();
     });

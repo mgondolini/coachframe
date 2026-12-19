@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { normalizePhone } from "@/lib/phone";
+import { emailField } from "@/server/validation/auth.schema";
 
 export const firstNameField = z
   .string()
@@ -26,7 +27,9 @@ export const phoneField = z
 
 export const newClientSchema = z.object({
   firstName: firstNameField,
+  lastName: lastNameField,
   phone: phoneField,
+  email: emailField.transform((value) => value.toLowerCase()),
   coachId: z.uuid().optional(),
 });
 export type NewClientInput = z.input<typeof newClientSchema>;

@@ -11,6 +11,7 @@ export type ClientListRow = {
   first_name: string;
   last_name: string;
   phone: string;
+  email: string | null;
   account_status: StoredStatus;
   phase: Database["public"]["Enums"]["client_phase"] | null;
   activated_at: string | null;
@@ -22,7 +23,7 @@ export type ClientListRow = {
 
 // Colonne esplicite: internal_note non è leggibile dalla tabella (si legge da clients_staff).
 const LIST_COLUMNS = `
-  id, first_name, last_name, phone, account_status, phase, activated_at, created_at,
+  id, first_name, last_name, phone, email, account_status, phase, activated_at, created_at,
   coach:profiles!clients_coach_id_fkey (id, first_name, last_name),
   profile:profiles!clients_user_id_fkey (email, avatar_path),
   invites:client_invites (sent_at, expires_at, used_at)
@@ -64,13 +65,17 @@ export type CreateClientResult =
 /** Crea il cliente e l'evento "created" nella stessa transazione (funzione create_client). */
 export async function createClient(input: {
   firstName: string;
+  lastName: string;
   phone: string;
+  email: string;
   coachId: string;
 }): Promise<CreateClientResult> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("create_client", {
     p_first_name: input.firstName,
+    p_last_name: input.lastName,
     p_phone: input.phone,
+    p_email: input.email,
     p_coach_id: input.coachId,
   });
   if (error) {

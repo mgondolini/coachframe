@@ -37,7 +37,7 @@ export async function listClients(): Promise<ClientListItem[]> {
     return {
       id: row.id,
       fullName: fullName(row.first_name, row.last_name),
-      email: row.profile?.email ?? null,
+      email: row.profile?.email ?? row.email,
       avatarUrl: row.profile?.avatar_path
         ? (avatarUrls.get(row.profile.avatar_path) ?? null)
         : null,
@@ -78,7 +78,7 @@ export type CreateClientOutcome =
 /** Solo l'admin sceglie la coach di riferimento; per una coach vale quella proposta. */
 export async function createClient(
   user: CurrentUser,
-  input: { firstName: string; phone: string; coachId?: string },
+  input: { firstName: string; lastName: string; phone: string; email: string; coachId?: string },
 ): Promise<CreateClientOutcome> {
   const options = await listCoachOptions();
   const coachId =
@@ -88,7 +88,9 @@ export async function createClient(
   }
   return clientsRepository.createClient({
     firstName: input.firstName,
+    lastName: input.lastName,
     phone: input.phone,
+    email: input.email,
     coachId,
   });
 }
