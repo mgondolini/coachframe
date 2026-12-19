@@ -1,64 +1,61 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Cosa NON va nel repo. Riferimento: https://git-scm.com/docs/gitignore
 
-# dependencies
+# Variabili d'ambiente: possono contenere segreti. Si committa solo l'esempio.
+.env*
+!.env.example
+
+# Dipendenze
 /node_modules
 /.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# Build di Next.js
 /.next/
 /out/
-
-# production
 /build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# local env files
-.env*.local
-.env
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
 next-env.d.ts
+*.tsbuildinfo
 
-# cache
-.cache
-.eslintcache
-.turbo
-.swc
-
-# supabase
-supabase/.temp
-supabase/.branches
-
-# playwright
+# Test
+/coverage
 /playwright-report/
 /test-results/
 /blob-report/
 /playwright/.cache/
 
-# env: l'esempio si committa
-!.env.example
+# Cache degli strumenti
+.cache
+.eslintcache
+.turbo
+.swc
 
-# Netlify
+# Supabase locale
+supabase/.temp
+supabase/.branches
+
+# Deploy
 .netlify
+.vercel
+
+# Log
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Chiavi e certificati
+*.pem
+*.key
+
+# Editor e sistema operativo
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Impostazioni locali di Claude Code
+.claude/settings.local.json

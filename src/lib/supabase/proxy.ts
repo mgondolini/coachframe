@@ -11,9 +11,9 @@ import { AUTH_COOKIE_NAME, getPublicSupabaseEnv, getServerSupabaseUrl } from "./
  */
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
-  const { anonKey } = getPublicSupabaseEnv();
+  const { publishableKey } = getPublicSupabaseEnv();
 
-  const supabase = createServerClient<Database>(getServerSupabaseUrl(), anonKey, {
+  const supabase = createServerClient<Database>(getServerSupabaseUrl(), publishableKey, {
     cookieOptions: { name: AUTH_COOKIE_NAME },
     cookies: {
       getAll() {
