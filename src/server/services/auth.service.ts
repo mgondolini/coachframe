@@ -75,8 +75,8 @@ export async function requestPasswordReset(email: string, siteUrl: string): Prom
 
 export const updatePassword = authRepository.updatePassword;
 
-/** Link email gestiti da /auth/confirm. Per ora solo il recupero password. */
-export const EMAIL_LINK_TYPES = ["recovery"] as const;
+/** Link email gestiti da /auth/confirm: recupero password e conferma della nuova email. */
+export const EMAIL_LINK_TYPES = ["recovery", "email_change"] as const;
 export type EmailLinkType = (typeof EMAIL_LINK_TYPES)[number];
 
 export function isEmailLinkType(value: string | null): value is EmailLinkType {

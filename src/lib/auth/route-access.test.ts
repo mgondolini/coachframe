@@ -40,6 +40,11 @@ describe("decideRoute: chi non è loggato", () => {
     });
   });
 
+  it("apre il link di invito senza login, anche da loggato", () => {
+    expect(decideRoute("/invito/abc", "", anonymous)).toEqual({ type: "next" });
+    expect(decideRoute("/invito/abc", "", client)).toEqual({ type: "next" });
+  });
+
   it("passa sui percorsi aperti: callback di auth, API, catalogo", () => {
     expect(decideRoute("/auth/confirm", "?token_hash=x", anonymous)).toEqual({ type: "next" });
     expect(decideRoute("/api/health", "", anonymous)).toEqual({ type: "next" });

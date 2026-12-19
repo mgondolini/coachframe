@@ -34,7 +34,7 @@ jobs:
 
       # Supabase locale per i test e2e di login: solo i servizi che servono.
       - name: Avvia Supabase locale
-        run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Security Advisor senza errori
         run: npm run db:advisors

@@ -7,7 +7,7 @@ import {
 } from "@/server/services/auth.service";
 
 /** Pagine a cui un link email può portare dopo la verifica. */
-const ALLOWED_NEXT = ["/reimposta-password"];
+const ALLOWED_NEXT = ["/reimposta-password", "/app/profilo?email=confermata"];
 const DEFAULT_NEXT = "/reimposta-password";
 
 /**

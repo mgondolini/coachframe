@@ -124,7 +124,7 @@ Supabase locale (deve essere avviato): prima di partire creano i propri utenti d
 ```text
 src/
   app/                   solo pagine e route
-    (auth)/              login, recupero password e (in futuro) invito
+    (auth)/              login, recupero password e registrazione da invito (/invito/…)
     auth/confirm/        link delle email di Supabase (recupero password)
     (admin)/admin/       area admin e coach (/admin)
     (cliente)/app/       area cliente (/app)
@@ -152,7 +152,7 @@ supabase/
   config.jsonc           configurazione di Supabase locale
   migrations/            una migrazione SQL per ogni modifica al database
   seed.sql               dati di esempio non sensibili
-  templates/             email di Supabase in italiano (recupero password)
+  templates/             email di Supabase in italiano (recupero password, cambio email)
 e2e/                     test Playwright (global-setup crea gli utenti di prova)
 scripts/                 env:local e create-admin
 docs/decisioni/          decisioni architetturali
@@ -234,7 +234,11 @@ Così le anteprime non toccano mai i dati veri dei clienti.
    - _Sign In / Providers_ → _Email_: lunghezza minima della password **8**;
    - _Emails_ → _Reset password_: oggetto `Reimposta la password` e come testo il contenuto di
      [`supabase/templates/recovery.html`](supabase/templates/recovery.html). Così il link del
-     recupero password funziona anche aprendolo da un altro dispositivo.
+     recupero password funziona anche aprendolo da un altro dispositivo;
+   - _Emails_ → _Change email address_: oggetto `Conferma la nuova email` e come testo il
+     contenuto di [`supabase/templates/email-change.html`](supabase/templates/email-change.html);
+   - _Sign In / Providers_ → _Email_: disattiva **Secure email change**, così per cambiare email
+     basta confermare dal nuovo indirizzo.
 5. Applica le migrazioni a entrambi i progetti (la prima volta e ogni volta che una PR ne
    aggiunge):
    ```bash

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
 
-const email = z
+export const emailField = z
   .string()
   .trim()
   .min(1, "Inserisci l'email.")
@@ -10,21 +10,23 @@ const email = z
   .pipe(z.email("Controlla l'email: sembra incompleta."));
 
 export const loginSchema = z.object({
-  email,
+  email: emailField,
   password: z.string().min(1, "Inserisci la password.").max(72, "La password è troppo lunga."),
   next: z.string().max(2000).optional(),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
-export const passwordRecoverySchema = z.object({ email });
+export const passwordRecoverySchema = z.object({ email: emailField });
 export type PasswordRecoveryInput = z.infer<typeof passwordRecoverySchema>;
+
+export const newPasswordField = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `Usa almeno ${PASSWORD_MIN_LENGTH} caratteri.`)
+  .max(72, "Usa al massimo 72 caratteri.");
 
 export const resetPasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(PASSWORD_MIN_LENGTH, `Usa almeno ${PASSWORD_MIN_LENGTH} caratteri.`)
-      .max(72, "Usa al massimo 72 caratteri."),
+    password: newPasswordField,
     confirm: z.string().min(1, "Ripeti la password."),
   })
   .refine((values) => values.password === values.confirm, {

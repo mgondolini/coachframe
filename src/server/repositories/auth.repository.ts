@@ -2,6 +2,7 @@ import "server-only";
 
 import type { EmailOtpType } from "@supabase/supabase-js";
 
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** Accesso a Supabase Auth con la sessione dell'utente (cookie). */
@@ -66,4 +67,48 @@ export async function exchangeCodeForSession(code: string): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   return !error;
+}
+
+export type CreateUserResult =
+  | { ok: true; userId: string }
+  | { ok: false; reason: "email_exists" | "weak_password" | "unknown" };
+
+/** Crea un utente con email già confermata (attivazione da invito, N-07). Secret key. */
+export async function createConfirmedUser(input: {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+}): Promise<CreateUserResult> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase.auth.admin.createUser({
+    email: input.email,
+    password: input.password,
+    email_confirm: true,
+    user_metadata: { first_name: input.firstName, last_name: input.lastName },
+  });
+  if (error || !data.user) {
+    if (error?.code === "email_exists") return { ok: false, reason: "email_exists" };
+    if (error?.code === "weak_password") return { ok: false, reason: "weak_password" };
+    return { ok: false, reason: "unknown" };
+  }
+  return { ok: true, userId: data.user.id };
+}
+
+export async function deleteUser(userId: string): Promise<void> {
+  const supabase = createSupabaseAdminClient();
+  await supabase.auth.admin.deleteUser(userId);
+}
+
+export type UpdateEmailResult =
+  { ok: true } | { ok: false; reason: "email_exists" | "same_email" | "unknown" };
+
+/** Cambio email: Supabase manda il link di conferma al nuovo indirizzo. */
+export async function updateEmail(email: string, redirectTo: string): Promise<UpdateEmailResult> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: redirectTo });
+  if (!error) return { ok: true };
+  if (error.code === "email_exists") return { ok: false, reason: "email_exists" };
+  if (error.code === "same_email") return { ok: false, reason: "same_email" };
+  return { ok: false, reason: "unknown" };
 }

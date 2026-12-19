@@ -6,7 +6,13 @@ export const E2E_USERS = {
   client: { email: "cliente.e2e@coachframe.test", firstName: "Carla" },
   disabled: { email: "disattivato.e2e@coachframe.test", firstName: "Dario" },
   recovery: { email: "recupero.e2e@coachframe.test", firstName: "Rita" },
+  profile: { email: "profilo.e2e@coachframe.test", firstName: "Paola" },
 } as const;
 
 /** Mailpit di Supabase locale: raccoglie le email inviate in sviluppo e in CI. */
 export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:55324";
+
+/** Cellulari dei clienti creati nei test: prefisso riservato, ripulito da global-setup. */
+export const E2E_PHONE_PREFIX = "+39399";
+/** Email degli account creati dagli inviti nei test. */
+export const E2E_INVITE_EMAIL_DOMAIN = "invito.e2e.coachframe.test";

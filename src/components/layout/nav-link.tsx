@@ -20,7 +20,7 @@ type NavLinkProps = {
 
 export function NavLink({ item, variant = "sidebar" }: NavLinkProps) {
   const pathname = usePathname();
-  const active = isActivePath(pathname, item.href);
+  const active = item.exact ? pathname === item.href : isActivePath(pathname, item.href);
 
   return (
     <Link

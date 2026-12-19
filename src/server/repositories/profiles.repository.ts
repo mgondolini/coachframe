@@ -23,3 +23,28 @@ export async function touchLastSeen(id: string): Promise<void> {
     .eq("id", id);
   if (error) throw new Error(`Aggiornamento dell'ultimo accesso non riuscito: ${error.message}`);
 }
+
+/** Modifica dei propri dati: la RLS e i permessi per colonna limitano a nome, cognome, avatar. */
+export async function updateOwnProfile(
+  id: string,
+  changes: { first_name?: string; last_name?: string; avatar_path?: string | null },
+): Promise<void> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from("profiles").update(changes).eq("id", id);
+  if (error) throw new Error(`Salvataggio del profilo non riuscito: ${error.message}`);
+}
+
+/** Staff attivo, per scegliere la coach di riferimento. */
+export async function listActiveStaff(): Promise<
+  Pick<ProfileRow, "id" | "first_name" | "last_name" | "role" | "created_at">[]
+> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, first_name, last_name, role, created_at")
+    .in("role", ["admin", "coach"])
+    .eq("status", "active")
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Lettura del team non riuscita: ${error.message}`);
+  return data;
+}

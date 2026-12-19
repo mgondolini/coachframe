@@ -5,4 +5,6 @@ export type NavItem = {
   href: string;
   label: string;
   icon: ReactNode;
+  /** Attiva solo sul percorso esatto: per la Home di un'area, che è prefisso di tutto. */
+  exact?: boolean;
 };
