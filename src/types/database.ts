@@ -5,7 +5,35 @@ export type Database = {
   
   "public": {
           Tables: {
-            [_ in never]: never
+            "app_settings": {
+                  Row: {
+                    "app_name": string,"created_at": string,"id": string,"logo_path": string | null,"singleton": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_name"?: string,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"singleton"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "app_name"?: string,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"singleton"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_path": string | null,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"last_seen_at": string | null,"role": Database["public"]['Enums']["user_role"],"status": Database["public"]['Enums']["account_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_path"?: string | null,"created_at"?: string,"email": string,"first_name"?: string,"id": string,"last_name"?: string,"last_seen_at"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"status"?: Database["public"]['Enums']["account_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "avatar_path"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"last_seen_at"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"status"?: Database["public"]['Enums']["account_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
@@ -14,7 +42,7 @@ export type Database = {
             [_ in never]: never
           }
           Enums: {
-            [_ in never]: never
+            "account_status": "active"|"disabled","user_role": "admin"|"coach"|"client"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -130,7 +158,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+            "account_status": ["active", "disabled"],"user_role": ["admin", "coach", "client"]
           }
         }
 } as const

@@ -1,20 +1,25 @@
+import { existsSync } from "node:fs";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
 
-/**
- * Valori di comodo per Supabase, usati se mancano nell'ambiente: i test e2e attuali non fanno login,
- * e senza cookie di sessione il proxy non contatta Supabase. In locale valgono quelli di .env.local.
- */
+// In locale URL e chiavi di Supabase arrivano da .env.local; in CI dall'ambiente del workflow.
+// loadEnvFile non sovrascrive le variabili già impostate.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
+/** Variabili per il server dei test. I test di login usano Supabase locale (vedi global-setup). */
 const TEST_ENV = {
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:55321",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "e2e-publishable-key",
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? `http://localhost:${PORT}`,
+  SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? "",
 };
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

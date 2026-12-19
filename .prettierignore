@@ -11,3 +11,6 @@ supabase/.temp
 src/types/database.ts
 CLAUDE.md
 AGENTS.md
+
+# Template delle email di Supabase: sintassi {{ }} da non toccare
+supabase/templates

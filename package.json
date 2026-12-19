@@ -23,6 +23,7 @@
     "db:types": "supabase gen types --lang typescript --schema public > src/types/database.ts.tmp && mv src/types/database.ts.tmp src/types/database.ts",
     "db:advisors": "supabase db advisors --type security --fail-on error",
     "env:local": "node scripts/env-local.mjs",
+    "create-admin": "node scripts/create-admin.mjs",
     "prepare": "husky"
   },
   "dependencies": {

@@ -18,10 +18,6 @@ jobs:
     env:
       CI: true
       NEXT_TELEMETRY_DISABLED: 1
-      # Valori di comodo: la build li inserisce nel codice, i test e2e non fanno login.
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:55321
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-publishable-key
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
 
@@ -35,6 +31,17 @@ jobs:
       - run: npm run typecheck
       - run: npx prettier --check .
       - run: npm test
+
+      # Supabase locale per i test e2e di login: solo i servizi che servono.
+      - name: Avvia Supabase locale
+        run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Security Advisor senza errori
+        run: npm run db:advisors
+
+      # .env.local con URL e chiavi di Supabase locale: lo leggono la build e Playwright.
+      - run: npm run env:local
+
       - run: npm run build
 
       - name: Installa Chromium per Playwright
