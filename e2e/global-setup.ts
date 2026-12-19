@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 
 import { createClient } from "@supabase/supabase-js";
 
-import { E2E_PASSWORD, E2E_USERS } from "./users";
+import { E2E_INVITE_EMAIL_DOMAIN, E2E_PASSWORD, E2E_PHONE_PREFIX, E2E_USERS } from "./users";
 
 /**
  * Prepara gli utenti dei test: l'admin con lo script create-admin (lo stesso della produzione),
@@ -22,10 +22,15 @@ export default async function globalSetup() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Toglie gli utenti dei test rimasti da un giro precedente.
+  // Toglie clienti e utenti dei test rimasti da un giro precedente.
+  await supabase.from("clients").delete().like("phone", `${E2E_PHONE_PREFIX}%`);
   const emails = Object.values(E2E_USERS).map((user) => user.email);
-  const { data: old } = await supabase.from("profiles").select("id").in("email", emails);
-  for (const { id } of old ?? []) {
+  const { data: fixed } = await supabase.from("profiles").select("id").in("email", emails);
+  const { data: invited } = await supabase
+    .from("profiles")
+    .select("id")
+    .like("email", `%@${E2E_INVITE_EMAIL_DOMAIN}`);
+  for (const { id } of [...(fixed ?? []), ...(invited ?? [])]) {
     await supabase.auth.admin.deleteUser(id);
   }
 
@@ -43,7 +48,7 @@ export default async function globalSetup() {
     { env: { ...process.env, ADMIN_PASSWORD: E2E_PASSWORD }, stdio: "inherit" },
   );
 
-  for (const key of ["client", "disabled", "recovery"] as const) {
+  for (const key of ["client", "disabled", "recovery", "profile"] as const) {
     const user = E2E_USERS[key];
     const { data, error } = await supabase.auth.admin.createUser({
       email: user.email,

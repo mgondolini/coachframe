@@ -21,8 +21,11 @@ export const DISABLED_ERROR = "account-disattivato";
 /** Pagine per chi non è loggato: chi è già dentro torna alla sua area. */
 const GUEST_PATHS = ["/login", "/recupera-password"];
 
-/** Percorsi che il proxy non tocca: callback di auth, API e catalogo dei componenti. */
-const OPEN_PREFIXES = ["/auth/", "/api/", "/dev/", "/_next/"];
+/**
+ * Percorsi che il proxy non tocca: callback di auth, invito (lo protegge il token), API e
+ * catalogo dei componenti.
+ */
+const OPEN_PREFIXES = ["/auth/", "/invito/", "/api/", "/dev/", "/_next/"];
 
 function matches(pathname: string, base: string): boolean {
   return pathname === base || pathname.startsWith(`${base}/`);

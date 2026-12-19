@@ -1,0 +1,124 @@
+import "server-only";
+
+import {
+  generateInviteToken,
+  getInviteState,
+  hashInviteToken,
+  inviteExpiresAt,
+  isWellFormedInviteToken,
+} from "@/lib/invites";
+import { inviteMessage, whatsAppUrl } from "@/lib/phone";
+import * as authRepository from "@/server/repositories/auth.repository";
+import * as avatarsRepository from "@/server/repositories/avatars.repository";
+import * as clientsRepository from "@/server/repositories/clients.repository";
+import * as invitesRepository from "@/server/repositories/invites.repository";
+import { getAppName } from "@/server/services/settings.service";
+
+export type SendInviteOutcome =
+  { ok: true; whatsAppUrl: string } | { ok: false; reason: "not_found" | "not_invitable" };
+
+/**
+ * Nuovo link di invito (N-02): token monouso valido 14 giorni, salvato solo come hash.
+ * Annulla il link precedente e restituisce il link wa.me con il messaggio (N-05).
+ */
+export async function sendInvite(clientId: string, siteUrl: string): Promise<SendInviteOutcome> {
+  const client = await clientsRepository.getClientForInvite(clientId);
+  if (!client) return { ok: false, reason: "not_found" };
+
+  const token = generateInviteToken();
+  const result = await clientsRepository.createInvite({
+    clientId,
+    tokenHash: hashInviteToken(token),
+    expiresAt: inviteExpiresAt(new Date()),
+  });
+  if (!result.ok) return { ok: false, reason: "not_invitable" };
+
+  const appName = await getAppName();
+  const link = `${siteUrl}/invito/${token}`;
+  return {
+    ok: true,
+    whatsAppUrl: whatsAppUrl(client.phone, inviteMessage(client.first_name, appName, link)),
+  };
+}
+
+export type InvitePreview = { valid: true; firstName: string; phone: string } | { valid: false };
+
+/** Dati precompilati della pagina di invito. Qualsiasi problema dà lo stesso esito (N-03). */
+export async function previewInvite(token: string): Promise<InvitePreview> {
+  if (!isWellFormedInviteToken(token)) return { valid: false };
+  const invite = await invitesRepository.findInviteByTokenHash(hashInviteToken(token));
+  if (
+    !invite ||
+    getInviteState(
+      { expiresAt: invite.expires_at, usedAt: invite.used_at, revokedAt: invite.revoked_at },
+      new Date(),
+    ) !== "valid" ||
+    invite.client.account_status !== "invited" ||
+    invite.client.user_id
+  ) {
+    return { valid: false };
+  }
+  return { valid: true, firstName: invite.client.first_name, phone: invite.client.phone };
+}
+
+export type AcceptInviteOutcome =
+  { ok: true } | { ok: false; reason: "invalid_invite" | "email_exists" | "weak_password" };
+
+/**
+ * Attivazione dall'invito (N-07): crea l'utente con la secret key, carica l'avatar e collega
+ * il cliente con la funzione activate_client_invite, in un'unica transazione del database.
+ * Se un passo fallisce, utente e immagine appena creati vengono tolti.
+ */
+export async function acceptInvite(input: {
+  token: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  avatar: Blob;
+  avatarType: string;
+}): Promise<AcceptInviteOutcome> {
+  const preview = await previewInvite(input.token);
+  if (!preview.valid) return { ok: false, reason: "invalid_invite" };
+
+  const created = await authRepository.createConfirmedUser({
+    email: input.email,
+    password: input.password,
+    firstName: input.firstName,
+    lastName: input.lastName,
+  });
+  if (!created.ok) {
+    if (created.reason === "unknown") throw new Error("Creazione dell'utente non riuscita.");
+    return { ok: false, reason: created.reason };
+  }
+
+  let avatarPath: string | null = null;
+  try {
+    avatarPath = await avatarsRepository.uploadAvatarForNewUser(
+      created.userId,
+      input.avatar,
+      input.avatarType,
+    );
+    const activated = await invitesRepository.activateInvite({
+      tokenHash: hashInviteToken(input.token),
+      userId: created.userId,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      avatarPath,
+    });
+    if (!activated.ok) {
+      await rollback(created.userId, avatarPath);
+      return { ok: false, reason: "invalid_invite" };
+    }
+  } catch (error) {
+    await rollback(created.userId, avatarPath);
+    throw error;
+  }
+
+  return { ok: true };
+}
+
+async function rollback(userId: string, avatarPath: string | null) {
+  if (avatarPath) await avatarsRepository.removeAvatarAsAdmin(avatarPath);
+  await authRepository.deleteUser(userId);
+}

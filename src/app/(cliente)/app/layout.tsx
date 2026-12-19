@@ -12,12 +12,12 @@ export default function ClienteLayout({ children }: LayoutProps<"/app">) {
       items={CLIENTE_NAV}
       account={
         <Suspense fallback={<CurrentAccountSkeleton />}>
-          <CurrentAccount />
+          <CurrentAccount profileHref="/app/profilo" />
         </Suspense>
       }
       accountCompact={
         <Suspense fallback={<CurrentAccountSkeleton compact />}>
-          <CurrentAccount compact />
+          <CurrentAccount compact profileHref="/app/profilo" />
         </Suspense>
       }
     >

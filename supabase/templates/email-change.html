@@ -1,0 +1,8 @@
+<h2>Conferma la nuova email</h2>
+<p>Ciao, hai chiesto di usare {{ .NewEmail }} come email del tuo account.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/app/profilo?email=confermata">
+    Conferma la nuova email
+  </a>
+</p>
+<p>Finché non confermi, per entrare continua a usare l'email di prima. Se non hai fatto tu questa richiesta, ignora questa email.</p>

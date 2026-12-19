@@ -1,13 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
+import { login } from "./helpers";
 import { E2E_PASSWORD, E2E_USERS } from "./users";
-
-async function login(page: Page, email: string, password = E2E_PASSWORD) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Accedi", exact: true }).click();
-}
 
 test("chi non è loggato viene mandato al login, anche da /admin", async ({ page }) => {
   await page.goto("/admin");
