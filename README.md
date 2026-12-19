@@ -55,8 +55,8 @@ Alla fine trovi:
 
 - l'app su <http://localhost:3000>;
 - il catalogo dei componenti su <http://localhost:3000/dev/ui> (solo in sviluppo);
-- Supabase Studio su <http://localhost:54323>;
-- le email di prova (Mailpit) su <http://localhost:54324>.
+- Supabase Studio su <http://localhost:55323>;
+- le email di prova (Mailpit) su <http://localhost:55324>.
 
 Per spegnere: `Ctrl+C`, poi `npm run db:stop`.
 
@@ -69,7 +69,7 @@ docker compose up --build   # app su http://localhost:3000, con hot reload
 ```
 
 Il container legge `.env.local`. Il server dentro il container raggiunge Supabase con
-`host.docker.internal`, mentre il browser continua a usare `127.0.0.1:54321`.
+`host.docker.internal`, mentre il browser continua a usare `127.0.0.1:55321`.
 Per spegnere: `docker compose down`, poi `npm run db:stop`.
 
 ### Se qualcosa non parte
@@ -153,7 +153,7 @@ Sono tutte in [`.env.example`](.env.example), con un commento ciascuna. In local
 
 | Variabile                       | Dove si usa      | Note                                                  |
 | ------------------------------- | ---------------- | ----------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | browser e server | In locale `http://127.0.0.1:54321`                    |
+| `NEXT_PUBLIC_SUPABASE_URL`      | browser e server | In locale `http://127.0.0.1:55321`                    |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser e server | Chiave pubblica: i permessi li decide la RLS          |
 | `SUPABASE_SERVICE_ROLE_KEY`     | **solo server**  | Ignora la RLS. Mai con il prefisso `NEXT_PUBLIC_`     |
 | `SUPABASE_INTERNAL_URL`         | solo server      | Facoltativa: la imposta docker-compose                |
@@ -278,7 +278,7 @@ controlla che continui a funzionare:
 
 ```bash
 docker build -t coachframe \
-  --build-arg NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321 \
   --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=... \
   --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
   --build-arg APP_COMMIT=$(git rev-parse HEAD) .
