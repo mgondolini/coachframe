@@ -14,8 +14,8 @@ services:
         required: true
     environment:
       # Dal container, 127.0.0.1 è il container stesso: il server raggiunge Supabase sull'host.
-      # Il browser continua a usare NEXT_PUBLIC_SUPABASE_URL (127.0.0.1:54321).
-      SUPABASE_INTERNAL_URL: http://host.docker.internal:54321
+      # Il browser continua a usare NEXT_PUBLIC_SUPABASE_URL (127.0.0.1:55321).
+      SUPABASE_INTERNAL_URL: http://host.docker.internal:55321
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
