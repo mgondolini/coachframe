@@ -5,22 +5,16 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { UserAvatar } from "@/components/user-avatar";
-import { ROLE_LABELS, type Role } from "@/lib/constants";
-import { formatDay } from "@/lib/dates";
+import { type Role } from "@/lib/constants";
 import { changeClientCoachAction } from "@/server/actions/clients.actions";
 import type { StaffOption } from "@/server/services/clients.service";
 
 import { DetailCard } from "./detail-card";
 import { useClientAction } from "./use-client-action";
+import { useFormatter, useTranslations } from "next-intl";
 
 const SELECT_CLASSES =
   "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
-
-const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  admin: "Admin e coach",
-  coach: "Coach",
-  client: ROLE_LABELS.client,
-};
 
 type CoachCardProps = {
   clientId: string;
@@ -32,18 +26,24 @@ type CoachCardProps = {
 
 /** "Coach di riferimento" con "Cambia coach" per l'admin (A-05). */
 export function CoachCard({ clientId, coach, canChange, options }: CoachCardProps) {
+  const t = useTranslations("clients.coach");
+  const tc = useTranslations("common");
+  const format = useFormatter();
   const [selected, setSelected] = useState(coach?.id ?? "");
   const { pending, run } = useClientAction();
 
   return (
-    <DetailCard title="Coach di riferimento">
+    <DetailCard title={t("title")}>
       {coach ? (
         <div className="flex items-center gap-3">
           <UserAvatar name={coach.name} imageUrl={coach.avatarUrl} className="size-11" />
           <span className="flex flex-col">
-            <span className="font-medium text-foreground">{coach.name}</span>
+            <span className="font-medium text-foreground">{coach.name || tc("unnamed")}</span>
             <span className="text-sm text-muted-foreground">
-              {ROLE_DESCRIPTIONS[coach.role]} · dal {formatDay(coach.since)}
+              {t("since", {
+                role: t(`roleDescription.${coach.role}`),
+                date: format.dateTime(new Date(coach.since), "day"),
+              })}
             </span>
           </span>
         </div>
@@ -53,14 +53,14 @@ export function CoachCard({ clientId, coach, canChange, options }: CoachCardProp
           className="flex flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            const name = options.find((option) => option.id === selected)?.name ?? "";
+            const name = options.find((option) => option.id === selected)?.name || tc("unnamed");
             run(
               () => changeClientCoachAction({ clientId, coachId: selected }),
-              `Ora la coach di riferimento è ${name}.`,
+              t("changed", { name }),
             );
           }}
         >
-          <Label htmlFor="cambia-coach">Cambia coach</Label>
+          <Label htmlFor="cambia-coach">{t("change")}</Label>
           <div className="flex gap-2">
             <select
               id="cambia-coach"
@@ -70,21 +70,18 @@ export function CoachCard({ clientId, coach, canChange, options }: CoachCardProp
             >
               {options.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.name}
+                  {option.name || tc("unnamed")}
                 </option>
               ))}
             </select>
             <Button type="submit" disabled={pending || !selected || selected === coach?.id}>
-              {pending ? "Salvataggio…" : "Salva"}
+              {pending ? tc("actions.saving") : tc("actions.save")}
             </Button>
           </div>
         </form>
       ) : null}
       <p className="text-sm text-muted-foreground">
-        Il cliente è condiviso: tutte le coach lo vedono.{" "}
-        {canChange
-          ? "La coach di riferimento la cambi solo tu, come admin."
-          : "La coach di riferimento la cambia solo l'admin."}
+        {canChange ? t("sharedAdmin") : t("sharedCoach")}
       </p>
     </DetailCard>
   );

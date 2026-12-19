@@ -1,0 +1,465 @@
+{
+  "common": {
+    "appName": "Coachframe",
+    "loading": "Caricamento in corso…",
+    "errorState": {
+      "title": "Qualcosa non ha funzionato",
+      "description": "Non siamo riusciti a caricare questa pagina. Riprova tra qualche istante.",
+      "retry": "Riprova"
+    },
+    "errors": {
+      "generic": "Qualcosa non ha funzionato. Riprova tra qualche istante.",
+      "invalidInput": "Controlla i campi evidenziati e riprova.",
+      "invalidRequest": "Richiesta non valida.",
+      "emailTaken": "Questa email è già usata da un altro account."
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "Nuova password",
+      "confirmNewPassword": "Ripeti la nuova password",
+      "passwordHint": "Almeno {min} caratteri.",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "phone": "Cellulare",
+      "confirmPassword": "Ripeti la password",
+      "birthDate": "Data di nascita"
+    },
+    "actions": {
+      "close": "Chiudi",
+      "openWhatsApp": "Apri WhatsApp",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "cancel": "Annulla",
+      "wait": "Un momento…"
+    },
+    "unnamed": "Senza nome"
+  },
+  "nav": {
+    "skipToContent": "Vai al contenuto",
+    "mainMenu": "Menu principale",
+    "openMenu": "Apri il menu",
+    "items": {
+      "home": "Home",
+      "clients": "Clienti"
+    },
+    "account": {
+      "label": "Account di {name}",
+      "profile": "Profilo",
+      "logout": "Esci",
+      "loggingOut": "Uscita in corso…"
+    }
+  },
+  "profile": {
+    "avatar": {
+      "label": "Immagine del profilo",
+      "previewAlt": "Anteprima dell'immagine del profilo",
+      "preparing": "Preparazione…",
+      "change": "Cambia immagine",
+      "choose": "Scegli un'immagine",
+      "hint": "JPG, PNG o HEIC fino a {maxMb} MB. La ritagliamo quadrata."
+    },
+    "errors": {
+      "avatarUnsupported": "Questo browser non riesce ad aprire l'immagine. Prova con una foto JPG o PNG.",
+      "avatarPrepare": "Non siamo riusciti a preparare l'immagine.",
+      "avatarTooLarge": "L'immagine supera i {avatarMaxMb} MB. Scegline una più leggera.",
+      "avatarOpen": "Non siamo riusciti ad aprire l'immagine.",
+      "sameEmail": "È già la tua email.",
+      "emailNotChanged": "Non siamo riusciti a cambiare l'email. Riprova tra qualche istante."
+    },
+    "title": "Profilo",
+    "description": "Foto, dati personali, email e password.",
+    "emailConfirmed": "Email confermata: da ora entri con {email}.",
+    "phone": "Cellulare: <value>{phone}</value>. Per cambiarlo scrivi alla tua coach.",
+    "logout": "Esci dall'account",
+    "sections": {
+      "photo": "Foto",
+      "details": "Dati personali",
+      "email": "Email",
+      "emailDescription": "La nuova email vale dopo che l'hai confermata dal link che ti mandiamo.",
+      "password": "Password"
+    },
+    "avatarForm": {
+      "label": "Foto del profilo",
+      "saved": "Foto aggiornata.",
+      "submit": "Salva la foto",
+      "submitting": "Salvataggio…"
+    },
+    "emailForm": {
+      "current": "Email attuale: <value>{email}</value>",
+      "label": "Nuova email",
+      "sent": "Ti abbiamo mandato un link a {email}: aprilo per confermare. Fino ad allora entri con {currentEmail}.",
+      "submit": "Cambia email",
+      "submitting": "Invio…"
+    },
+    "namesForm": {
+      "saved": "Dati salvati.",
+      "submit": "Salva nome e cognome",
+      "submitting": "Salvataggio…"
+    },
+    "passwordForm": {
+      "saved": "Password cambiata.",
+      "submit": "Cambia password",
+      "submitting": "Salvataggio…"
+    }
+  },
+  "validation": {
+    "emailRequired": "Inserisci l'email.",
+    "emailTooLong": "L'email è troppo lunga.",
+    "emailInvalid": "Controlla l'email: sembra incompleta.",
+    "passwordRequired": "Inserisci la password.",
+    "passwordTooLong": "La password è troppo lunga.",
+    "passwordTooShort": "Usa almeno {passwordMin} caratteri.",
+    "newPasswordTooLong": "Usa al massimo 72 caratteri.",
+    "confirmRequired": "Ripeti la password.",
+    "passwordsDiffer": "Le due password non coincidono.",
+    "avatarRequired": "Aggiungi l'immagine del profilo.",
+    "avatarTooLarge": "L'immagine è troppo pesante.",
+    "avatarType": "Usa un'immagine JPG o PNG.",
+    "firstNameRequired": "Inserisci il nome.",
+    "lastNameRequired": "Inserisci il cognome.",
+    "nameTooLong": "Usa al massimo 50 caratteri.",
+    "phoneRequired": "Inserisci il cellulare.",
+    "phoneInvalid": "Controlla il numero: es. 333 123 4567 oppure +41 79 123 45 67.",
+    "birthDateInvalid": "Controlla la data di nascita.",
+    "noteTooLong": "Usa al massimo {noteMax} caratteri.",
+    "avatarInvalid": "Controlla l'immagine del profilo."
+  },
+  "auth": {
+    "errors": {
+      "accountDisabled": "Questo account è disattivato. Per riattivarlo scrivi alla tua coach.",
+      "wrongCredentials": "Email o password non corretti.",
+      "resetLinkInvalid": "Il link non è più valido. Chiedi una nuova email per reimpostare la password.",
+      "samePassword": "La nuova password deve essere diversa da quella attuale.",
+      "weakPassword": "Questa password è troppo debole. Scegline una più lunga o meno comune.",
+      "passwordNotSaved": "Non siamo riusciti a salvare la password. Riprova tra qualche istante."
+    },
+    "login": {
+      "title": "Accedi a {appName}",
+      "description": "Entra con email e password.",
+      "submit": "Accedi",
+      "submitting": "Accesso in corso…",
+      "forgotPassword": "Password dimenticata?",
+      "urlErrors": {
+        "accountDisabled": "Questo account è disattivato. Per riattivarlo scrivi alla tua coach.",
+        "linkInvalid": "Il link non è valido o è scaduto. Chiedi una nuova email per reimpostare la password."
+      }
+    },
+    "recovery": {
+      "title": "Password dimenticata",
+      "description": "Scrivi l'email del tuo account: ti mandiamo un link per sceglierne una nuova.",
+      "sent": "Se l'email corrisponde a un account, tra poco riceverai un link per scegliere una nuova password. Controlla anche nella posta indesiderata.",
+      "submit": "Inviami il link",
+      "submitting": "Invio in corso…",
+      "noEmail": "Non ricevi l'email? Chiedi alla tua coach un nuovo link.",
+      "backToLogin": "Torna all'accesso"
+    },
+    "reset": {
+      "title": "Scegli una nuova password",
+      "submit": "Salva la password",
+      "submitting": "Salvataggio…"
+    }
+  },
+  "invite": {
+    "errors": {
+      "emailTaken": "Questa email è già usata da un altro account. Usane un'altra.",
+      "invalidLink": "Questo link non è più valido. Chiedi alla tua coach un nuovo link."
+    },
+    "password": {
+      "title": "Scegli una nuova password",
+      "description": "Ciao {name}, la tua coach ti ha mandato questo link per entrare di nuovo in {appName}. Scegli la password che userai d'ora in poi.",
+      "submit": "Salva ed entra",
+      "submitting": "Salvataggio…"
+    },
+    "activation": {
+      "title": "Ti diamo il benvenuto in {appName}",
+      "description": "Completa il tuo profilo e scegli email e password: le userai per entrare.",
+      "phoneHint": "L'ha inserito la tua coach: per cambiarlo scrivile.",
+      "emailHint": "La userai per entrare e per recuperare la password. Se serve, correggila.",
+      "submit": "Attiva il mio account",
+      "submitting": "Attivazione in corso…"
+    },
+    "invalidTitle": "Link non valido"
+  },
+  "clients": {
+    "errors": {
+      "phoneTaken": "Esiste già un cliente con questo cellulare.",
+      "invalidCoach": "Scegli una coach di riferimento valida.",
+      "notFound": "Cliente non trovato.",
+      "inviteDisabled": "L'account è disattivato: riattivalo prima di mandare un nuovo link.",
+      "notAllowed": "Questa modifica non è possibile per questo cliente. Aggiorna la pagina.",
+      "invalidDetails": "Controlla i campi e riprova.",
+      "coachRequired": "Scegli una coach.",
+      "coachAdminOnly": "La coach di riferimento la cambia solo l'admin.",
+      "coachInactive": "Scegli una coach del team attiva.",
+      "invalidPhase": "Fase non valida."
+    },
+    "accountStatus": {
+      "toInvite": "Da invitare",
+      "invited": "Invito inviato",
+      "expired": "Invito scaduto",
+      "active": "Attivo",
+      "disabled": "Disattivato"
+    },
+    "phase": {
+      "inProgress": "In percorso",
+      "paused": "In pausa",
+      "completed": "Concluso"
+    },
+    "journey": {
+      "inProgress": "In percorso",
+      "awaiting": "In attesa di attivazione",
+      "paused": "In pausa",
+      "completed": "Concluso"
+    },
+    "filters": {
+      "byJourney": "Filtra per stato del percorso",
+      "all": "Tutti",
+      "coach": "Coach",
+      "allCoaches": "Tutte le coach",
+      "search": "Cerca un cliente",
+      "searchPlaceholder": "Cerca per nome o email"
+    },
+    "table": {
+      "caption": "Clienti",
+      "person": "Persona",
+      "registration": "Registrazione",
+      "coach": "Coach",
+      "journey": "Percorso",
+      "actions": "Azioni",
+      "notActivated": "Non attivato",
+      "activatedSameDay": "Attivato subito",
+      "activatedOn": "Attivato il {date}",
+      "open": "Apri<sr> la scheda di {name}</sr>"
+    },
+    "newClient": {
+      "open": "Invita cliente",
+      "title": "Invita cliente",
+      "description": "Con \"Invita\" si apre WhatsApp con il link personale: vale {days} giorni e si usa una volta sola.",
+      "phoneHint": "Il link di invito arriverà qui su WhatsApp.",
+      "emailHint": "Il cliente la ritrova nella registrazione e può correggerla.",
+      "coach": "Coach di riferimento",
+      "coachOption": "{name} · {role}",
+      "coachAdminOnly": "La coach di riferimento la sceglie l'admin.",
+      "submit": "Invita",
+      "submitting": "Preparazione…",
+      "created": "{name} è tra i tuoi clienti: invia il link da WhatsApp.",
+      "saved": {
+        "title": "{name} è tra i tuoi clienti",
+        "popupBlocked": "Il browser ha bloccato l'apertura di WhatsApp: aprilo da qui per inviare il link.",
+        "linkNotReady": "Il link di invito non è pronto: invialo dalla lista dei clienti."
+      }
+    },
+    "sendInvite": {
+      "send": "Invia invito su WhatsApp",
+      "resend": "Invia nuovo link",
+      "preparing": "Preparazione…",
+      "ready": "Link per {name} pronto: invialo da WhatsApp.",
+      "popupBlocked": "Il browser ha bloccato WhatsApp: aprilo da qui"
+    },
+    "list": {
+      "title": "Clienti",
+      "description": "Chi è iscritto, chi lo segue e a che punto è del percorso.",
+      "emptyTitle": "Ancora nessun cliente",
+      "emptyDescription": "Premi “Invita cliente”: inserisci nome, cognome, cellulare ed email e manda il link su WhatsApp.",
+      "count": "{count, plural, one {# cliente} other {# clienti}}",
+      "noResultsTitle": "Nessun cliente trovato",
+      "noResultsDescription": "Nessun cliente corrisponde ai filtri scelti.",
+      "resetFilters": "Azzera i filtri"
+    },
+    "notFound": {
+      "title": "Cliente non trovato",
+      "description": "Il cliente che cerchi non c'è, oppure l'indirizzo non è corretto.",
+      "back": "Torna ai clienti"
+    },
+    "detail": {
+      "breadcrumb": "Percorso di navigazione",
+      "activeSince": "Attivo dal {date}",
+      "tabs": "Sezioni della scheda cliente",
+      "tabDetail": "Dettaglio"
+    },
+    "history": {
+      "title": "Storico del percorso",
+      "empty": "Ancora nessun evento.",
+      "meta": "<time></time> · {author}",
+      "authors": {
+        "automatic": "Automatico",
+        "automaticFirstLogin": "Automatico, al primo accesso"
+      },
+      "fields": {
+        "firstName": "nome",
+        "lastName": "cognome",
+        "phone": "cellulare",
+        "email": "email",
+        "birthDate": "data di nascita"
+      },
+      "events": {
+        "created": "Cliente creato",
+        "inviteSent": {
+          "password": "Nuovo link su WhatsApp per entrare",
+          "activation": "Invito su WhatsApp → In attesa di attivazione"
+        },
+        "activated": "Attivazione dell'account",
+        "phaseChanged": "Fase: {from} → {to}",
+        "phaseSet": "Fase: {to}",
+        "coachChanged": "Coach di riferimento: {name}",
+        "detailsUpdated": "Dati modificati",
+        "detailsUpdatedFields": "Dati modificati: {fields}",
+        "noteUpdated": "Nota interna aggiornata",
+        "accountDisabled": "Account disattivato",
+        "accountEnabled": "Account riattivato",
+        "passwordReset": "Nuova password scelta dal link",
+        "moduleUnlocked": "Modulo sbloccato",
+        "moduleLocked": "Modulo bloccato"
+      }
+    },
+    "account": {
+      "title": "Account",
+      "status": "Stato account",
+      "activatedAt": "Data di attivazione",
+      "lastSeenLabel": "Ultimo accesso",
+      "lastSeen": {
+        "today": "Oggi, {time}",
+        "yesterday": "Ieri, {time}",
+        "other": "{date}"
+      },
+      "never": "Mai",
+      "noAccount": "L'account nasce quando il cliente apre il link di invito e si registra.",
+      "disable": {
+        "action": "Disattiva account",
+        "confirmTitle": "Disattivare l'account di {name}?",
+        "confirmDescription": "Non potrà più entrare e verrà scollegato da subito. Fase, moduli e avanzamento restano come sono: puoi riattivarlo quando vuoi.",
+        "done": "Account disattivato.",
+        "hint": "L'accesso viene sospeso. Fase, moduli e avanzamento restano invariati."
+      },
+      "enable": {
+        "action": "Riattiva account",
+        "confirmTitle": "Riattivare l'account di {name}?",
+        "confirmDescription": "Potrà di nuovo entrare con la sua email e la sua password.",
+        "done": "Account riattivato.",
+        "hint": "Finché è disattivato non può entrare né ricevere un nuovo link."
+      }
+    },
+    "details": {
+      "title": "Dati del cliente",
+      "birthDateValue": "{date} ({age} anni)",
+      "edit": "Modifica",
+      "editTitle": "Modifica i dati del cliente",
+      "editDescription": "Ogni modifica compare nello storico del percorso.",
+      "emailLoginHint": "È l'email con cui il cliente entra nell'app: cambia subito.",
+      "saved": "Dati del cliente salvati."
+    },
+    "coach": {
+      "title": "Coach di riferimento",
+      "since": "{role} · dal {date}",
+      "roleDescription": {
+        "admin": "Admin e coach",
+        "coach": "Coach",
+        "client": "Cliente"
+      },
+      "change": "Cambia coach",
+      "changed": "Ora la coach di riferimento è {name}.",
+      "sharedAdmin": "Il cliente è condiviso: tutte le coach lo vedono. La coach di riferimento la cambi solo tu, come admin.",
+      "sharedCoach": "Il cliente è condiviso: tutte le coach lo vedono. La coach di riferimento la cambia solo l'admin."
+    },
+    "note": {
+      "title": "Nota interna sul pacchetto",
+      "label": "Nota interna",
+      "placeholder": "Es. pacchetto di 6 mesi, pagato fino a marzo.",
+      "hint": "La vedono solo le coach, mai il cliente. {length}/{max}",
+      "submit": "Salva nota",
+      "saved": "Nota salvata."
+    },
+    "invite": {
+      "title": "Invito su WhatsApp",
+      "lastSent": "Ultimo invio",
+      "never": "Mai",
+      "usedAt": "Link usato il",
+      "expiredAt": "Scaduto il",
+      "validUntil": "Valido fino al",
+      "send": "Invia invito su WhatsApp",
+      "resend": "Invia nuovo link su WhatsApp",
+      "passwordHint": "Per chi ha dimenticato la password e non riceve l'email: con il link sceglie una nuova password. Il nuovo link annulla il precedente.",
+      "activationHint": "Il link vale {days} giorni e si usa una volta sola. Un nuovo link annulla il precedente.",
+      "disabled": "L'account è disattivato: riattivalo per mandare un nuovo link."
+    },
+    "phaseCard": {
+      "title": "Fase del percorso",
+      "notStarted": "Il percorso inizia quando {name} attiva l'account.",
+      "since": "{phase} dal {date}.",
+      "changed": "Fase aggiornata: {phase}.",
+      "historyHint": "Ogni cambio è registrato nello storico.",
+      "pause": {
+        "action": "Metti in pausa",
+        "confirmTitle": "Mettere in pausa il percorso di {name}?",
+        "confirmDescription": "Potrà ancora entrare: vedrà i contenuti fino a oggi, ma non quelli pubblicati da qui in poi."
+      },
+      "resume": {
+        "action": "Riprendi",
+        "confirmTitle": "Riprendere il percorso di {name}?",
+        "confirmDescription": "Torna In percorso e vedrà di nuovo anche i contenuti nuovi."
+      },
+      "complete": {
+        "action": "Concludi percorso",
+        "confirmTitle": "Concludere il percorso di {name}?",
+        "confirmDescription": "Potrà ancora entrare e rivedere i contenuti fino a oggi. Se serve, potrai riprendere il percorso."
+      }
+    }
+  },
+  "meta": {
+    "login": "Accedi",
+    "passwordRecovery": "Password dimenticata",
+    "resetPassword": "Nuova password",
+    "home": "Home",
+    "profile": "Profilo",
+    "invite": "Attiva il tuo account",
+    "appTitle": "Coachframe",
+    "titleTemplate": "%s · Coachframe",
+    "description": "Il tuo percorso di coaching di marketing e vendite.",
+    "clients": "Clienti",
+    "clientDetail": "Scheda cliente"
+  },
+  "home": {
+    "client": {
+      "greeting": "Ciao, {name}!",
+      "greetingNoName": "Ciao!",
+      "welcome": "Ti diamo il benvenuto in {appName}. Qui seguirai il tuo percorso con la tua coach."
+    },
+    "admin": {
+      "greeting": "Ciao, {name}",
+      "greetingNoName": "Ciao",
+      "description": "Questa è l'area di lavoro dello studio.",
+      "account": "Il tuo account",
+      "name": "Nome",
+      "notSet": "Non indicato",
+      "email": "Email",
+      "role": "Ruolo"
+    }
+  },
+  "team": {
+    "roles": {
+      "admin": "Admin",
+      "coach": "Coach",
+      "client": "Cliente"
+    }
+  },
+  "whatsapp": {
+    "inviteMessage": "Ciao {name}, ecco il tuo link personale per entrare in {appName}: {link}"
+  },
+  "emails": {
+    "recovery": {
+      "subject": "Reimposta la password",
+      "heading": "Reimposta la password",
+      "intro": "Ciao, abbiamo ricevuto una richiesta per reimpostare la password del tuo account.",
+      "action": "Scegli una nuova password",
+      "footer": "Il link vale un'ora. Se non hai chiesto tu di cambiare la password, ignora questa email."
+    },
+    "emailChange": {
+      "subject": "Conferma la nuova email",
+      "heading": "Conferma la nuova email",
+      "intro": "Ciao, hai chiesto di usare {newEmail} come email del tuo account.",
+      "action": "Conferma la nuova email",
+      "footer": "Finché non confermi, per entrare continua a usare l'email di prima. Se non hai fatto tu questa richiesta, ignora questa email."
+    }
+  }
+}

@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { prepareWhatsAppWindow } from "@/lib/whatsapp-window";
 import { sendInviteAction } from "@/server/actions/clients.actions";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 type SendInviteButtonProps = {
   clientId: string;
@@ -30,6 +32,8 @@ export function SendInviteButton({
   label,
   size = "default",
 }: SendInviteButtonProps) {
+  const t = useTranslations("clients.sendInvite");
+  const errorText = useErrorText();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
@@ -41,11 +45,11 @@ export function SendInviteButton({
       const result = await sendInviteAction(clientId);
       if (!result.ok) {
         whatsApp.close();
-        toast.error(result.error);
+        toast.error(errorText(result.error));
         return;
       }
       if (!whatsApp.open(result.data.whatsAppUrl)) setFallbackUrl(result.data.whatsAppUrl);
-      toast.success(`Link per ${clientName} pronto: invialo da WhatsApp.`);
+      toast.success(t("ready", { name: clientName }));
       router.refresh();
     });
   }
@@ -54,9 +58,7 @@ export function SendInviteButton({
     <span className="inline-flex flex-col items-start gap-1">
       <Button type="button" size={size} disabled={pending} onClick={handleClick}>
         <MessageCircle aria-hidden data-icon="inline-start" />
-        {pending
-          ? "Preparazione…"
-          : (label ?? (resend ? "Invia nuovo link" : "Invia invito su WhatsApp"))}
+        {pending ? t("preparing") : (label ?? (resend ? t("resend") : t("send")))}
       </Button>
       {fallbackUrl ? (
         <a
@@ -65,7 +67,7 @@ export function SendInviteButton({
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4"
         >
-          Il browser ha bloccato WhatsApp: aprilo da qui
+          {t("popupBlocked")}
         </a>
       ) : null}
     </span>

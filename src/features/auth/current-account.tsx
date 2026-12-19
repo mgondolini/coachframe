@@ -1,8 +1,8 @@
 import { AccountMenu } from "@/components/layout/account-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ROLE_LABELS } from "@/lib/constants";
 import { getCurrentUser } from "@/server/services/auth.service";
 import { getAvatarUrl } from "@/server/services/profile.service";
+import { getTranslations } from "next-intl/server";
 
 type CurrentAccountProps = {
   compact?: boolean;
@@ -14,12 +14,15 @@ type CurrentAccountProps = {
 export async function CurrentAccount({ compact = false, profileHref }: CurrentAccountProps) {
   const user = await getCurrentUser();
   if (!user) return null;
-  const avatarUrl = await getAvatarUrl(user);
+  const [avatarUrl, tRoles] = await Promise.all([
+    getAvatarUrl(user),
+    getTranslations("team.roles"),
+  ]);
   return (
     <AccountMenu
       fullName={`${user.firstName} ${user.lastName}`}
       email={user.email}
-      roleLabel={ROLE_LABELS[user.role]}
+      roleLabel={tRoles(user.role)}
       avatarUrl={avatarUrl}
       profileHref={profileHref}
       compact={compact}

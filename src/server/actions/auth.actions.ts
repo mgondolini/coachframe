@@ -12,7 +12,7 @@ import {
   resetPasswordSchema,
 } from "@/server/validation/auth.schema";
 
-const INVALID_INPUT = "Controlla i campi evidenziati e riprova.";
+const INVALID_INPUT = "common.errors.invalidInput";
 
 /** Accesso con email e password. Se va bene non ritorna: reindirizza all'area del ruolo. */
 export async function loginAction(input: unknown): Promise<ActionResult> {
@@ -22,9 +22,7 @@ export async function loginAction(input: unknown): Promise<ActionResult> {
   const result = await authService.login(parsed.data.email, parsed.data.password);
   if (!result.ok) {
     return fail(
-      result.reason === "disabled"
-        ? "Questo account è disattivato. Per riattivarlo scrivi alla tua coach."
-        : "Email o password non corretti.",
+      result.reason === "disabled" ? "auth.errors.accountDisabled" : "auth.errors.wrongCredentials",
     );
   }
 
@@ -45,7 +43,7 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
 export async function resetPasswordAction(input: unknown): Promise<ActionResult> {
   const user = await authService.getCurrentUser();
   if (!user || user.status !== "active") {
-    return fail("Il link non è più valido. Chiedi una nuova email per reimpostare la password.");
+    return fail("auth.errors.resetLinkInvalid");
   }
 
   const parsed = resetPasswordSchema.safeParse(input);
@@ -55,15 +53,13 @@ export async function resetPasswordAction(input: unknown): Promise<ActionResult>
   if (!result.ok) {
     switch (result.reason) {
       case "same_password":
-        return fail("La nuova password deve essere diversa da quella attuale.");
+        return fail("auth.errors.samePassword");
       case "weak_password":
-        return fail("Questa password è troppo debole. Scegline una più lunga o meno comune.");
+        return fail("auth.errors.weakPassword");
       case "no_session":
-        return fail(
-          "Il link non è più valido. Chiedi una nuova email per reimpostare la password.",
-        );
+        return fail("auth.errors.resetLinkInvalid");
       default:
-        return fail("Non siamo riusciti a salvare la password. Riprova tra qualche istante.");
+        return fail("auth.errors.passwordNotSaved");
     }
   }
 

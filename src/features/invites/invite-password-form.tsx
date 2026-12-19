@@ -13,9 +13,14 @@ import {
   type InviteNewPasswordInput,
   inviteNewPasswordSchema,
 } from "@/server/validation/invites.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 /** Nuova password dal link di WhatsApp (N-02): poi si entra subito. */
 export function InvitePasswordForm({ token, email }: { token: string; email: string }) {
+  const t = useTranslations("invite.password");
+  const tc = useTranslations("common.fields");
+  const errorText = useErrorText();
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const {
@@ -37,29 +42,29 @@ export function InvitePasswordForm({ token, email }: { token: string; email: str
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {serverError ? <FormAlert tone="error">{serverError}</FormAlert> : null}
+      {serverError ? <FormAlert tone="error">{errorText(serverError)}</FormAlert> : null}
       <input type="hidden" {...register("token")} />
       {/* Per i gestori di password: la nuova password è di questo account. */}
       <input type="hidden" name="username" autoComplete="username" value={email} readOnly />
       <FormField
         id="password"
-        label="Nuova password"
+        label={tc("newPassword")}
         type="password"
         autoComplete="new-password"
-        hint={`Almeno ${PASSWORD_MIN_LENGTH} caratteri.`}
+        hint={tc("passwordHint", { min: PASSWORD_MIN_LENGTH })}
         error={errors.password?.message}
         {...register("password")}
       />
       <FormField
         id="confirm"
-        label="Ripeti la password"
+        label={tc("confirmPassword")}
         type="password"
         autoComplete="new-password"
         error={errors.confirm?.message}
         {...register("confirm")}
       />
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Salvataggio…" : "Salva ed entra"}
+        {pending ? t("submitting") : t("submit")}
       </Button>
     </form>
   );

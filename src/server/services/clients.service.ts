@@ -13,7 +13,7 @@ import {
   type ClientAccountStatus,
   type ClientJourney,
   type ClientPhase,
-  CLIENT_PHASE_LABELS,
+  CLIENT_PHASES,
   type Role,
 } from "@/lib/constants";
 import * as authRepository from "@/server/repositories/auth.repository";
@@ -92,7 +92,7 @@ export async function listCoachOptions(): Promise<StaffOption[]> {
   const staff = await profilesRepository.listActiveStaff();
   return staff.map((person) => ({
     id: person.id,
-    name: fullName(person.first_name, person.last_name) || "Senza nome",
+    name: fullName(person.first_name, person.last_name),
     role: person.role,
   }));
 }
@@ -133,12 +133,37 @@ export async function createClient(
 // Scheda cliente (A-03…A-05)
 // ---------------------------------------------------------------------------
 
+/** Campi dei Dati del cliente, come li registra lo storico. */
+export const CLIENT_FIELDS = ["first_name", "last_name", "phone", "email", "birth_date"] as const;
+export type ClientField = (typeof CLIENT_FIELDS)[number];
+
+/** Evento dello storico: il testo lo sceglie il componente, da clients.history. */
+export type ClientHistoryEvent =
+  | {
+      type:
+        | "created"
+        | "activated"
+        | "note_updated"
+        | "account_disabled"
+        | "account_enabled"
+        | "password_reset"
+        | "module_unlocked"
+        | "module_locked";
+    }
+  | { type: "invite_sent"; purpose: "password" | "activation" }
+  | { type: "phase_changed"; from: ClientPhase | null; to: ClientPhase | null }
+  | { type: "coach_changed"; coachName: string | null }
+  | { type: "details_updated"; fields: ClientField[] };
+
+/** Chi ha agito: una persona, oppure il sistema (anche al primo accesso). */
+export type ClientHistoryAuthor =
+  { kind: "person"; name: string } | { kind: "automatic" } | { kind: "automaticFirstLogin" };
+
 export type ClientHistoryItem = {
   id: string;
-  title: string;
   at: string;
-  /** Nome di chi ha agito, o "Automatico". */
-  author: string;
+  event: ClientHistoryEvent;
+  author: ClientHistoryAuthor;
 };
 
 export type ClientDetail = {
@@ -170,64 +195,46 @@ export type ClientDetail = {
   history: ClientHistoryItem[];
 };
 
-const FIELD_LABELS: Record<string, string> = {
-  first_name: "nome",
-  last_name: "cognome",
-  phone: "cellulare",
-  email: "email",
-  birth_date: "data di nascita",
-};
-
-function phaseLabel(value: unknown): string {
-  return typeof value === "string" && value in CLIENT_PHASE_LABELS
-    ? CLIENT_PHASE_LABELS[value as ClientPhase]
-    : "—";
+function asPhase(value: unknown): ClientPhase | null {
+  return (CLIENT_PHASES as readonly unknown[]).includes(value) ? (value as ClientPhase) : null;
 }
 
-function eventTitle(event: clientsRepository.ClientEventRow, names: Map<string, string>): string {
+function historyEvent(
+  event: clientsRepository.ClientEventRow,
+  names: Map<string, string>,
+): ClientHistoryEvent {
   const details = event.details;
   switch (event.type) {
-    case "created":
-      return "Cliente creato";
     case "invite_sent":
-      return details.purpose === "password"
-        ? "Nuovo link su WhatsApp per entrare"
-        : "Invito su WhatsApp → In attesa di attivazione";
-    case "activated":
-      return "Attivazione dell'account";
+      return {
+        type: "invite_sent",
+        purpose: details.purpose === "password" ? "password" : "activation",
+      };
     case "phase_changed":
-      return details.from
-        ? `Fase: ${phaseLabel(details.from)} → ${phaseLabel(details.to)}`
-        : `Fase: ${phaseLabel(details.to)}`;
+      return { type: "phase_changed", from: asPhase(details.from), to: asPhase(details.to) };
     case "coach_changed":
-      return `Coach di riferimento: ${names.get(String(details.to)) ?? "—"}`;
+      return { type: "coach_changed", coachName: names.get(String(details.to)) ?? null };
     case "details_updated": {
       const fields = Array.isArray(details.fields) ? details.fields : [];
-      const labels = fields.map((field) => FIELD_LABELS[String(field)] ?? String(field));
-      return labels.length ? `Dati modificati: ${labels.join(", ")}` : "Dati modificati";
+      return {
+        type: "details_updated",
+        fields: fields.filter((field): field is ClientField =>
+          (CLIENT_FIELDS as readonly unknown[]).includes(field),
+        ),
+      };
     }
-    case "note_updated":
-      return "Nota interna aggiornata";
-    case "account_disabled":
-      return "Account disattivato";
-    case "account_enabled":
-      return "Account riattivato";
-    case "password_reset":
-      return "Nuova password scelta dal link";
-    case "module_unlocked":
-      return "Modulo sbloccato";
-    case "module_locked":
-      return "Modulo bloccato";
+    default:
+      return { type: event.type };
   }
 }
 
-function eventAuthor(event: clientsRepository.ClientEventRow): string {
+function historyAuthor(event: clientsRepository.ClientEventRow): ClientHistoryAuthor {
   if (!event.actor) {
     return event.type === "phase_changed" && !event.details.from
-      ? "Automatico, al primo accesso"
-      : "Automatico";
+      ? { kind: "automaticFirstLogin" }
+      : { kind: "automatic" };
   }
-  return fullName(event.actor.first_name, event.actor.last_name) || "Senza nome";
+  return { kind: "person", name: fullName(event.actor.first_name, event.actor.last_name) };
 }
 
 export async function getClientDetail(id: string): Promise<ClientDetail | null> {
@@ -286,7 +293,7 @@ export async function getClientDetail(id: string): Promise<ClientDetail | null> 
     coach: row.coach
       ? {
           id: row.coach.id,
-          name: fullName(row.coach.first_name, row.coach.last_name) || "Senza nome",
+          name: fullName(row.coach.first_name, row.coach.last_name),
           role: row.coach.role,
           avatarUrl: urlFor(row.coach.avatar_path),
           since: lastCoachChange ?? row.created_at,
@@ -302,9 +309,9 @@ export async function getClientDetail(id: string): Promise<ClientDetail | null> 
     note,
     history: events.map((event) => ({
       id: event.id,
-      title: eventTitle(event, names),
       at: event.created_at,
-      author: eventAuthor(event),
+      event: historyEvent(event, names),
+      author: historyAuthor(event),
     })),
   };
 }

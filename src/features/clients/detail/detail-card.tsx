@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ type DetailCardProps = {
 
 /** Riquadro della scheda cliente con titolo h2. */
 export function DetailCard({ title, aside, children, className }: DetailCardProps) {
-  const id = `riquadro-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const id = useId();
   return (
     <section
       aria-labelledby={id}

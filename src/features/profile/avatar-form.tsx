@@ -7,8 +7,12 @@ import { AvatarPicker } from "@/components/avatar-picker";
 import { FormAlert } from "@/components/form-alert";
 import { Button } from "@/components/ui/button";
 import { updateAvatarAction } from "@/server/actions/profile.actions";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export function AvatarForm({ currentUrl }: { currentUrl: string | null }) {
+  const t = useTranslations("profile.avatarForm");
+  const errorText = useErrorText();
   const router = useRouter();
   const [image, setImage] = useState<Blob | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
@@ -22,11 +26,11 @@ export function AvatarForm({ currentUrl }: { currentUrl: string | null }) {
     startTransition(async () => {
       const result = await updateAvatarAction(formData);
       if (result.ok) {
-        setMessage({ tone: "success", text: "Foto aggiornata." });
+        setMessage({ tone: "success", text: t("saved") });
         setImage(null);
         router.refresh();
       } else {
-        setMessage({ tone: "error", text: result.error });
+        setMessage({ tone: "error", text: errorText(result.error) ?? "" });
       }
     });
   }
@@ -34,10 +38,10 @@ export function AvatarForm({ currentUrl }: { currentUrl: string | null }) {
   return (
     <div className="flex flex-col gap-4">
       {message ? <FormAlert tone={message.tone}>{message.text}</FormAlert> : null}
-      <AvatarPicker label="Foto del profilo" currentUrl={currentUrl} onChange={setImage} />
+      <AvatarPicker label={t("label")} currentUrl={currentUrl} onChange={setImage} />
       <div>
         <Button type="button" disabled={!image || pending} onClick={save}>
-          {pending ? "Salvataggio…" : "Salva la foto"}
+          {pending ? t("submitting") : t("submit")}
         </Button>
       </div>
     </div>

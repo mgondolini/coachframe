@@ -5,6 +5,7 @@ import { MobileNavMenu } from "@/components/layout/mobile-nav-menu";
 import type { NavItem } from "@/components/layout/nav-types";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SkipLink } from "@/components/layout/skip-link";
+import { useTranslations } from "next-intl";
 
 type AdminShellProps = {
   items: NavItem[];
@@ -20,12 +21,13 @@ type AdminShellProps = {
  * sotto un menu a tendina nella barra in alto.
  */
 export function AdminShell({ items, account, accountCompact, children }: AdminShellProps) {
+  const t = useTranslations("nav");
   return (
     <div className="flex min-h-dvh flex-1">
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 md:flex">
         <Brand href="/admin" />
-        <SidebarNav items={items} label="Menu principale" />
+        <SidebarNav items={items} label={t("mainMenu")} />
         {account ? <div className="mt-auto border-t pt-4">{account}</div> : null}
       </aside>
 

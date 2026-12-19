@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 
 import { AuthHeading } from "@/features/auth/auth-heading";
 import { ResetPasswordForm } from "@/features/auth/reset-password-form";
+import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-export const metadata: Metadata = { title: "Nuova password" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("resetPassword") };
+}
 
 /** Si apre dal link dell'email: il proxy la mostra solo con la sessione aperta dal link. */
 export default function ResetPasswordPage() {
+  const t = useTranslations("auth.reset");
   return (
     <>
-      <AuthHeading title="Scegli una nuova password" />
+      <AuthHeading title={t("title")} />
       <ResetPasswordForm />
     </>
   );

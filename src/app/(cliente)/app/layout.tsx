@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import { useNavItems } from "@/components/layout/use-nav-items";
+
 import { PageSkeleton } from "@/components/page-skeleton";
 import { CurrentAccount, CurrentAccountSkeleton } from "@/features/auth/current-account";
 import { RoleGate } from "@/features/auth/role-gate";
@@ -7,9 +9,10 @@ import { ClienteShell } from "@/features/cliente/cliente-shell";
 import { CLIENTE_NAV } from "@/features/cliente/cliente-navigation";
 
 export default function ClienteLayout({ children }: LayoutProps<"/app">) {
+  const items = useNavItems(CLIENTE_NAV);
   return (
     <ClienteShell
-      items={CLIENTE_NAV}
+      items={items}
       account={
         <Suspense fallback={<CurrentAccountSkeleton />}>
           <CurrentAccount profileHref="/app/profilo" />

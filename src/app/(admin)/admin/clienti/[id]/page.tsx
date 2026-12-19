@@ -15,12 +15,16 @@ import { CoachCard } from "@/features/clients/detail/coach-card";
 import { InternalNoteCard } from "@/features/clients/detail/internal-note-card";
 import { InviteCard } from "@/features/clients/detail/invite-card";
 import { PhaseCard } from "@/features/clients/detail/phase-card";
-import { CLIENT_PHASE_LABELS, STAFF_ROLES } from "@/lib/constants";
-import { formatDay } from "@/lib/dates";
+import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import { getClientDetail, listCoachOptions } from "@/server/services/clients.service";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { enumKey } from "@/i18n/keys";
 
-export const metadata: Metadata = { title: "Scheda cliente" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("clientDetail") };
+}
 
 type Params = PageProps<"/admin/clienti/[id]">["params"];
 
@@ -29,19 +33,24 @@ async function ClientDetailView({ params }: { params: Params }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [client, coaches] = await Promise.all([getClientDetail(id), listCoachOptions()]);
+  const [client, coaches, t, format] = await Promise.all([
+    getClientDetail(id),
+    listCoachOptions(),
+    getTranslations("clients"),
+    getFormatter(),
+  ]);
   if (!client) notFound();
 
   return (
     <div className="flex flex-col gap-6">
-      <nav aria-label="Percorso di navigazione" className="text-sm text-muted-foreground">
+      <nav aria-label={t("detail.breadcrumb")} className="text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-1">
           <li>
             <Link
               href="/admin/clienti"
               className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline"
             >
-              Clienti
+              {t("list.title")}
             </Link>
           </li>
           <li aria-hidden>/</li>
@@ -64,15 +73,21 @@ async function ClientDetailView({ params }: { params: Params }) {
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <ClientStatusBadge status={client.status} />
             {client.phase ? (
-              <Badge variant="aqua">{CLIENT_PHASE_LABELS[client.phase]}</Badge>
+              <Badge variant="aqua">{t(`phase.${enumKey(client.phase)}`)}</Badge>
             ) : null}
-            {client.activatedAt ? <span>Attivo dal {formatDay(client.activatedAt)}</span> : null}
+            {client.activatedAt ? (
+              <span>
+                {t("detail.activeSince", {
+                  date: format.dateTime(new Date(client.activatedAt), "day"),
+                })}
+              </span>
+            ) : null}
           </div>
         </div>
       </header>
 
       {/* Il tab "Moduli e avanzamento" arriva con i moduli (fase 2). */}
-      <nav aria-label="Sezioni della scheda cliente" className="border-b">
+      <nav aria-label={t("detail.tabs")} className="border-b">
         <ul className="flex gap-2">
           <li>
             <Link
@@ -80,7 +95,7 @@ async function ClientDetailView({ params }: { params: Params }) {
               aria-current="page"
               className="inline-flex min-h-11 items-center border-b-2 border-brand px-3 font-medium text-foreground"
             >
-              Dettaglio
+              {t("detail.tabDetail")}
             </Link>
           </li>
         </ul>

@@ -14,6 +14,8 @@ import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
 import { formatPhone } from "@/lib/phone";
 import { acceptInviteAction } from "@/server/actions/invites.actions";
 import { type AcceptInviteInput, acceptInviteSchema } from "@/server/validation/invites.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 type AcceptInviteFormProps = {
   token: string;
@@ -31,6 +33,9 @@ export function AcceptInviteForm({
   phone,
   email,
 }: AcceptInviteFormProps) {
+  const t = useTranslations("invite.activation");
+  const tc = useTranslations("common.fields");
+  const errorText = useErrorText();
   const [avatar, setAvatar] = useState<Blob | null>(null);
   const [avatarError, setAvatarError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -48,7 +53,7 @@ export function AcceptInviteForm({
     (values) => {
       setServerError(null);
       if (!avatar) {
-        setAvatarError("Aggiungi l'immagine del profilo.");
+        setAvatarError("validation.avatarRequired");
         return;
       }
       const formData = new FormData();
@@ -60,35 +65,35 @@ export function AcceptInviteForm({
       });
     },
     () => {
-      if (!avatar) setAvatarError("Aggiungi l'immagine del profilo.");
+      if (!avatar) setAvatarError("validation.avatarRequired");
     },
   );
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {serverError ? <FormAlert tone="error">{serverError}</FormAlert> : null}
+      {serverError ? <FormAlert tone="error">{errorText(serverError)}</FormAlert> : null}
       <input type="hidden" {...register("token")} />
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="firstName"
-          label="Nome"
+          label={tc("firstName")}
           autoComplete="given-name"
           error={errors.firstName?.message}
           {...register("firstName")}
         />
         <FormField
           id="lastName"
-          label="Cognome"
+          label={tc("lastName")}
           autoComplete="family-name"
           error={errors.lastName?.message}
           {...register("lastName")}
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="phone">Cellulare</Label>
+        <Label htmlFor="phone">{tc("phone")}</Label>
         <Input id="phone" value={formatPhone(phone)} readOnly aria-describedby="phone-nota" />
         <p id="phone-nota" className="text-sm text-muted-foreground">
-          L&apos;ha inserito la tua coach: per cambiarlo scrivile.
+          {t("phoneHint")}
         </p>
       </div>
       <AvatarPicker
@@ -100,33 +105,33 @@ export function AcceptInviteForm({
       />
       <FormField
         id="email"
-        label="Email"
+        label={tc("email")}
         type="email"
         autoComplete="email"
         inputMode="email"
-        hint="La userai per entrare e per recuperare la password. Se serve, correggila."
+        hint={t("emailHint")}
         error={errors.email?.message}
         {...register("email")}
       />
       <FormField
         id="password"
-        label="Password"
+        label={tc("password")}
         type="password"
         autoComplete="new-password"
-        hint={`Almeno ${PASSWORD_MIN_LENGTH} caratteri.`}
+        hint={tc("passwordHint", { min: PASSWORD_MIN_LENGTH })}
         error={errors.password?.message}
         {...register("password")}
       />
       <FormField
         id="confirm"
-        label="Ripeti la password"
+        label={tc("confirmPassword")}
         type="password"
         autoComplete="new-password"
         error={errors.confirm?.message}
         {...register("confirm")}
       />
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Attivazione in corso…" : "Attiva il mio account"}
+        {pending ? t("submitting") : t("submit")}
       </Button>
     </form>
   );

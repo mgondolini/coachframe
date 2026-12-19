@@ -15,8 +15,13 @@ import { parseClientFilters } from "@/lib/clients";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import { defaultCoachId, listClients, listCoachOptions } from "@/server/services/clients.service";
+import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-export const metadata: Metadata = { title: "Clienti" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("clients") };
+}
 
 /** Il bottone apre la modale "Invita cliente": servono le coach tra cui scegliere. */
 async function InviteAction() {
@@ -34,10 +39,11 @@ async function InviteAction() {
 }
 
 function InviteActionFallback() {
+  const t = useTranslations("clients.newClient");
   return (
     <Button disabled>
       <UserPlus aria-hidden data-icon="inline-start" />
-      Invita cliente
+      {t("open")}
     </Button>
   );
 }
@@ -46,7 +52,7 @@ type SearchParams = PageProps<"/admin/clienti">["searchParams"];
 
 async function ClientsList({ searchParams }: { searchParams: SearchParams }) {
   await requireUser(STAFF_ROLES);
-  const params = await searchParams;
+  const [params, t] = await Promise.all([searchParams, getTranslations("clients.list")]);
   const filters = parseClientFilters(params);
   const [{ rows, counts, total }, coaches] = await Promise.all([
     listClients(filters),
@@ -54,13 +60,7 @@ async function ClientsList({ searchParams }: { searchParams: SearchParams }) {
   ]);
 
   if (total === 0) {
-    return (
-      <EmptyState
-        icon={Users}
-        title="Ancora nessun cliente"
-        description="Premi “Invita cliente”: inserisci nome, cognome, cellulare ed email e manda il link su WhatsApp."
-      />
-    );
+    return <EmptyState icon={Users} title={t("emptyTitle")} description={t("emptyDescription")} />;
   }
 
   const kept: Record<string, string> = {};
@@ -72,16 +72,16 @@ async function ClientsList({ searchParams }: { searchParams: SearchParams }) {
       <JourneyFilter current={filters.journey} counts={counts} params={kept} />
       <ClientFilters coaches={coaches} />
       <p className="sr-only" role="status">
-        {rows.length === 1 ? "1 cliente" : `${rows.length} clienti`}
+        {t("count", { count: rows.length })}
       </p>
       {rows.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title="Nessun cliente trovato"
-          description="Nessun cliente corrisponde ai filtri scelti."
+          title={t("noResultsTitle")}
+          description={t("noResultsDescription")}
           action={
             <Button variant="outline" asChild>
-              <Link href="/admin/clienti">Azzera i filtri</Link>
+              <Link href="/admin/clienti">{t("resetFilters")}</Link>
             </Button>
           }
         />
@@ -93,11 +93,12 @@ async function ClientsList({ searchParams }: { searchParams: SearchParams }) {
 }
 
 export default function ClientsPage({ searchParams }: PageProps<"/admin/clienti">) {
+  const t = useTranslations("clients.list");
   return (
     <>
       <PageHeader
-        title="Clienti"
-        description="Chi è iscritto, chi lo segue e a che punto è del percorso."
+        title={t("title")}
+        description={t("description")}
         actions={
           <Suspense fallback={<InviteActionFallback />}>
             <InviteAction />

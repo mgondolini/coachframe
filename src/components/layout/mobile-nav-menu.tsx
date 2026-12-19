@@ -14,15 +14,17 @@ import {
 
 import { isActivePath } from "./nav-link";
 import type { NavItem } from "./nav-types";
+import { useTranslations } from "next-intl";
 
 /** Menu a tendina per gli schermi stretti, quando la barra laterale è nascosta. */
 export function MobileNavMenu({ items }: { items: NavItem[] }) {
+  const t = useTranslations("nav");
   if (items.length === 0) return null;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Apri il menu">
+        <Button variant="ghost" size="icon" aria-label={t("openMenu")}>
           <Menu aria-hidden className="size-6" />
         </Button>
       </DropdownMenuTrigger>

@@ -3,11 +3,12 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 
+import { useErrorText } from "@/i18n/use-error-text";
 import type { ActionResult } from "@/lib/action-result";
 
 type RunOptions = {
   onDone?: () => void;
-  /** Mostra l'errore dove serve (es. dentro un modulo); senza, compare come avviso. */
+  /** Mostra l'errore, già tradotto, dove serve (es. dentro un modulo); senza, compare come avviso. */
   onError?: (message: string) => void;
 };
 
@@ -17,7 +18,9 @@ type RunOptions = {
  */
 export function useClientAction() {
   const [pending, startTransition] = useTransition();
+  const errorText = useErrorText();
 
+  /** success: testo già tradotto del messaggio di conferma. */
   function run(
     action: () => Promise<ActionResult<unknown>>,
     success: string,
@@ -28,11 +31,11 @@ export function useClientAction() {
       if (result.ok) {
         toast.success(success);
         options.onDone?.();
-      } else if (options.onError) {
-        options.onError(result.error);
-      } else {
-        toast.error(result.error);
+        return;
       }
+      const message = errorText(result.error) ?? "";
+      if (options.onError) options.onError(message);
+      else toast.error(message);
     });
   }
 

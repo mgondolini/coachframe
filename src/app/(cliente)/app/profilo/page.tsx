@@ -15,44 +15,55 @@ import { formatPhone } from "@/lib/phone";
 import { logoutAction } from "@/server/actions/auth.actions";
 import { requireUser } from "@/server/services/auth.service";
 import { getProfileView } from "@/server/services/profile.service";
+import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-export const metadata: Metadata = { title: "Profilo" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("profile") };
+}
 
 async function Profile({ searchParams }: Pick<PageProps<"/app/profilo">, "searchParams">) {
   const user = await requireUser(["client"]);
-  const [profile, { email: emailParam }] = await Promise.all([getProfileView(user), searchParams]);
+  const [profile, { email: emailParam }, t] = await Promise.all([
+    getProfileView(user),
+    searchParams,
+    getTranslations("profile"),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
       {emailParam === "confermata" ? (
-        <FormAlert tone="success">Email confermata: da ora entri con {profile.email}.</FormAlert>
+        <FormAlert tone="success">{t("emailConfirmed", { email: profile.email })}</FormAlert>
       ) : null}
-      <ProfileSection id="sezione-foto" title="Foto">
+      <ProfileSection id="sezione-foto" title={t("sections.photo")}>
         <AvatarForm currentUrl={profile.avatarUrl} />
       </ProfileSection>
-      <ProfileSection id="sezione-dati" title="Dati personali">
+      <ProfileSection id="sezione-dati" title={t("sections.details")}>
         <NamesForm firstName={profile.firstName} lastName={profile.lastName} />
         {profile.phone ? (
           <p className="text-base text-muted-foreground">
-            Cellulare: <span className="text-foreground">{formatPhone(profile.phone)}</span>. Per
-            cambiarlo scrivi alla tua coach.
+            {t.rich("phone", {
+              phone: formatPhone(profile.phone),
+              value: (chunks) => <span className="text-foreground">{chunks}</span>,
+            })}
           </p>
         ) : null}
       </ProfileSection>
       <ProfileSection
         id="sezione-email"
-        title="Email"
-        description="La nuova email vale dopo che l'hai confermata dal link che ti mandiamo."
+        title={t("sections.email")}
+        description={t("sections.emailDescription")}
       >
         <EmailForm currentEmail={profile.email} />
       </ProfileSection>
-      <ProfileSection id="sezione-password" title="Password">
+      <ProfileSection id="sezione-password" title={t("sections.password")}>
         <PasswordForm />
       </ProfileSection>
       <form action={logoutAction}>
         <Button type="submit" variant="outline">
           <LogOut aria-hidden data-icon="inline-start" />
-          Esci dall&apos;account
+          {t("logout")}
         </Button>
       </form>
     </div>
@@ -60,9 +71,10 @@ async function Profile({ searchParams }: Pick<PageProps<"/app/profilo">, "search
 }
 
 export default function ProfilePage({ searchParams }: PageProps<"/app/profilo">) {
+  const t = useTranslations("profile");
   return (
     <>
-      <PageHeader title="Profilo" description="Foto, dati personali, email e password." />
+      <PageHeader title={t("title")} description={t("description")} />
       <Suspense fallback={<PageSkeleton />}>
         <Profile searchParams={searchParams} />
       </Suspense>

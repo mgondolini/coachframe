@@ -6,6 +6,7 @@ import type { NavItem } from "@/components/layout/nav-types";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SkipLink } from "@/components/layout/skip-link";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 type ClienteShellProps = {
   items: NavItem[];
@@ -21,6 +22,7 @@ type ClienteShellProps = {
  * con icone ed etichette.
  */
 export function ClienteShell({ items, account, accountCompact, children }: ClienteShellProps) {
+  const t = useTranslations("nav");
   const hasNav = items.length > 0;
 
   return (
@@ -28,7 +30,7 @@ export function ClienteShell({ items, account, accountCompact, children }: Clien
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 lg:flex">
         <Brand href="/app" />
-        <SidebarNav items={items} label="Menu principale" />
+        <SidebarNav items={items} label={t("mainMenu")} />
         {account ? <div className="mt-auto border-t pt-4">{account}</div> : null}
       </aside>
 
@@ -51,7 +53,7 @@ export function ClienteShell({ items, account, accountCompact, children }: Clien
 
       {hasNav ? (
         <nav
-          aria-label="Menu principale"
+          aria-label={t("mainMenu")}
           className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-lg lg:hidden"
         >
           <ul className="mx-auto flex max-w-lg gap-1 px-2 py-1.5">

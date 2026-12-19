@@ -12,8 +12,13 @@ import {
   type PasswordRecoveryInput,
   passwordRecoverySchema,
 } from "@/server/validation/auth.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export function PasswordRecoveryForm() {
+  const t = useTranslations("auth.recovery");
+  const tc = useTranslations("common.fields");
+  const errorText = useErrorText();
   const [serverError, setServerError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -36,20 +41,15 @@ export function PasswordRecoveryForm() {
   });
 
   if (sent) {
-    return (
-      <FormAlert tone="success">
-        Se l&apos;email corrisponde a un account, tra poco riceverai un link per scegliere una nuova
-        password. Controlla anche nella posta indesiderata.
-      </FormAlert>
-    );
+    return <FormAlert tone="success">{t("sent")}</FormAlert>;
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {serverError ? <FormAlert tone="error">{serverError}</FormAlert> : null}
+      {serverError ? <FormAlert tone="error">{errorText(serverError)}</FormAlert> : null}
       <FormField
         id="email"
-        label="Email"
+        label={tc("email")}
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -57,7 +57,7 @@ export function PasswordRecoveryForm() {
         {...register("email")}
       />
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Invio in corso…" : "Inviami il link"}
+        {pending ? t("submitting") : t("submit")}
       </Button>
     </form>
   );

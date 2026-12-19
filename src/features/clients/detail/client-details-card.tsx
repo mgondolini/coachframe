@@ -19,7 +19,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ageOn } from "@/lib/clients";
-import { formatBirthDate } from "@/lib/dates";
+import { dayToDate } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { updateClientDetailsAction } from "@/server/actions/clients.actions";
 import {
@@ -30,6 +30,7 @@ import {
 
 import { DetailCard, DetailList } from "./detail-card";
 import { useClientAction } from "./use-client-action";
+import { useFormatter, useTranslations } from "next-intl";
 
 type ClientDetailsCardProps = {
   clientId: string;
@@ -44,19 +45,25 @@ type ClientDetailsCardProps = {
 /** "Dati del cliente" con "Modifica" (A-04). */
 export function ClientDetailsCard(props: ClientDetailsCardProps) {
   const { firstName, lastName, phone, email, birthDate } = props;
+  const t = useTranslations("clients.details");
+  const tc = useTranslations("common.fields");
+  const format = useFormatter();
   const birth = birthDate
-    ? `${formatBirthDate(birthDate)} (${ageOn(birthDate, new Date())} anni)`
+    ? t("birthDateValue", {
+        date: format.dateTime(dayToDate(birthDate), "day"),
+        age: ageOn(birthDate, new Date()),
+      })
     : "—";
 
   return (
-    <DetailCard title="Dati del cliente" aside={<EditDetailsDialog {...props} />}>
+    <DetailCard title={t("title")} aside={<EditDetailsDialog {...props} />}>
       <DetailList
         items={[
-          { label: "Nome", value: firstName },
-          { label: "Cognome", value: lastName || "—" },
-          { label: "Cellulare", value: formatPhone(phone) },
-          { label: "Email", value: email ?? "—" },
-          { label: "Data di nascita", value: birth },
+          { label: tc("firstName"), value: firstName },
+          { label: tc("lastName"), value: lastName || "—" },
+          { label: tc("phone"), value: formatPhone(phone) },
+          { label: tc("email"), value: email ?? "—" },
+          { label: tc("birthDate"), value: birth },
         ]}
       />
     </DetailCard>
@@ -72,6 +79,8 @@ function EditDetailsDialog({
   hasAccount,
   birthDate,
 }: ClientDetailsCardProps) {
+  const t = useTranslations("clients.details");
+  const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const { pending, run } = useClientAction();
@@ -102,7 +111,7 @@ function EditDetailsDialog({
 
   const onSubmit = handleSubmit((values) => {
     setServerError(null);
-    run(() => updateClientDetailsAction(values), "Dati del cliente salvati.", {
+    run(() => updateClientDetailsAction(values), t("saved"), {
       onDone: () => setOpen(false),
       onError: setServerError,
     });
@@ -113,30 +122,28 @@ function EditDetailsDialog({
       <DialogTrigger asChild>
         <Button variant="outline">
           <Pencil aria-hidden data-icon="inline-start" />
-          Modifica
+          {t("edit")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           <DialogHeader>
-            <DialogTitle className="text-lg">Modifica i dati del cliente</DialogTitle>
-            <DialogDescription className="text-base">
-              Ogni modifica compare nello storico del percorso.
-            </DialogDescription>
+            <DialogTitle className="text-lg">{t("editTitle")}</DialogTitle>
+            <DialogDescription className="text-base">{t("editDescription")}</DialogDescription>
           </DialogHeader>
           {serverError ? <FormAlert tone="error">{serverError}</FormAlert> : null}
           <input type="hidden" {...register("clientId")} />
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField
               id="detail-firstName"
-              label="Nome"
+              label={tc("fields.firstName")}
               autoComplete="off"
               error={errors.firstName?.message}
               {...register("firstName")}
             />
             <FormField
               id="detail-lastName"
-              label="Cognome"
+              label={tc("fields.lastName")}
               autoComplete="off"
               error={errors.lastName?.message}
               {...register("lastName")}
@@ -144,7 +151,7 @@ function EditDetailsDialog({
           </div>
           <FormField
             id="detail-phone"
-            label="Cellulare"
+            label={tc("fields.phone")}
             type="tel"
             inputMode="tel"
             autoComplete="off"
@@ -153,19 +160,17 @@ function EditDetailsDialog({
           />
           <FormField
             id="detail-email"
-            label="Email"
+            label={tc("fields.email")}
             type="email"
             inputMode="email"
             autoComplete="off"
-            hint={
-              hasAccount ? "È l'email con cui il cliente entra nell'app: cambia subito." : undefined
-            }
+            hint={hasAccount ? t("emailLoginHint") : undefined}
             error={errors.email?.message}
             {...register("email")}
           />
           <FormField
             id="detail-birthDate"
-            label="Data di nascita"
+            label={tc("fields.birthDate")}
             type="date"
             min="1900-01-01"
             error={errors.birthDate?.message}
@@ -174,11 +179,11 @@ function EditDetailsDialog({
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline" size="lg" disabled={pending}>
-                Chiudi
+                {tc("actions.close")}
               </Button>
             </DialogClose>
             <Button type="submit" size="lg" disabled={pending}>
-              {pending ? "Salvataggio…" : "Salva"}
+              {pending ? tc("actions.saving") : tc("actions.save")}
             </Button>
           </DialogFooter>
         </form>

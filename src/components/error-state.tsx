@@ -3,6 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
 
 type ErrorStateProps = {
   title?: string;
@@ -11,11 +12,8 @@ type ErrorStateProps = {
 };
 
 /** Messaggio d'errore con il tasto "Riprova". Usato dai file error.tsx. */
-export function ErrorState({
-  title = "Qualcosa non ha funzionato",
-  description = "Non siamo riusciti a caricare questa pagina. Riprova tra qualche istante.",
-  onRetry,
-}: ErrorStateProps) {
+export function ErrorState({ title, description, onRetry }: ErrorStateProps) {
+  const t = useTranslations("common.errorState");
   return (
     <section
       role="alert"
@@ -24,11 +22,11 @@ export function ErrorState({
       <span className="flex size-14 items-center justify-center rounded-full bg-peach text-foreground">
         <TriangleAlert aria-hidden className="size-7" />
       </span>
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-      <p className="max-w-md text-base text-muted-foreground">{description}</p>
+      <h2 className="text-lg font-semibold text-foreground">{title ?? t("title")}</h2>
+      <p className="max-w-md text-base text-muted-foreground">{description ?? t("description")}</p>
       {onRetry ? (
         <div className="pt-2">
-          <Button onClick={onRetry}>Riprova</Button>
+          <Button onClick={onRetry}>{t("retry")}</Button>
         </div>
       ) : null}
     </section>

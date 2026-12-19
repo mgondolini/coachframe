@@ -15,6 +15,7 @@ import {
 import { UserAvatar } from "@/components/user-avatar";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/server/actions/auth.actions";
+import { useTranslations } from "next-intl";
 
 type AccountMenuProps = {
   fullName: string;
@@ -36,13 +37,14 @@ export function AccountMenu({
   profileHref,
   compact = false,
 }: AccountMenuProps) {
+  const t = useTranslations("nav.account");
   const [pending, startTransition] = useTransition();
   const displayName = fullName.trim() || email;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Account di ${displayName}`}
+        aria-label={t("label", { name: displayName })}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-lg text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50",
           compact ? "min-w-11 justify-center" : "w-full px-2 py-2",
@@ -66,7 +68,7 @@ export function AccountMenu({
           <DropdownMenuItem asChild className="min-h-11">
             <Link href={profileHref}>
               <UserRound aria-hidden />
-              Profilo
+              {t("profile")}
             </Link>
           </DropdownMenuItem>
         ) : null}
@@ -76,7 +78,7 @@ export function AccountMenu({
           onSelect={() => startTransition(() => logoutAction())}
         >
           <LogOut aria-hidden />
-          {pending ? "Uscita in corso…" : "Esci"}
+          {pending ? t("loggingOut") : t("logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

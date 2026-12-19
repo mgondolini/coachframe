@@ -10,8 +10,13 @@ import { Button } from "@/components/ui/button";
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
 import { changePasswordAction } from "@/server/actions/profile.actions";
 import { type ResetPasswordInput, resetPasswordSchema } from "@/server/validation/auth.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export function PasswordForm() {
+  const t = useTranslations("profile.passwordForm");
+  const tc = useTranslations("common.fields");
+  const errorText = useErrorText();
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const {
@@ -29,10 +34,10 @@ export function PasswordForm() {
     startTransition(async () => {
       const result = await changePasswordAction(values);
       if (result.ok) {
-        setMessage({ tone: "success", text: "Password cambiata." });
+        setMessage({ tone: "success", text: t("saved") });
         reset();
       } else {
-        setMessage({ tone: "error", text: result.error });
+        setMessage({ tone: "error", text: errorText(result.error) ?? "" });
       }
     });
   });
@@ -43,16 +48,16 @@ export function PasswordForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="profilo-password"
-          label="Nuova password"
+          label={tc("newPassword")}
           type="password"
           autoComplete="new-password"
-          hint={`Almeno ${PASSWORD_MIN_LENGTH} caratteri.`}
+          hint={tc("passwordHint", { min: PASSWORD_MIN_LENGTH })}
           error={errors.password?.message}
           {...register("password")}
         />
         <FormField
           id="profilo-conferma"
-          label="Ripeti la nuova password"
+          label={tc("confirmNewPassword")}
           type="password"
           autoComplete="new-password"
           error={errors.confirm?.message}
@@ -61,7 +66,7 @@ export function PasswordForm() {
       </div>
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Salvataggio…" : "Cambia password"}
+          {pending ? t("submitting") : t("submit")}
         </Button>
       </div>
     </form>

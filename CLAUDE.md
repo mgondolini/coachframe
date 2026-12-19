@@ -21,14 +21,26 @@ Un middleware rinnova la sessione e manda ogni utente all’area del suo ruolo.
 - I componenti non chiamano mai Supabase direttamente. Le letture passano dai service, le modifiche dalle Server Actions.
 - Le Server Actions restituiscono { ok: true, data } oppure { ok: false, error } e controllano sempre ruolo e input.
 - Un file per dominio in ogni livello (clients, invites, modules, videos, posts, chat, notifications, settings).
-- Costanti di dominio (stati account, fasi, etichette) in src/lib/constants.ts, tipi ricavati da lì.
+- Costanti di dominio (stati account, fasi) in src/lib/constants.ts, solo i valori; tipi ricavati da lì, etichette in messages.
 - Ogni modifica al database è una migrazione in supabase/migrations, con RLS attiva su ogni tabella. Dopo ogni migrazione: tipi rigenerati con supabase gen types e Security Advisor senza errori.
 - La service role key si usa solo lato server.
-- Ogni pagina ha stato vuoto, caricamento ed errore. Testi tutti in italiano, tono semplice e diretto.
+- Ogni pagina ha stato vuoto, caricamento ed errore. Testi tutti in italiano, tono semplice e diretto, sempre in messages/it.json.
 - Accessibilità: contrasto WCAG AA, aree cliccabili di almeno 44 px, tutto usabile da tastiera.
 - Una voce di menu compare solo quando la sua funzione esiste. Niente pagine segnaposto.
 - File in kebab-case, componenti in PascalCase, suffissi .service.ts, .actions.ts, .repository.ts, .schema.ts.
 - Prima di aprire una PR: lint, typecheck, test e build verdi.
+
+## Testi e localizzazione
+- Tutti i testi dell'interfaccia sono in messages/it.json (next-intl, senza prefisso della lingua negli indirizzi): etichette, placeholder, titoli, aria-label, alt, toast, title e description delle pagine, messaggio WhatsApp, oggetto e testo delle email.
+- Aree: common, nav, auth, invite, profile, clients, team, home, validation, emails, whatsapp, meta. Chiavi in inglese e in camelCase, testi in italiano.
+- getTranslations nei Server Component asincroni e lato server, useTranslations negli altri componenti. Mai testi scritti a mano nel JSX: ESLint (i18next/no-literal-string) blocca lint e CI.
+- Errori: schemi Zod e Server Actions restituiscono codici (errorKey("validation.phoneRequired")), mai frasi; li traduce il componente con useErrorText (FormField lo fa da solo).
+- Valori di dominio in snake_case → chiave con enumKey: t(`phase.${enumKey(phase)}`).
+- Date, ore e numeri solo con il formatter di next-intl, formati con nome in src/i18n/config.ts, fuso Europe/Rome.
+- Nuova chiave: aggiungila in messages/it.json. Il typecheck blocca le chiavi inesistenti, src/i18n/messages.test.ts quelle inutilizzate.
+- Email di Supabase: testi nell'area emails, poi npm run emails:build.
+- Nuova lingua: copia di it.json in messages/<lingua>.json, lingua in LOCALES (src/i18n/config.ts) e scelta della lingua in src/i18n/request.ts.
+- Non si traducono i contenuti scritti dagli utenti o salvati nel database (titoli dei moduli, post, messaggi).
 
 ## Design system “Feed”
 Font Outfit. Sfondo #F6F2FF, superfici #FFFFFF, testo #1E1336 e #554B6B, bordi #E4DCF5.

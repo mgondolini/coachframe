@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
 import {
   generateInviteToken,
   getInviteState,
@@ -7,7 +9,7 @@ import {
   inviteExpiresAt,
   isWellFormedInviteToken,
 } from "@/lib/invites";
-import { inviteMessage, whatsAppUrl } from "@/lib/phone";
+import { whatsAppUrl } from "@/lib/phone";
 import * as authRepository from "@/server/repositories/auth.repository";
 import * as avatarsRepository from "@/server/repositories/avatars.repository";
 import * as clientsRepository from "@/server/repositories/clients.repository";
@@ -33,11 +35,15 @@ export async function sendInvite(clientId: string, siteUrl: string): Promise<Sen
   });
   if (!result.ok) return { ok: false, reason: "not_invitable" };
 
-  const appName = await getAppName();
+  const [appName, t] = await Promise.all([getAppName(), getTranslations("whatsapp")]);
   const link = `${siteUrl}/invito/${token}`;
   return {
     ok: true,
-    whatsAppUrl: whatsAppUrl(client.phone, inviteMessage(client.first_name, appName, link)),
+    whatsAppUrl: whatsAppUrl(
+      client.phone,
+      // N-05: solo nome dell'app e link.
+      t("inviteMessage", { name: client.first_name, appName, link }),
+    ),
   };
 }
 

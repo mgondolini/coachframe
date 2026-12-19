@@ -3,26 +3,27 @@ import { z } from "zod";
 import { CLIENT_PHASES, NOTE_MAX_LENGTH } from "@/lib/constants";
 import { normalizePhone } from "@/lib/phone";
 import { emailField } from "@/server/validation/auth.schema";
+import { errorKey } from "@/i18n/keys";
 
 export const firstNameField = z
   .string()
   .trim()
-  .min(1, "Inserisci il nome.")
-  .max(50, "Usa al massimo 50 caratteri.");
+  .min(1, errorKey("validation.firstNameRequired"))
+  .max(50, errorKey("validation.nameTooLong"));
 
 export const lastNameField = z
   .string()
   .trim()
-  .min(1, "Inserisci il cognome.")
-  .max(50, "Usa al massimo 50 caratteri.");
+  .min(1, errorKey("validation.lastNameRequired"))
+  .max(50, errorKey("validation.nameTooLong"));
 
 /** Cellulare: accetta spazi e trattini, lo salva come +39… (vedi normalizePhone). */
 export const phoneField = z
   .string()
   .trim()
-  .min(1, "Inserisci il cellulare.")
+  .min(1, errorKey("validation.phoneRequired"))
   .refine((value) => normalizePhone(value) !== null, {
-    message: "Controlla il numero: es. 333 123 4567 oppure +41 79 123 45 67.",
+    message: errorKey("validation.phoneInvalid"),
   })
   .transform((value) => normalizePhone(value) as string);
 
@@ -55,7 +56,7 @@ export const birthDateField = z.null().or(
           value <= new Date().toISOString().slice(0, 10)
         );
       },
-      { message: "Controlla la data di nascita." },
+      { message: errorKey("validation.birthDateInvalid") },
     )
     .transform((value) => (value === "" ? null : value)),
 );
@@ -74,7 +75,7 @@ export type ClientDetailsOutput = z.output<typeof clientDetailsSchema>;
 
 export const clientNoteSchema = z.object({
   clientId: z.uuid(),
-  note: z.string().max(NOTE_MAX_LENGTH, `Usa al massimo ${NOTE_MAX_LENGTH} caratteri.`),
+  note: z.string().max(NOTE_MAX_LENGTH, errorKey("validation.noteTooLong")),
 });
 export type ClientNoteInput = z.input<typeof clientNoteSchema>;
 

@@ -9,8 +9,13 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { loginAction } from "@/server/actions/auth.actions";
 import { type LoginInput, loginSchema } from "@/server/validation/auth.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export function LoginForm({ next }: { next?: string }) {
+  const t = useTranslations("auth.login");
+  const tc = useTranslations("common.fields");
+  const errorText = useErrorText();
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const {
@@ -32,10 +37,10 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {serverError ? <FormAlert tone="error">{serverError}</FormAlert> : null}
+      {serverError ? <FormAlert tone="error">{errorText(serverError)}</FormAlert> : null}
       <FormField
         id="email"
-        label="Email"
+        label={tc("email")}
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -44,14 +49,14 @@ export function LoginForm({ next }: { next?: string }) {
       />
       <FormField
         id="password"
-        label="Password"
+        label={tc("password")}
         type="password"
         autoComplete="current-password"
         error={errors.password?.message}
         {...register("password")}
       />
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Accesso in corso…" : "Accedi"}
+        {pending ? t("submitting") : t("submit")}
       </Button>
     </form>
   );

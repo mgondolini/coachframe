@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import { CLIENT_ACCOUNT_STATUS_LABELS, type ClientAccountStatus } from "@/lib/constants";
+import { type ClientAccountStatus } from "@/lib/constants";
+import { useTranslations } from "next-intl";
+import { enumKey } from "@/i18n/keys";
 
 const VARIANTS = {
   to_invite: "outline",
@@ -10,5 +12,6 @@ const VARIANTS = {
 } as const satisfies Record<ClientAccountStatus, string>;
 
 export function ClientStatusBadge({ status }: { status: ClientAccountStatus }) {
-  return <Badge variant={VARIANTS[status]}>{CLIENT_ACCOUNT_STATUS_LABELS[status]}</Badge>;
+  const t = useTranslations("clients.accountStatus");
+  return <Badge variant={VARIANTS[status]}>{t(enumKey(status))}</Badge>;
 }

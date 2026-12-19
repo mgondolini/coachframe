@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { useNavItems } from "@/components/layout/use-nav-items";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { AdminShell } from "@/features/admin/admin-shell";
 import { ADMIN_NAV } from "@/features/admin/admin-navigation";
@@ -8,9 +9,10 @@ import { RoleGate } from "@/features/auth/role-gate";
 import { STAFF_ROLES } from "@/lib/constants";
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+  const items = useNavItems(ADMIN_NAV);
   return (
     <AdminShell
-      items={ADMIN_NAV}
+      items={items}
       account={
         <Suspense fallback={<CurrentAccountSkeleton />}>
           <CurrentAccount />

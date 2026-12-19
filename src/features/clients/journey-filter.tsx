@@ -1,12 +1,9 @@
 import Link from "next/link";
 
-import {
-  CLIENT_JOURNEY_LABELS,
-  CLIENT_JOURNEY_SLUGS,
-  CLIENT_JOURNEYS,
-  type ClientJourney,
-} from "@/lib/constants";
+import { CLIENT_JOURNEY_SLUGS, CLIENT_JOURNEYS, type ClientJourney } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
+import { enumKey } from "@/i18n/keys";
 
 type JourneyFilterProps = {
   current: ClientJourney | null;
@@ -25,17 +22,18 @@ function href(params: Record<string, string>, journey: ClientJourney | null): st
 
 /** Filtri per stato del percorso con il conteggio (A-01). */
 export function JourneyFilter({ current, counts, params }: JourneyFilterProps) {
+  const t = useTranslations("clients");
   const options = [
-    { journey: null, label: "Tutti", count: counts.all },
+    { journey: null, label: t("filters.all"), count: counts.all },
     ...CLIENT_JOURNEYS.map((journey) => ({
       journey,
-      label: CLIENT_JOURNEY_LABELS[journey],
+      label: t(`journey.${enumKey(journey)}`),
       count: counts[journey],
     })),
   ];
 
   return (
-    <nav aria-label="Filtra per stato del percorso">
+    <nav aria-label={t("filters.byJourney")}>
       <ul className="flex flex-wrap gap-2">
         {options.map((option) => {
           const active = option.journey === current;

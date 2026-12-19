@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import { CLIENT_JOURNEY_LABELS, type ClientJourney } from "@/lib/constants";
+import { type ClientJourney } from "@/lib/constants";
+import { useTranslations } from "next-intl";
+import { enumKey } from "@/i18n/keys";
 
 const VARIANTS = {
   in_progress: "aqua",
@@ -10,5 +12,6 @@ const VARIANTS = {
 
 /** Stato del percorso (A-01): fase, o "In attesa di attivazione". */
 export function ClientJourneyBadge({ journey }: { journey: ClientJourney }) {
-  return <Badge variant={VARIANTS[journey]}>{CLIENT_JOURNEY_LABELS[journey]}</Badge>;
+  const t = useTranslations("clients.journey");
+  return <Badge variant={VARIANTS[journey]}>{t(enumKey(journey))}</Badge>;
 }

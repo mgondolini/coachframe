@@ -6,13 +6,21 @@ import { UserAvatar } from "@/components/user-avatar";
 import { requireUser } from "@/server/services/auth.service";
 import { getAvatarUrl } from "@/server/services/profile.service";
 import { getAppName } from "@/server/services/settings.service";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Home" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("home") };
+}
 
 async function Welcome() {
   const user = await requireUser(["client"]);
-  const [appName, avatarUrl] = await Promise.all([getAppName(), getAvatarUrl(user)]);
-  const greeting = user.firstName ? `Ciao, ${user.firstName}!` : "Ciao!";
+  const [appName, avatarUrl, t] = await Promise.all([
+    getAppName(),
+    getAvatarUrl(user),
+    getTranslations("home.client"),
+  ]);
+  const greeting = user.firstName ? t("greeting", { name: user.firstName }) : t("greetingNoName");
 
   return (
     <header className="flex flex-col items-start gap-5 pb-6 sm:flex-row sm:items-center">
@@ -26,9 +34,7 @@ async function Welcome() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {greeting}
         </h1>
-        <p className="text-base text-muted-foreground">
-          Ti diamo il benvenuto in {appName}. Qui seguirai il tuo percorso con la tua coach.
-        </p>
+        <p className="text-base text-muted-foreground">{t("welcome", { appName })}</p>
       </div>
     </header>
   );

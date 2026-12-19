@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { StaffOption } from "@/server/services/clients.service";
+import { useTranslations } from "next-intl";
 
 const SELECT_CLASSES =
   "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
@@ -16,6 +17,8 @@ const SELECT_CLASSES =
  * filtrato si può ricaricare o condividere; la ricerca parte mentre si scrive.
  */
 export function ClientFilters({ coaches }: { coaches: StaffOption[] }) {
+  const t = useTranslations("clients.filters");
+  const tc = useTranslations("common");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -56,23 +59,23 @@ export function ClientFilters({ coaches }: { coaches: StaffOption[] }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="flex flex-col gap-2 sm:w-56">
-        <Label htmlFor="filtro-coach">Coach</Label>
+        <Label htmlFor="filtro-coach">{t("coach")}</Label>
         <select
           id="filtro-coach"
           className={SELECT_CLASSES}
           value={searchParams.get("coach") ?? ""}
           onChange={(event) => update("coach", event.target.value)}
         >
-          <option value="">Tutte le coach</option>
+          <option value="">{t("allCoaches")}</option>
           {coaches.map((coach) => (
             <option key={coach.id} value={coach.id}>
-              {coach.name}
+              {coach.name || tc("unnamed")}
             </option>
           ))}
         </select>
       </div>
       <div className="flex flex-1 flex-col gap-2">
-        <Label htmlFor="cerca-cliente">Cerca un cliente</Label>
+        <Label htmlFor="cerca-cliente">{t("search")}</Label>
         <div className="relative">
           <Search
             aria-hidden
@@ -82,7 +85,7 @@ export function ClientFilters({ coaches }: { coaches: StaffOption[] }) {
             id="cerca-cliente"
             type="search"
             className="pl-9"
-            placeholder="Cerca per nome o email"
+            placeholder={t("searchPlaceholder")}
             autoComplete="off"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}

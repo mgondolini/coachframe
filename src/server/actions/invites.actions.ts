@@ -3,11 +3,11 @@
 import { redirect } from "next/navigation";
 
 import { type ActionResult, fail } from "@/lib/action-result";
-import { INVALID_INVITE_MESSAGE } from "@/lib/constants";
 import * as authService from "@/server/services/auth.service";
 import * as invitesService from "@/server/services/invites.service";
 import {
   acceptInviteSchema,
+  avatarError,
   avatarUploadSchema,
   inviteNewPasswordSchema,
 } from "@/server/validation/invites.schema";
@@ -25,11 +25,11 @@ export async function acceptInviteAction(formData: FormData): Promise<ActionResu
     password: formData.get("password"),
     confirm: formData.get("confirm"),
   });
-  if (!parsed.success) return fail("Controlla i campi evidenziati e riprova.");
+  if (!parsed.success) return fail("common.errors.invalidInput");
 
   const avatar = avatarUploadSchema.safeParse(formData.get("avatar"));
   if (!avatar.success) {
-    return fail(avatar.error.issues[0]?.message ?? "Controlla l'immagine del profilo.");
+    return fail(avatarError(avatar.error.issues[0]?.message));
   }
 
   const result = await invitesService.acceptInvite({
@@ -45,11 +45,11 @@ export async function acceptInviteAction(formData: FormData): Promise<ActionResu
   if (!result.ok) {
     switch (result.reason) {
       case "email_exists":
-        return fail("Questa email è già usata da un altro account. Usane un'altra.");
+        return fail("invite.errors.emailTaken");
       case "weak_password":
-        return fail("Questa password è troppo debole. Scegline una più lunga o meno comune.");
+        return fail("auth.errors.weakPassword");
       default:
-        return fail(INVALID_INVITE_MESSAGE);
+        return fail("invite.errors.invalidLink");
     }
   }
 
@@ -63,7 +63,7 @@ export async function acceptInviteAction(formData: FormData): Promise<ActionResu
  */
 export async function resetPasswordFromInviteAction(input: unknown): Promise<ActionResult> {
   const parsed = inviteNewPasswordSchema.safeParse(input);
-  if (!parsed.success) return fail("Controlla i campi evidenziati e riprova.");
+  if (!parsed.success) return fail("common.errors.invalidInput");
 
   const result = await invitesService.resetPasswordWithInvite({
     token: parsed.data.token,
@@ -71,9 +71,7 @@ export async function resetPasswordFromInviteAction(input: unknown): Promise<Act
   });
   if (!result.ok) {
     return fail(
-      result.reason === "weak_password"
-        ? "Questa password è troppo debole. Scegline una più lunga o meno comune."
-        : INVALID_INVITE_MESSAGE,
+      result.reason === "weak_password" ? "auth.errors.weakPassword" : "invite.errors.invalidLink",
     );
   }
 

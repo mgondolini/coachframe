@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { displayClientStatus } from "./clients";
-import { formatPhone, inviteMessage, normalizePhone, whatsAppUrl } from "./phone";
+import { formatPhone, normalizePhone, whatsAppUrl } from "./phone";
 
 describe("normalizePhone", () => {
   it.each([
@@ -27,12 +27,6 @@ describe("messaggio e link WhatsApp", () => {
   it("formatta i numeri italiani", () => {
     expect(formatPhone("+393331234567")).toBe("+39 333 123 4567");
     expect(formatPhone("+41791234567")).toBe("+41791234567");
-  });
-
-  it("scrive il messaggio dell'invito", () => {
-    expect(inviteMessage("Lucia", "Coachframe", "https://x.it/invito/abc")).toBe(
-      "Ciao Lucia, ecco il tuo link personale per entrare in Coachframe: https://x.it/invito/abc",
-    );
   });
 
   it("crea il link wa.me con solo le cifre e il testo codificato", () => {

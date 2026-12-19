@@ -1,8 +1,15 @@
 import { z } from "zod";
 
 import { INVITE_TOKEN_PATTERN } from "@/lib/invites-token-pattern";
-import { emailField, newPasswordField } from "@/server/validation/auth.schema";
+import {
+  confirmPasswordField,
+  emailField,
+  newPasswordField,
+  passwordsMatch,
+} from "@/server/validation/auth.schema";
 import { firstNameField, lastNameField } from "@/server/validation/clients.schema";
+import { errorKey } from "@/i18n/keys";
+import type { ErrorKey } from "@/i18n/keys";
 
 /** Campi di testo della registrazione da invito. L'immagine si controlla a parte. */
 export const acceptInviteSchema = z
@@ -12,12 +19,9 @@ export const acceptInviteSchema = z
     lastName: lastNameField,
     email: emailField,
     password: newPasswordField,
-    confirm: z.string().min(1, "Ripeti la password."),
+    confirm: confirmPasswordField,
   })
-  .refine((values) => values.password === values.confirm, {
-    path: ["confirm"],
-    message: "Le due password non coincidono.",
-  });
+  .refine(...passwordsMatch);
 export type AcceptInviteInput = z.input<typeof acceptInviteSchema>;
 
 /** Immagine già ritagliata nel browser: quadrata, 512 px, JPEG, PNG o WebP. */
@@ -25,23 +29,31 @@ export const AVATAR_UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as 
 export const AVATAR_UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
 
 export const avatarUploadSchema = z
-  .instanceof(Blob, { message: "Aggiungi l'immagine del profilo." })
-  .refine((file) => file.size > 0, "Aggiungi l'immagine del profilo.")
-  .refine((file) => file.size <= AVATAR_UPLOAD_MAX_BYTES, "L'immagine è troppo pesante.")
+  .instanceof(Blob, { message: errorKey("validation.avatarRequired") })
+  .refine((file) => file.size > 0, errorKey("validation.avatarRequired"))
+  .refine((file) => file.size <= AVATAR_UPLOAD_MAX_BYTES, errorKey("validation.avatarTooLarge"))
   .refine(
     (file) => (AVATAR_UPLOAD_TYPES as readonly string[]).includes(file.type),
-    "Usa un'immagine JPG o PNG.",
+    errorKey("validation.avatarType"),
   );
+
+const AVATAR_ERRORS = [
+  "validation.avatarRequired",
+  "validation.avatarTooLarge",
+  "validation.avatarType",
+] as const;
+
+/** Codice d'errore dell'immagine dal primo problema trovato da Zod. */
+export function avatarError(message: string | undefined): ErrorKey {
+  return AVATAR_ERRORS.find((key) => key === message) ?? "validation.avatarInvalid";
+}
 
 /** Nuova password dal link di WhatsApp (N-02). */
 export const inviteNewPasswordSchema = z
   .object({
     token: z.string().regex(INVITE_TOKEN_PATTERN),
     password: newPasswordField,
-    confirm: z.string().min(1, "Ripeti la password."),
+    confirm: confirmPasswordField,
   })
-  .refine((values) => values.password === values.confirm, {
-    path: ["confirm"],
-    message: "Le due password non coincidono.",
-  });
+  .refine(...passwordsMatch);
 export type InviteNewPasswordInput = z.input<typeof inviteNewPasswordSchema>;

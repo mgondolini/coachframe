@@ -1,5 +1,3 @@
-import { format, isSameDay } from "date-fns";
-import { it } from "date-fns/locale";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -9,42 +7,44 @@ import type { ClientListItem } from "@/server/services/clients.service";
 import { ClientJourneyBadge } from "./client-journey-badge";
 import { ClientStatusBadge } from "./client-status-badge";
 import { SendInviteButton } from "./send-invite-button";
-
-function formatDate(value: string): string {
-  return format(new Date(value), "d MMM yyyy", { locale: it });
-}
-
-function activationNote(client: ClientListItem): string {
-  if (!client.activatedAt) return "Non attivato";
-  if (isSameDay(new Date(client.activatedAt), new Date(client.createdAt))) return "Attivato subito";
-  return `Attivato il ${format(new Date(client.activatedAt), "d MMM", { locale: it })}`;
-}
+import { useFormatter, useTranslations } from "next-intl";
+import { isSameRomeDay } from "@/lib/dates";
 
 /**
  * Elenco clienti (A-01): persona, registrazione e attivazione, coach di riferimento, stato
  * del percorso. Moduli e video visti arrivano con la fase 2.
  */
 export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
+  const t = useTranslations("clients.table");
+  const tc = useTranslations("common");
+  const format = useFormatter();
+
+  function activationNote(client: ClientListItem): string {
+    if (!client.activatedAt) return t("notActivated");
+    if (isSameRomeDay(client.activatedAt, client.createdAt)) return t("activatedSameDay");
+    return t("activatedOn", { date: format.dateTime(new Date(client.activatedAt), "dayMonth") });
+  }
+
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
       <table className="w-full min-w-[820px] text-left text-base">
-        <caption className="sr-only">Clienti</caption>
+        <caption className="sr-only">{t("caption")}</caption>
         <thead className="border-b bg-muted text-sm text-muted-foreground">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">
-              Persona
+              {t("person")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Registrazione
+              {t("registration")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Coach
+              {t("coach")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Percorso
+              {t("journey")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              <span className="sr-only">Azioni</span>
+              <span className="sr-only">{t("actions")}</span>
             </th>
           </tr>
         </thead>
@@ -64,7 +64,7 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
               </td>
               <td className="px-4 py-3 whitespace-nowrap">
                 <div className="flex flex-col">
-                  <span>{formatDate(client.createdAt)}</span>
+                  <span>{format.dateTime(new Date(client.createdAt), "shortDay")}</span>
                   <span className="text-sm text-muted-foreground">{activationNote(client)}</span>
                 </div>
               </td>
@@ -75,7 +75,7 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
                     imageUrl={client.coachAvatarUrl}
                     className="size-8"
                   />
-                  <span>{client.coachName}</span>
+                  <span>{client.coachName || tc("unnamed")}</span>
                 </div>
               </td>
               <td className="px-4 py-3">
@@ -98,7 +98,10 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
                   ) : null}
                   <Button variant="outline" size="sm" asChild>
                     <Link href={`/admin/clienti/${client.id}`}>
-                      Apri<span className="sr-only"> la scheda di {client.fullName}</span>
+                      {t.rich("open", {
+                        name: client.fullName,
+                        sr: (chunks) => <span className="sr-only">{chunks}</span>,
+                      })}
                     </Link>
                   </Button>
                 </div>

@@ -1,17 +1,21 @@
 import { z } from "zod";
 
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
+import { errorKey } from "@/i18n/keys";
 
 export const emailField = z
   .string()
   .trim()
-  .min(1, "Inserisci l'email.")
-  .max(254, "L'email è troppo lunga.")
-  .pipe(z.email("Controlla l'email: sembra incompleta."));
+  .min(1, errorKey("validation.emailRequired"))
+  .max(254, errorKey("validation.emailTooLong"))
+  .pipe(z.email(errorKey("validation.emailInvalid")));
 
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, "Inserisci la password.").max(72, "La password è troppo lunga."),
+  password: z
+    .string()
+    .min(1, errorKey("validation.passwordRequired"))
+    .max(72, errorKey("validation.passwordTooLong")),
   next: z.string().max(2000).optional(),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -21,16 +25,23 @@ export type PasswordRecoveryInput = z.infer<typeof passwordRecoverySchema>;
 
 export const newPasswordField = z
   .string()
-  .min(PASSWORD_MIN_LENGTH, `Usa almeno ${PASSWORD_MIN_LENGTH} caratteri.`)
-  .max(72, "Usa al massimo 72 caratteri.");
+  .min(PASSWORD_MIN_LENGTH, errorKey("validation.passwordTooShort"))
+  .max(72, errorKey("validation.newPasswordTooLong"));
+
+export const confirmPasswordField = z.string().min(1, errorKey("validation.confirmRequired"));
+
+/** Le due password coincidono: errore sul campo di conferma. */
+const samePassword = (values: { password: string; confirm: string }) =>
+  values.password === values.confirm;
+export const passwordsMatch: [typeof samePassword, { path: string[]; message: string }] = [
+  samePassword,
+  { path: ["confirm"], message: errorKey("validation.passwordsDiffer") },
+];
 
 export const resetPasswordSchema = z
   .object({
     password: newPasswordField,
-    confirm: z.string().min(1, "Ripeti la password."),
+    confirm: confirmPasswordField,
   })
-  .refine((values) => values.password === values.confirm, {
-    path: ["confirm"],
-    message: "Le due password non coincidono.",
-  });
+  .refine(...passwordsMatch);
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

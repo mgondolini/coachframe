@@ -21,11 +21,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { ROLE_LABELS } from "@/lib/constants";
+import { INVITE_VALIDITY_DAYS } from "@/lib/constants";
 import { prepareWhatsAppWindow } from "@/lib/whatsapp-window";
 import { createClientAndInviteAction } from "@/server/actions/clients.actions";
 import type { StaffOption } from "@/server/services/clients.service";
 import { type NewClientInput, newClientSchema } from "@/server/validation/clients.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 type NewClientDialogProps = {
   coaches: StaffOption[];
@@ -45,6 +47,10 @@ const SELECT_CLASSES =
  * "Invita" crea il cliente, genera il link e apre WhatsApp con il messaggio.
  */
 export function NewClientDialog({ coaches, defaultCoachId, canChooseCoach }: NewClientDialogProps) {
+  const t = useTranslations("clients.newClient");
+  const tc = useTranslations("common");
+  const tRoles = useTranslations("team.roles");
+  const errorText = useErrorText();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -88,7 +94,7 @@ export function NewClientDialog({ coaches, defaultCoachId, canChooseCoach }: New
       router.refresh();
       const { firstName, whatsAppUrl } = result.data;
       if (whatsAppUrl && whatsApp.open(whatsAppUrl)) {
-        toast.success(`${firstName} è tra i tuoi clienti: invia il link da WhatsApp.`);
+        toast.success(t("created", { name: firstName }));
         handleOpenChange(false);
         return;
       }
@@ -102,7 +108,7 @@ export function NewClientDialog({ coaches, defaultCoachId, canChooseCoach }: New
       <DialogTrigger asChild>
         <Button>
           <UserPlus aria-hidden data-icon="inline-start" />
-          Invita cliente
+          {t("open")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
@@ -111,24 +117,23 @@ export function NewClientDialog({ coaches, defaultCoachId, canChooseCoach }: New
         ) : (
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
             <DialogHeader>
-              <DialogTitle className="text-lg">Invita cliente</DialogTitle>
+              <DialogTitle className="text-lg">{t("title")}</DialogTitle>
               <DialogDescription className="text-base">
-                Con &quot;Invita&quot; si apre WhatsApp con il link personale: vale 14 giorni e si
-                usa una volta sola.
+                {t("description", { days: INVITE_VALIDITY_DAYS })}
               </DialogDescription>
             </DialogHeader>
-            {serverError ? <FormAlert tone="error">{serverError}</FormAlert> : null}
+            {serverError ? <FormAlert tone="error">{errorText(serverError)}</FormAlert> : null}
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField
                 id="firstName"
-                label="Nome"
+                label={tc("fields.firstName")}
                 autoComplete="off"
                 error={errors.firstName?.message}
                 {...register("firstName")}
               />
               <FormField
                 id="lastName"
-                label="Cognome"
+                label={tc("fields.lastName")}
                 autoComplete="off"
                 error={errors.lastName?.message}
                 {...register("lastName")}
@@ -136,26 +141,26 @@ export function NewClientDialog({ coaches, defaultCoachId, canChooseCoach }: New
             </div>
             <FormField
               id="phone"
-              label="Cellulare"
+              label={tc("fields.phone")}
               type="tel"
               autoComplete="off"
               inputMode="tel"
-              hint="Il link di invito arriverà qui su WhatsApp."
+              hint={t("phoneHint")}
               error={errors.phone?.message}
               {...register("phone")}
             />
             <FormField
               id="email"
-              label="Email"
+              label={tc("fields.email")}
               type="email"
               autoComplete="off"
               inputMode="email"
-              hint="Il cliente la ritrova nella registrazione e può correggerla."
+              hint={t("emailHint")}
               error={errors.email?.message}
               {...register("email")}
             />
             <div className="flex flex-col gap-2">
-              <Label htmlFor="coachId">Coach di riferimento</Label>
+              <Label htmlFor="coachId">{t("coach")}</Label>
               <select
                 id="coachId"
                 className={SELECT_CLASSES}
@@ -165,25 +170,28 @@ export function NewClientDialog({ coaches, defaultCoachId, canChooseCoach }: New
               >
                 {coaches.map((coach) => (
                   <option key={coach.id} value={coach.id}>
-                    {coach.name} · {ROLE_LABELS[coach.role]}
+                    {t("coachOption", {
+                      name: coach.name || tc("unnamed"),
+                      role: tRoles(coach.role),
+                    })}
                   </option>
                 ))}
               </select>
               {canChooseCoach ? null : (
                 <p id="coachId-nota" className="text-sm text-muted-foreground">
-                  La coach di riferimento la sceglie l&apos;admin.
+                  {t("coachAdminOnly")}
                 </p>
               )}
             </div>
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline" size="lg" disabled={pending}>
-                  Chiudi
+                  {tc("actions.close")}
                 </Button>
               </DialogClose>
               <Button type="submit" size="lg" disabled={pending}>
                 <MessageCircle aria-hidden data-icon="inline-start" />
-                {pending ? "Preparazione…" : "Invita"}
+                {pending ? t("submitting") : t("submit")}
               </Button>
             </DialogFooter>
           </form>
@@ -194,30 +202,30 @@ export function NewClientDialog({ coaches, defaultCoachId, canChooseCoach }: New
 }
 
 function SavedPanel({ saved }: { saved: Saved }) {
+  const t = useTranslations("clients.newClient.saved");
+  const tc = useTranslations("common.actions");
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader>
         <div className="flex items-center gap-3">
           <CircleCheck aria-hidden className="size-6 text-brand" />
-          <DialogTitle className="text-lg">{saved.firstName} è tra i tuoi clienti</DialogTitle>
+          <DialogTitle className="text-lg">{t("title", { name: saved.firstName })}</DialogTitle>
         </div>
         <DialogDescription className="text-base">
-          {saved.whatsAppUrl
-            ? "Il browser ha bloccato l'apertura di WhatsApp: aprilo da qui per inviare il link."
-            : "Il link di invito non è pronto: invialo dalla lista dei clienti."}
+          {saved.whatsAppUrl ? t("popupBlocked") : t("linkNotReady")}
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
         <DialogClose asChild>
           <Button type="button" variant="outline" size="lg">
-            Chiudi
+            {tc("close")}
           </Button>
         </DialogClose>
         {saved.whatsAppUrl ? (
           <Button size="lg" asChild>
             <a href={saved.whatsAppUrl} target="_blank" rel="noopener noreferrer">
               <MessageCircle aria-hidden data-icon="inline-start" />
-              Apri WhatsApp
+              {tc("openWhatsApp")}
             </a>
           </Button>
         ) : null}

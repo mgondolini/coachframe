@@ -10,8 +10,13 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { updateNamesAction } from "@/server/actions/profile.actions";
 import { type ProfileNamesInput, profileNamesSchema } from "@/server/validation/profile.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export function NamesForm({ firstName, lastName }: { firstName: string; lastName: string }) {
+  const t = useTranslations("profile.namesForm");
+  const tc = useTranslations("common.fields");
+  const errorText = useErrorText();
   const router = useRouter();
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -29,10 +34,10 @@ export function NamesForm({ firstName, lastName }: { firstName: string; lastName
     startTransition(async () => {
       const result = await updateNamesAction(values);
       if (result.ok) {
-        setMessage({ tone: "success", text: "Dati salvati." });
+        setMessage({ tone: "success", text: t("saved") });
         router.refresh();
       } else {
-        setMessage({ tone: "error", text: result.error });
+        setMessage({ tone: "error", text: errorText(result.error) ?? "" });
       }
     });
   });
@@ -43,14 +48,14 @@ export function NamesForm({ firstName, lastName }: { firstName: string; lastName
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="profilo-nome"
-          label="Nome"
+          label={tc("firstName")}
           autoComplete="given-name"
           error={errors.firstName?.message}
           {...register("firstName")}
         />
         <FormField
           id="profilo-cognome"
-          label="Cognome"
+          label={tc("lastName")}
           autoComplete="family-name"
           error={errors.lastName?.message}
           {...register("lastName")}
@@ -58,7 +63,7 @@ export function NamesForm({ firstName, lastName }: { firstName: string; lastName
       </div>
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Salvataggio…" : "Salva nome e cognome"}
+          {pending ? t("submitting") : t("submit")}
         </Button>
       </div>
     </form>

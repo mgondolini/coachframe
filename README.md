@@ -114,6 +114,7 @@ Per spegnere: `docker compose down`, poi `npm run db:stop`.
 | `npm run db:advisors`  | Security Advisor sul database locale: fallisce se trova errori     |
 | `npm run env:local`    | Crea `.env.local` con i valori di Supabase locale                  |
 | `npm run create-admin` | Crea il primo admin, o rende admin un utente che c'è già           |
+| `npm run emails:build` | Rigenera le email di Supabase dai testi in `messages/it.json`      |
 
 La prima volta che lanci i test e2e serve il browser: `npx playwright install chromium`.
 In locale Playwright avvia `next dev`, in CI la build di produzione. I test di login usano
@@ -144,17 +145,20 @@ src/
     validation/          schemi Zod
   lib/
     supabase/            client server, browser e admin, e rinnovo della sessione
-    constants.ts         costanti di dominio (ruoli, fasi, etichette)
+    constants.ts         costanti di dominio: solo i valori (ruoli, stati, fasi)
     action-result.ts     tipo di ritorno delle Server Actions
+  i18n/                  configurazione di next-intl, formati delle date, tipi delle chiavi
   types/database.ts      tipi del database, generati da db:types
   proxy.ts               rinnova la sessione e manda ognuno all'area del suo ruolo (ex middleware)
+messages/
+  it.json                tutti i testi dell'interfaccia, divisi per aree
 supabase/
   config.jsonc           configurazione di Supabase locale
   migrations/            una migrazione SQL per ogni modifica al database
   seed.sql               dati di esempio non sensibili
-  templates/             email di Supabase in italiano (recupero password, cambio email)
+  templates/             email di Supabase, generate da messages/ con emails:build
 e2e/                     test Playwright (global-setup crea gli utenti di prova)
-scripts/                 env:local e create-admin
+scripts/                 env:local, create-admin ed emails:build
 docs/decisioni/          decisioni architetturali
 ```
 
@@ -165,6 +169,38 @@ Le regole complete sono in [CLAUDE.md](CLAUDE.md). Le due più importanti:
   `src/lib/supabase`;
 - una voce di menu compare solo quando la sua pagina esiste. Le voci si aggiungono in
   `src/features/*/…-navigation.tsx`.
+
+## Testi e localizzazione
+
+Tutti i testi dell'interfaccia stanno in [`messages/it.json`](messages/it.json), gestiti con
+[next-intl](https://next-intl.dev). Per ora c'è solo l'italiano e gli indirizzi non hanno il
+prefisso della lingua.
+
+- **Dove stanno.** Il file è diviso per aree: `common` (pulsanti, campi, stati vuoti, errori
+  generici), `nav`, `auth`, `invite`, `profile`, `clients`, `team`, `home`, `validation`,
+  `emails`, `whatsapp`, `meta` (titoli delle pagine). Le chiavi sono in inglese e in camelCase.
+- **Come si usano.** Nei Server Component asincroni `await getTranslations("clients")`, negli
+  altri componenti `useTranslations("clients")`; poi `t("list.title")`. Date e orari sempre con
+  il formatter di next-intl (`format.dateTime(data, "day")`), con i formati di
+  `src/i18n/config.ts` e il fuso di Roma.
+- **Errori.** Schemi Zod e Server Actions restituiscono codici, cioè chiavi
+  (`errorKey("validation.phoneRequired")`), mai frasi. Il componente li traduce con
+  `useErrorText()`; `FormField` lo fa da solo.
+- **Valori di dominio.** In `src/lib/constants.ts` ci sono solo i valori (es. `in_progress`);
+  le etichette sono in messages: ``t(`phase.${enumKey(phase)}`)``.
+- **Aggiungere un testo.** Aggiungi la chiave in `messages/it.json` e usala nel codice. Il
+  typecheck blocca una chiave inesistente, un test (`src/i18n/messages.test.ts`) blocca le
+  chiavi inutilizzate e ESLint blocca i testi scritti a mano nel JSX.
+- **Email.** Le manda Supabase: dopo aver cambiato l'area `emails` lancia `npm run emails:build`
+  (rigenera `supabase/templates/` e gli oggetti in `supabase/config.jsonc`) e, in produzione,
+  incolla i testi nella dashboard come spiegato in [Deploy](#deploy).
+- **I contenuti degli utenti non si traducono**: titoli dei moduli, post, messaggi e tutto ciò
+  che è salvato nel database restano come sono.
+
+**Aggiungere una lingua** (es. inglese): copia `messages/it.json` in `messages/en.json` e
+traduci i testi senza cambiare le chiavi; aggiungi `"en"` a `LOCALES` in `src/i18n/config.ts`
+e scegli come decidere la lingua in `src/i18n/request.ts` (preferenza salvata nel profilo o
+prefisso negli indirizzi con il routing di next-intl).
 
 ## Variabili d'ambiente
 

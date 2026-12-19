@@ -6,6 +6,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AvatarImageError, cropAvatar } from "@/lib/avatar-image";
 import { AVATAR_INPUT_TYPES, AVATAR_MAX_BYTES } from "@/lib/constants";
+import { useTranslations } from "next-intl";
+import { ERROR_VALUES } from "@/i18n/error-values";
+import { useErrorText } from "@/i18n/use-error-text";
 
 type AvatarPickerProps = {
   /** Immagine attuale, se c'è. */
@@ -19,12 +22,9 @@ type AvatarPickerProps = {
 const ACCEPT = [...AVATAR_INPUT_TYPES, ".heic", ".heif"].join(",");
 
 /** Scelta della foto del profilo con anteprima del ritaglio quadrato. */
-export function AvatarPicker({
-  currentUrl,
-  onChange,
-  error,
-  label = "Immagine del profilo",
-}: AvatarPickerProps) {
+export function AvatarPicker({ currentUrl, onChange, error, label }: AvatarPickerProps) {
+  const t = useTranslations("profile.avatar");
+  const errorText = useErrorText();
   const inputId = useId();
   const hintId = `${inputId}-suggerimento`;
   const errorId = `${inputId}-errore`;
@@ -43,7 +43,7 @@ export function AvatarPicker({
     setLocalError(null);
     if (!file) return;
     if (file.size > AVATAR_MAX_BYTES) {
-      setLocalError("L'immagine supera i 5 MB. Scegline una più leggera.");
+      setLocalError("profile.errors.avatarTooLarge");
       onChange(null);
       return;
     }
@@ -53,34 +53,26 @@ export function AvatarPicker({
       setPreviewUrl(URL.createObjectURL(cropped));
       onChange(cropped);
     } catch (cause) {
-      setLocalError(
-        cause instanceof AvatarImageError
-          ? cause.message
-          : "Non siamo riusciti ad aprire l'immagine.",
-      );
+      setLocalError(cause instanceof AvatarImageError ? cause.code : "profile.errors.avatarOpen");
       onChange(null);
     } finally {
       setBusy(false);
     }
   }
 
-  const shownError = localError ?? error;
+  const shownError = errorText(localError ?? error);
   const imageUrl = previewUrl ?? currentUrl ?? null;
 
   return (
     <div className="flex flex-col gap-2">
       <span id={`${inputId}-etichetta`} className="text-sm font-medium">
-        {label}
+        {label ?? t("label")}
       </span>
       <div className="flex items-center gap-4">
         <span className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-secondary text-brand">
           {imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- anteprima locale (blob:)
-            <img
-              src={imageUrl}
-              alt="Anteprima dell'immagine del profilo"
-              className="size-full object-cover"
-            />
+            <img src={imageUrl} alt={t("previewAlt")} className="size-full object-cover" />
           ) : (
             <ImagePlus aria-hidden className="size-8" />
           )}
@@ -103,10 +95,10 @@ export function AvatarPicker({
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {busy ? "Preparazione…" : imageUrl ? "Cambia immagine" : "Scegli un'immagine"}
+            {busy ? t("preparing") : imageUrl ? t("change") : t("choose")}
           </Button>
           <p id={hintId} className="text-sm text-muted-foreground">
-            JPG, PNG o HEIC fino a 5 MB. La ritagliamo quadrata.
+            {t("hint", { maxMb: ERROR_VALUES.avatarMaxMb })}
           </p>
         </div>
       </div>

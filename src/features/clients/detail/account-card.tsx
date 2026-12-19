@@ -2,12 +2,13 @@
 
 import { ClientStatusBadge } from "@/features/clients/client-status-badge";
 import type { ClientAccountStatus } from "@/lib/constants";
-import { formatDay, formatLastSeen } from "@/lib/dates";
+import { relativeDay } from "@/lib/dates";
 import { setClientAccountAction } from "@/server/actions/clients.actions";
 
 import { ConfirmButton } from "./confirm-button";
 import { DetailCard, DetailList } from "./detail-card";
 import { useClientAction } from "./use-client-action";
+import { useFormatter, useTranslations } from "next-intl";
 
 type AccountCardProps = {
   clientId: string;
@@ -27,18 +28,31 @@ export function AccountCard({
   activatedAt,
   lastSeenAt,
 }: AccountCardProps) {
+  const t = useTranslations("clients.account");
+  const format = useFormatter();
   const { pending, run } = useClientAction();
   const now = new Date();
 
+  function lastSeen(value: string): string {
+    const date = new Date(value);
+    return t(`lastSeen.${relativeDay(date, now)}`, {
+      time: format.dateTime(date, "time"),
+      date: format.dateTime(date, "dateTime"),
+    });
+  }
+
   return (
-    <DetailCard title="Account">
+    <DetailCard title={t("title")}>
       <DetailList
         items={[
-          { label: "Stato account", value: <ClientStatusBadge status={status} /> },
-          { label: "Data di attivazione", value: activatedAt ? formatDay(activatedAt) : "—" },
+          { label: t("status"), value: <ClientStatusBadge status={status} /> },
           {
-            label: "Ultimo accesso",
-            value: lastSeenAt ? formatLastSeen(lastSeenAt, now) : hasAccount ? "Mai" : "—",
+            label: t("activatedAt"),
+            value: activatedAt ? format.dateTime(new Date(activatedAt), "day") : "—",
+          },
+          {
+            label: t("lastSeenLabel"),
+            value: lastSeenAt ? lastSeen(lastSeenAt) : hasAccount ? t("never") : "—",
           },
         ]}
       />
@@ -48,22 +62,18 @@ export function AccountCard({
             variant="destructive"
             destructive
             pending={pending}
-            title={`Disattivare l'account di ${firstName}?`}
-            description="Non potrà più entrare e verrà scollegato da subito. Fase, moduli e avanzamento restano come sono: puoi riattivarlo quando vuoi."
-            confirmLabel="Disattiva account"
+            title={t("disable.confirmTitle", { name: firstName })}
+            description={t("disable.confirmDescription")}
+            confirmLabel={t("disable.action")}
             onConfirm={(close) =>
-              run(
-                () => setClientAccountAction({ clientId, disabled: true }),
-                "Account disattivato.",
-                { onDone: close },
-              )
+              run(() => setClientAccountAction({ clientId, disabled: true }), t("disable.done"), {
+                onDone: close,
+              })
             }
           >
-            Disattiva account
+            {t("disable.action")}
           </ConfirmButton>
-          <p className="text-sm text-muted-foreground">
-            L&apos;accesso viene sospeso. Fase, moduli e avanzamento restano invariati.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("disable.hint")}</p>
         </div>
       ) : null}
       {status === "disabled" ? (
@@ -71,29 +81,21 @@ export function AccountCard({
           <ConfirmButton
             variant="default"
             pending={pending}
-            title={`Riattivare l'account di ${firstName}?`}
-            description="Potrà di nuovo entrare con la sua email e la sua password."
-            confirmLabel="Riattiva account"
+            title={t("enable.confirmTitle", { name: firstName })}
+            description={t("enable.confirmDescription")}
+            confirmLabel={t("enable.action")}
             onConfirm={(close) =>
-              run(
-                () => setClientAccountAction({ clientId, disabled: false }),
-                "Account riattivato.",
-                { onDone: close },
-              )
+              run(() => setClientAccountAction({ clientId, disabled: false }), t("enable.done"), {
+                onDone: close,
+              })
             }
           >
-            Riattiva account
+            {t("enable.action")}
           </ConfirmButton>
-          <p className="text-sm text-muted-foreground">
-            Finché è disattivato non può entrare né ricevere un nuovo link.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("enable.hint")}</p>
         </div>
       ) : null}
-      {!hasAccount ? (
-        <p className="text-sm text-muted-foreground">
-          L&apos;account nasce quando il cliente apre il link di invito e si registra.
-        </p>
-      ) : null}
+      {!hasAccount ? <p className="text-sm text-muted-foreground">{t("noAccount")}</p> : null}
     </DetailCard>
   );
 }

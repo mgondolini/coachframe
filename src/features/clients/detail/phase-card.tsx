@@ -3,13 +3,14 @@
 import { CircleCheckBig, Pause, Play } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { CLIENT_PHASE_LABELS, type ClientPhase } from "@/lib/constants";
-import { formatDay } from "@/lib/dates";
+import { type ClientPhase } from "@/lib/constants";
 import { setClientPhaseAction } from "@/server/actions/clients.actions";
 
 import { ConfirmButton } from "./confirm-button";
 import { DetailCard } from "./detail-card";
 import { useClientAction } from "./use-client-action";
+import { useFormatter, useTranslations } from "next-intl";
+import { enumKey } from "@/i18n/keys";
 
 type PhaseCardProps = {
   clientId: string;
@@ -27,76 +28,80 @@ const PHASE_VARIANTS = {
 
 /** "Fase del percorso" (A-05): Metti in pausa, Riprendi, Concludi percorso. */
 export function PhaseCard({ clientId, firstName, phase, phaseSince, nextPhases }: PhaseCardProps) {
+  const t = useTranslations("clients.phaseCard");
+  const tPhase = useTranslations("clients.phase");
+  const format = useFormatter();
   const { pending, run } = useClientAction();
 
   function change(to: ClientPhase, close: () => void) {
     run(
       () => setClientPhaseAction({ clientId, phase: to }),
-      `Fase aggiornata: ${CLIENT_PHASE_LABELS[to]}.`,
+      t("changed", { phase: tPhase(enumKey(to)) }),
       { onDone: close },
     );
   }
 
   if (!phase) {
     return (
-      <DetailCard title="Fase del percorso">
-        <p className="text-base text-muted-foreground">
-          Il percorso inizia quando {firstName} attiva l&apos;account.
-        </p>
+      <DetailCard title={t("title")}>
+        <p className="text-base text-muted-foreground">{t("notStarted", { name: firstName })}</p>
       </DetailCard>
     );
   }
 
   return (
     <DetailCard
-      title="Fase del percorso"
-      aside={<Badge variant={PHASE_VARIANTS[phase]}>{CLIENT_PHASE_LABELS[phase]}</Badge>}
+      title={t("title")}
+      aside={<Badge variant={PHASE_VARIANTS[phase]}>{tPhase(enumKey(phase))}</Badge>}
     >
       {phaseSince ? (
         <p className="text-base text-foreground">
-          {CLIENT_PHASE_LABELS[phase]} dal {formatDay(phaseSince)}.
+          {t("since", {
+            phase: tPhase(enumKey(phase)),
+            date: format.dateTime(new Date(phaseSince), "day"),
+          })}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
         {nextPhases.includes("paused") ? (
           <ConfirmButton
             pending={pending}
-            title={`Mettere in pausa il percorso di ${firstName}?`}
-            description="Potrà ancora entrare: vedrà i contenuti fino a oggi, ma non quelli pubblicati da qui in poi."
-            confirmLabel="Metti in pausa"
+            title={t("pause.confirmTitle", { name: firstName })}
+            description={t("pause.confirmDescription")}
+            confirmLabel={t("pause.action")}
             onConfirm={(close) => change("paused", close)}
           >
             <Pause aria-hidden data-icon="inline-start" />
-            Metti in pausa
+            {t("pause.action")}
           </ConfirmButton>
         ) : null}
         {nextPhases.includes("in_progress") ? (
           <ConfirmButton
             variant="default"
             pending={pending}
-            title={`Riprendere il percorso di ${firstName}?`}
-            description="Torna In percorso e vedrà di nuovo anche i contenuti nuovi."
-            confirmLabel="Riprendi"
+            title={t("resume.confirmTitle", { name: firstName })}
+            description={t("resume.confirmDescription")}
+            confirmLabel={t("resume.action")}
             onConfirm={(close) => change("in_progress", close)}
           >
             <Play aria-hidden data-icon="inline-start" />
-            Riprendi
+            {t("resume.action")}
           </ConfirmButton>
         ) : null}
         {nextPhases.includes("completed") ? (
           <ConfirmButton
             pending={pending}
-            title={`Concludere il percorso di ${firstName}?`}
-            description="Potrà ancora entrare e rivedere i contenuti fino a oggi. Se serve, potrai riprendere il percorso."
-            confirmLabel="Concludi percorso"
+            title={t("complete.confirmTitle", { name: firstName })}
+            description={t("complete.confirmDescription")}
+            confirmLabel={t("complete.action")}
             onConfirm={(close) => change("completed", close)}
           >
             <CircleCheckBig aria-hidden data-icon="inline-start" />
-            Concludi percorso
+            {t("complete.action")}
           </ConfirmButton>
         ) : null}
       </div>
-      <p className="text-sm text-muted-foreground">Ogni cambio è registrato nello storico.</p>
+      <p className="text-sm text-muted-foreground">{t("historyHint")}</p>
     </DetailCard>
   );
 }

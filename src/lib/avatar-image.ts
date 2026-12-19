@@ -1,19 +1,23 @@
 import { AVATAR_SIZE_PX } from "@/lib/constants";
+import type { ErrorKey } from "@/i18n/keys";
 
 /**
  * Ritaglio dell'immagine del profilo nel browser (P-01): quadrato centrale ridimensionato a
  * 512 px. Così sul server arriva un file piccolo e già pronto.
  */
 
-export class AvatarImageError extends Error {}
+/** Errore con il codice del testo da mostrare. */
+export class AvatarImageError extends Error {
+  constructor(readonly code: ErrorKey) {
+    super(code);
+  }
+}
 
 async function decode(file: File): Promise<ImageBitmap> {
   try {
     return await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    throw new AvatarImageError(
-      "Questo browser non riesce ad aprire l'immagine. Prova con una foto JPG o PNG.",
-    );
+    throw new AvatarImageError("profile.errors.avatarUnsupported");
   }
 }
 
@@ -31,7 +35,7 @@ export async function cropAvatar(file: File, size = AVATAR_SIZE_PX): Promise<Blo
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext("2d");
-  if (!context) throw new AvatarImageError("Non siamo riusciti a preparare l'immagine.");
+  if (!context) throw new AvatarImageError("profile.errors.avatarPrepare");
   context.imageSmoothingQuality = "high";
   context.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
   bitmap.close();
@@ -40,6 +44,6 @@ export async function cropAvatar(file: File, size = AVATAR_SIZE_PX): Promise<Blo
   const webp = await toBlob(canvas, "image/webp", 0.9);
   if (webp && webp.type === "image/webp") return webp;
   const jpeg = await toBlob(canvas, "image/jpeg", 0.9);
-  if (!jpeg) throw new AvatarImageError("Non siamo riusciti a preparare l'immagine.");
+  if (!jpeg) throw new AvatarImageError("profile.errors.avatarPrepare");
   return jpeg;
 }

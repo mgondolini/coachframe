@@ -9,8 +9,12 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { changeEmailAction } from "@/server/actions/profile.actions";
 import { type ChangeEmailInput, changeEmailSchema } from "@/server/validation/profile.schema";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export function EmailForm({ currentEmail }: { currentEmail: string }) {
+  const t = useTranslations("profile.emailForm");
+  const errorText = useErrorText();
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const {
@@ -30,9 +34,9 @@ export function EmailForm({ currentEmail }: { currentEmail: string }) {
         result.ok
           ? {
               tone: "success",
-              text: `Ti abbiamo mandato un link a ${values.email}: aprilo per confermare. Fino ad allora entri con ${currentEmail}.`,
+              text: t("sent", { email: values.email, currentEmail }),
             }
-          : { tone: "error", text: result.error },
+          : { tone: "error", text: errorText(result.error) ?? "" },
       );
     });
   });
@@ -41,11 +45,14 @@ export function EmailForm({ currentEmail }: { currentEmail: string }) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       {message ? <FormAlert tone={message.tone}>{message.text}</FormAlert> : null}
       <p className="text-base">
-        Email attuale: <span className="font-medium break-all">{currentEmail}</span>
+        {t.rich("current", {
+          email: currentEmail,
+          value: (chunks) => <span className="font-medium break-all">{chunks}</span>,
+        })}
       </p>
       <FormField
         id="profilo-email"
-        label="Nuova email"
+        label={t("label")}
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -54,7 +61,7 @@ export function EmailForm({ currentEmail }: { currentEmail: string }) {
       />
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Invio…" : "Cambia email"}
+          {pending ? t("submitting") : t("submit")}
         </Button>
       </div>
     </form>

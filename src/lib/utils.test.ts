@@ -19,9 +19,9 @@ describe("action-result", () => {
   });
 
   it("crea un risultato di errore", () => {
-    expect(fail("Qualcosa è andato storto")).toEqual({
+    expect(fail("common.errors.generic")).toEqual({
       ok: false,
-      error: "Qualcosa è andato storto",
+      error: "common.errors.generic",
     });
   });
 });

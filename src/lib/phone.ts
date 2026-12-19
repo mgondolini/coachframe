@@ -29,11 +29,6 @@ export function formatPhone(phone: string): string {
   return match ? `+39 ${match[1]} ${match[2]} ${match[3]}` : phone;
 }
 
-/** Messaggio dell'invito (N-05: solo nome dell'app e link). */
-export function inviteMessage(firstName: string, appName: string, link: string): string {
-  return `Ciao ${firstName}, ecco il tuo link personale per entrare in ${appName}: ${link}`;
-}
-
 /** Link wa.me che apre WhatsApp verso il numero con il messaggio già scritto. */
 export function whatsAppUrl(phone: string, message: string): string {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;

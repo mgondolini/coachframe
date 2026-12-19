@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useTranslations } from "next-intl";
 
 type ConfirmButtonProps = {
   /** Contenuto del pulsante che apre la conferma. */
@@ -37,6 +38,7 @@ export function ConfirmButton({
   pending,
   onConfirm,
 }: ConfirmButtonProps) {
+  const t = useTranslations("common.actions");
   const [open, setOpen] = useState(false);
 
   return (
@@ -54,7 +56,7 @@ export function ConfirmButton({
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline" size="lg" disabled={pending}>
-              Annulla
+              {t("cancel")}
             </Button>
           </DialogClose>
           <Button
@@ -64,7 +66,7 @@ export function ConfirmButton({
             disabled={pending}
             onClick={() => onConfirm(() => setOpen(false))}
           >
-            {pending ? "Un momento…" : confirmLabel}
+            {pending ? t("wait") : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { EmptyState } from "./empty-state";
 import { ErrorState } from "./error-state";
+import { renderWithIntl } from "@/test/render-with-intl";
 
 describe("EmptyState", () => {
   it("mostra titolo, descrizione e azione", () => {
@@ -26,7 +27,7 @@ describe("EmptyState", () => {
 describe("ErrorState", () => {
   it("richiama onRetry quando si preme Riprova", async () => {
     const onRetry = vi.fn();
-    render(<ErrorState onRetry={onRetry} />);
+    renderWithIntl(<ErrorState onRetry={onRetry} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("Qualcosa non ha funzionato");
     await userEvent.click(screen.getByRole("button", { name: "Riprova" }));
@@ -35,7 +36,7 @@ describe("ErrorState", () => {
   });
 
   it("non mostra Riprova senza onRetry", () => {
-    render(<ErrorState />);
+    renderWithIntl(<ErrorState />);
     expect(screen.queryByRole("button", { name: "Riprova" })).not.toBeInTheDocument();
   });
 });

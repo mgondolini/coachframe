@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+// Testi dell'interfaccia: configurazione in src/i18n/request.ts.
+const withNextIntl = createNextIntlPlugin();
 
 /**
  * Commit della build, mostrato da /api/health.
@@ -23,4 +27,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

@@ -30,14 +30,14 @@ export async function createClientAndInviteAction(
 ): Promise<ActionResult<{ firstName: string; whatsAppUrl: string | null }>> {
   const user = await requireUser(STAFF_ROLES);
   const parsed = newClientSchema.safeParse(input);
-  if (!parsed.success) return fail("Controlla i campi evidenziati e riprova.");
+  if (!parsed.success) return fail("common.errors.invalidInput");
 
   const created = await clientsService.createClient(user, parsed.data);
   if (!created.ok) {
     return fail(
       created.reason === "phone_taken"
-        ? "Esiste già un cliente con questo cellulare."
-        : "Scegli una coach di riferimento valida.",
+        ? "clients.errors.phoneTaken"
+        : "clients.errors.invalidCoach",
     );
   }
 
@@ -55,14 +55,12 @@ export async function sendInviteAction(
 ): Promise<ActionResult<{ whatsAppUrl: string }>> {
   await requireUser(STAFF_ROLES);
   const parsed = clientIdSchema.safeParse(clientId);
-  if (!parsed.success) return fail("Cliente non trovato.");
+  if (!parsed.success) return fail("clients.errors.notFound");
 
   const result = await invitesService.sendInvite(parsed.data, siteUrl());
   if (!result.ok) {
     return fail(
-      result.reason === "not_found"
-        ? "Cliente non trovato."
-        : "L'account è disattivato: riattivalo prima di mandare un nuovo link.",
+      result.reason === "not_found" ? "clients.errors.notFound" : "clients.errors.inviteDisabled",
     );
   }
 
@@ -79,25 +77,25 @@ function refreshClient(clientId: string) {
   revalidatePath(`/admin/clienti/${clientId}`);
 }
 
-const NOT_ALLOWED = "Questa modifica non è possibile per questo cliente. Aggiorna la pagina.";
+const NOT_ALLOWED = "clients.errors.notAllowed";
 
 /** "Modifica" nei Dati del cliente. */
 export async function updateClientDetailsAction(input: unknown): Promise<ActionResult> {
   await requireUser(STAFF_ROLES);
   const parsed = clientDetailsSchema.safeParse(input);
-  if (!parsed.success) return fail("Controlla i campi evidenziati e riprova.");
+  if (!parsed.success) return fail("common.errors.invalidInput");
 
   const result = await clientsService.updateClientDetails(parsed.data);
   if (!result.ok) {
     switch (result.reason) {
       case "phone_taken":
-        return fail("Esiste già un cliente con questo cellulare.");
+        return fail("clients.errors.phoneTaken");
       case "email_taken":
-        return fail("Questa email è già usata da un altro account.");
+        return fail("common.errors.emailTaken");
       case "not_found":
-        return fail("Cliente non trovato.");
+        return fail("clients.errors.notFound");
       default:
-        return fail("Controlla i campi e riprova.");
+        return fail("clients.errors.invalidDetails");
     }
   }
   refreshClient(parsed.data.clientId);
@@ -108,10 +106,10 @@ export async function updateClientDetailsAction(input: unknown): Promise<ActionR
 export async function updateClientNoteAction(input: unknown): Promise<ActionResult> {
   await requireUser(STAFF_ROLES);
   const parsed = clientNoteSchema.safeParse(input);
-  if (!parsed.success) return fail("La nota è troppo lunga.");
+  if (!parsed.success) return fail("validation.noteTooLong");
 
   const result = await clientsService.updateClientNote(parsed.data.clientId, parsed.data.note);
-  if (!result.ok) return fail("Cliente non trovato.");
+  if (!result.ok) return fail("clients.errors.notFound");
   refreshClient(parsed.data.clientId);
   return ok();
 }
@@ -120,7 +118,7 @@ export async function updateClientNoteAction(input: unknown): Promise<ActionResu
 export async function changeClientCoachAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser(STAFF_ROLES);
   const parsed = clientCoachSchema.safeParse(input);
-  if (!parsed.success) return fail("Scegli una coach.");
+  if (!parsed.success) return fail("clients.errors.coachRequired");
 
   const result = await clientsService.changeClientCoach(
     user,
@@ -130,8 +128,8 @@ export async function changeClientCoachAction(input: unknown): Promise<ActionRes
   if (!result.ok) {
     return fail(
       result.reason === "not_allowed"
-        ? "La coach di riferimento la cambia solo l'admin."
-        : "Scegli una coach del team attiva.",
+        ? "clients.errors.coachAdminOnly"
+        : "clients.errors.coachInactive",
     );
   }
   refreshClient(parsed.data.clientId);
@@ -142,7 +140,7 @@ export async function changeClientCoachAction(input: unknown): Promise<ActionRes
 export async function setClientPhaseAction(input: unknown): Promise<ActionResult> {
   await requireUser(STAFF_ROLES);
   const parsed = clientPhaseSchema.safeParse(input);
-  if (!parsed.success) return fail("Fase non valida.");
+  if (!parsed.success) return fail("clients.errors.invalidPhase");
 
   const result = await clientsService.setClientPhase(parsed.data.clientId, parsed.data.phase);
   if (!result.ok) return fail(NOT_ALLOWED);
@@ -154,7 +152,7 @@ export async function setClientPhaseAction(input: unknown): Promise<ActionResult
 export async function setClientAccountAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser(STAFF_ROLES);
   const parsed = clientAccountSchema.safeParse(input);
-  if (!parsed.success) return fail("Richiesta non valida.");
+  if (!parsed.success) return fail("common.errors.invalidRequest");
 
   const result = await clientsService.setClientAccountDisabled(
     user,
