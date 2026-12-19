@@ -34,3 +34,16 @@ Un middleware rinnova la sessione e manda ogni utente all’area del suo ruolo.
 Font Outfit. Sfondo #F6F2FF, superfici #FFFFFF, testo #1E1336 e #554B6B, bordi #E4DCF5.
 Viola #5B21B6 (card in evidenza, selezioni), arancio #FF8A3D per azioni principali e novità (testo #1E1336 sopra), glicine #EBDDFF, pesca #FFE1CC, acqua #D4F5EE.
 Raggi 14 / 20 / 28 px. Tutti i colori come variabili CSS, così si cambiano senza toccare i componenti.
+
+
+Leggi CLAUDE.md. Branch setup/design-test-docs.
+1. Tema Feed in src/app/globals.css come variabili CSS (colori, raggi, ombre) collegate a Tailwind e shadcn/ui; font Outfit con next/font. Inizializza shadcn/ui e aggiungi button, input, label, textarea, select, card, badge, tabs, dialog, dropdown-menu, avatar, sonner, skeleton.
+2. Layout vuoti: admin desktop-first con menu laterale; cliente con menu laterale da 1024 px e barra in basso sotto. Componenti condivisi EmptyState, PageHeader e error.tsx / loading.tsx di esempio.
+3. Una pagina /dev/ui (solo in sviluppo) che mostra tutti i componenti nel tema.
+4. Test: Vitest + Testing Library + jsdom con un test d’esempio; Playwright con un test che apre la pagina iniziale; configurazione per farli girare anche in CI.
+5. Documentazione:
+   - README.md: cos’è l’app, stack, prerequisiti (Node, Docker, Supabase CLI), avvio in 5 comandi, script disponibili, struttura delle cartelle, variabili d’ambiente, come si crea una migrazione, come si fa il deploy, link a requisiti e mockup.
+   - CLAUDE.md con il testo del Prompt 0.
+   - CONTRIBUTING.md: branch, Conventional Commits, PR piccole, checklist prima della PR.
+   - docs/decisioni/ con le prime decisioni architetturali (stack, YouTube per i video, clienti condivisi tra le coach).
+Criteri: un collega che legge solo il README avvia il progetto; npm run test e npm run test:e2e verdi.
