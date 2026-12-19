@@ -110,7 +110,7 @@ src/
     (auth)/              login e invito
     (admin)/admin/       area admin e coach (/admin)
     (cliente)/app/       area cliente (/app)
-    api/health/          stato del server, usato dall'healthcheck di Docker
+    api/health/          stato del server e commit pubblicato
     dev/ui/              catalogo dei componenti, solo in sviluppo
   components/
     ui/                  componenti shadcn/ui, adattati al tema Feed
@@ -183,42 +183,116 @@ esempio in `supabase/seed.sql`.
 
 ## Deploy
 
-L'app gira su **Netlify** con il runtime Next.js ufficiale, che Netlify riconosce da solo. Il
-database è un progetto **Supabase** nella region Francoforte (eu-central-1).
+L'app gira su **Netlify** con il runtime Next.js ufficiale. La configurazione è in
+[`netlify.toml`](netlify.toml): comando di build, versione di Node e plugin Next.js. I valori
+segreti non stanno mai nel repo, si inseriscono nella dashboard di Netlify.
 
-**Una volta sola**
+Ci sono due ambienti, ognuno con il suo progetto Supabase nella region Francoforte:
 
-1. Su Netlify: _Add new site_ → collega il repo GitHub. Il comando di build è `npm run build`;
-   la versione di Node la legge da `.nvmrc`.
-2. In _Site configuration_ → _Environment variables_ inserisci le variabili della tabella sopra,
-   con i valori del progetto Supabase di produzione (_Project Settings_ → _API_).
-3. In Supabase, _Authentication_ → _URL Configuration_: imposta l'URL del sito Netlify come
-   _Site URL_ e aggiungilo ai _Redirect URLs_.
-4. Collega la CLI al progetto: `npx supabase link --project-ref <id-progetto>`.
+| Ambiente   | Quando si pubblica              | Progetto Supabase |
+| ---------- | ------------------------------- | ----------------- |
+| Anteprima  | a ogni PR, con un indirizzo suo | sviluppo          |
+| Produzione | a ogni merge su `main`          | produzione        |
 
-**A ogni rilascio**
+Così le anteprime non toccano mai i dati veri dei clienti.
 
-1. Unisci la PR in `main`: Netlify pubblica in automatico. Ogni PR riceve anche un'anteprima.
-2. Se la PR contiene migrazioni, applicale al database di produzione:
+### Istruzioni per Monica (una volta sola)
+
+**1. Creare i due progetti Supabase**
+
+1. Su <https://supabase.com/dashboard> il progetto di produzione esiste già: è **coaching**.
+2. Crea un secondo progetto per le anteprime, per esempio **coaching-dev**: _New project_, region
+   **Central EU (Frankfurt)**, password del database generata e salvata nel tuo gestore di
+   password.
+3. In ognuno dei due progetti, _Authentication_ → _URL Configuration_:
+   - produzione: _Site URL_ = l'indirizzo del sito Netlify, aggiunto anche ai _Redirect URLs_;
+   - sviluppo: aggiungi ai _Redirect URLs_ `https://deploy-preview-*--coachframe.netlify.app/**`,
+     così i link nelle email funzionano anche nelle anteprime.
+4. Applica le migrazioni a entrambi i progetti (la prima volta e ogni volta che una PR ne
+   aggiunge):
    ```bash
-   npx supabase db push --remote --dry-run   # mostra cosa verrà applicato
+   npx supabase link --project-ref <id-progetto>   # l'id è nell'indirizzo della dashboard
+   npx supabase db push --remote --dry-run         # mostra cosa verrà applicato
    npx supabase db push --remote
    ```
-3. Controlla il Security Advisor del progetto: `npx supabase db advisors --remote`.
+   `link` collega la CLI a un progetto alla volta: rifallo con l'altro id per passare all'altro.
 
-Il `Dockerfile` non serve a Netlify. Serve ad avere lo stesso ambiente su ogni computer e in CI:
+**2. Collegare il repo a Netlify**
+
+1. Il progetto **coachframe** su Netlify esiste già. Apri _Project configuration_ → _Build &
+   deploy_ → _Continuous deployment_ e controlla che:
+   - il repository sia `mgondolini/coachframe` e il _Production branch_ sia `main`;
+   - _Deploy Previews_ sia su _Any pull request against your production branch_.
+2. Comando di build, cartella e versione di Node li legge da `netlify.toml`: lascia vuoti i campi
+   della dashboard, così non c'è il rischio che due configurazioni si contraddicano.
+
+**3. Inserire le variabili d'ambiente**
+
+In _Project configuration_ → _Environment variables_ → _Add a variable_, scegli _Different value
+for each deploy context_ e inserisci:
+
+| Variabile                       | Production                 | Deploy Previews e Branch deploys | Note                                                                     |
+| ------------------------------- | -------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | URL del progetto coaching  | URL del progetto coaching-dev    | _Project Settings_ → _API_                                               |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable key coaching   | publishable key coaching-dev     | _Project Settings_ → _API Keys_, quella che inizia con `sb_publishable_` |
+| `SUPABASE_SERVICE_ROLE_KEY`     | secret key coaching        | secret key coaching-dev          | Quella che inizia con `sb_secret_`. Spunta _Contains secret values_      |
+| `NEXT_PUBLIC_SITE_URL`          | indirizzo del sito Netlify | lascia vuoto per ora             | Serve per i link nelle email                                             |
+
+Per `SUPABASE_SERVICE_ROLE_KEY` imposta lo _Scope_ su _Functions_: serve solo al server, non
+alla build. Le variabili `NEXT_PUBLIC_` finiscono nel codice al momento della build: dopo averle
+cambiate rilancia il deploy (_Deploys_ → _Trigger deploy_ → _Clear cache and deploy site_).
+
+**4. Proteggere `main`**
+
+Su GitHub: _Settings_ → _Rules_ → _Rulesets_ → _New branch ruleset_:
+
+1. _Ruleset name_ `main`, _Enforcement status_ **Active**, _Target branches_ → _Include default
+   branch_.
+2. Spunta:
+   - **Restrict deletions** e **Block force pushes**;
+   - **Require a pull request before merging**, con _Required approvals_ = **1**;
+   - **Require status checks to pass**, con _Require branches to be up to date before merging_.
+     Aggiungi i controlli **Lint, tipi, test e build** e **Build Docker** (compaiono nell'elenco
+     dopo la prima esecuzione della CI) e, se vuoi, quello dell'anteprima Netlify.
+3. Salva con _Create_.
+
+GitHub non permette di approvare le proprie PR. Finché lavori da sola, in _Bypass list_ aggiungi
+_Repository admin_ con _For pull requests only_: potrai unire le tue PR dopo che la CI è verde,
+ma nessuno potrà più scrivere su `main` senza una PR. Quando arriva una seconda persona, togli il
+bypass.
+
+### A ogni rilascio
+
+1. La PR mostra i controlli della CI e il link all'anteprima Netlify. Prova l'anteprima.
+2. Se la PR contiene migrazioni, applicale prima al progetto di sviluppo e poi, prima del merge,
+   a quello di produzione (comandi al punto 1.4). Poi controlla il Security Advisor:
+   `npx supabase db advisors --remote`.
+3. Unisci la PR in `main`: Netlify pubblica il sito in automatico.
+4. Controlla che sia uscita la versione giusta: `https://<sito>/api/health` risponde
+   `{ "ok": true, "version": "<commit>" }`, e il commit deve essere quello del merge.
+
+### Docker
+
+Il `Dockerfile` non serve a Netlify. Serve ad avere lo stesso ambiente su ogni computer, e la CI
+controlla che continui a funzionare:
 
 ```bash
 docker build -t coachframe \
   --build-arg NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
   --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=... \
-  --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3000 .
+  --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
+  --build-arg APP_COMMIT=$(git rev-parse HEAD) .
 docker run --rm -p 3000:3000 --env-file .env.local coachframe
 ```
 
 ## CI
 
-Su ogni PR e su ogni push in `main`, GitHub Actions
-([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) esegue lint, typecheck, controllo di
-Prettier, test unitari, build e test e2e. Se gli e2e falliscono, il report di Playwright si
-scarica dagli artifact del workflow.
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) parte su ogni PR, a ogni
+push sul suo branch, e su ogni push in `main`. Ha due job in parallelo:
+
+- **Lint, tipi, test e build**: `npm ci`, lint, typecheck, controllo di Prettier, test unitari,
+  build e test e2e con Playwright sulla build di produzione. La cache di npm accorcia
+  l'installazione. Se gli e2e falliscono, il report di Playwright si scarica dagli artifact del
+  workflow;
+- **Build Docker**: costruisce l'immagine di produzione, avvia il container e controlla che
+  `/api/health` risponda.

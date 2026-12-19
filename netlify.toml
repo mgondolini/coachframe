@@ -1,0 +1,20 @@
+# Configurazione di Netlify. I valori segreti NON vanno qui: si inseriscono nella dashboard,
+# in Project configuration → Environment variables (vedi README, sezione "Deploy").
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Stessa versione di .nvmrc.
+  NODE_VERSION = "26.15.1"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # Niente hook git durante la build.
+  HUSKY = "0"
+  # Queste variabili sono pubbliche per scelta (finiscono nel codice del browser):
+  # il controllo dei segreti di Netlify non deve bloccare la build quando le trova.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SITE_URL"
+
+# Runtime Next.js ufficiale di Netlify. La versione è fissata in package.json.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

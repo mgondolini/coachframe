@@ -1,5 +1,6 @@
 name: CI
 
+# Le PR coprono ogni push sui branch di lavoro; il push su main controlla ciò che va in produzione.
 on:
   pull_request:
   push:
@@ -48,3 +49,38 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  docker:
+    name: Build Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build dell'immagine di produzione
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          tags: coachframe:ci
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-anon-key
+            NEXT_PUBLIC_SITE_URL=http://localhost:3000
+            APP_COMMIT=${{ github.sha }}
+
+      - name: Avvia il container e controlla /api/health
+        run: |
+          docker run -d --name coachframe -p 3000:3000 coachframe:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs coachframe
+          exit 1
