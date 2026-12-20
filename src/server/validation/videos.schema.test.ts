@@ -66,8 +66,17 @@ describe("youtubeUrlField", () => {
 });
 
 describe("moduleSchema", () => {
+  it("accetta un tema facoltativo, solo come id", () => {
+    const base = { title: "Vendite", description: "", alwaysIncluded: false };
+    expect(moduleSchema.safeParse({ ...base, topicId: null }).success).toBe(true);
+    expect(
+      moduleSchema.safeParse({ ...base, topicId: "11111111-1111-4111-8111-111111111111" }).success,
+    ).toBe(true);
+    expect(moduleSchema.safeParse({ ...base, topicId: "marketing" }).success).toBe(false);
+  });
+
   it("limita nome a 40 e descrizione a 200 caratteri", () => {
-    const base = { title: "Alimentazione", description: "", alwaysIncluded: false };
+    const base = { title: "Alimentazione", description: "", alwaysIncluded: false, topicId: null };
     expect(moduleSchema.safeParse(base).success).toBe(true);
     expect(moduleSchema.safeParse({ ...base, title: "x".repeat(40) }).success).toBe(true);
     expect(

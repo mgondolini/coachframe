@@ -3,6 +3,9 @@
  * ognuno nell'ordine scelto dalla coach.
  */
 
+/** Tema di un modulo principale: i sottomoduli prendono quello del genitore. */
+export type ModuleTopic = { id: string; name: string; color: string; archived: boolean };
+
 export type ModuleRow = {
   id: string;
   parentId: string | null;
@@ -10,6 +13,8 @@ export type ModuleRow = {
   description: string;
   alwaysIncluded: boolean;
   position: number;
+  /** Solo per i moduli principali; assente o null = nessun tema. */
+  topic?: ModuleTopic | null;
 };
 
 export type ModuleNode = ModuleRow & {

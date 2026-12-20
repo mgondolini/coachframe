@@ -718,7 +718,8 @@
       "youtubeUnavailable": "YouTube non risponde. Riprova tra qualche istante.",
       "verifyFirst": "Incolla il link di un video YouTube e aspetta la verifica prima di salvare.",
       "videoNotFound": "Video non trovato.",
-      "youtubeNotEmbeddable": "Video privato o con l'incorporamento disattivato: su YouTube rendilo pubblico o \"Non in elenco\" e consenti l'incorporamento."
+      "youtubeNotEmbeddable": "Video privato o con l'incorporamento disattivato: su YouTube rendilo pubblico o \"Non in elenco\" e consenti l'incorporamento.",
+      "topicUnavailable": "Il tema non si può più scegliere: è stato archiviato. Scegline un altro."
     },
     "tree": {
       "heading": "Moduli",
@@ -740,7 +741,8 @@
       "visibleAll": "Visibile a: tutti i clienti",
       "visibleUnlocked": "Visibile a: chi ha sbloccato il modulo",
       "visibleParent": "Visibile a: chi ha sbloccato {parent}",
-      "videoCount": "{count, plural, one {# video} other {# video}}"
+      "videoCount": "{count, plural, one {# video} other {# video}}",
+      "inheritedTopic": "{name} · dal modulo principale"
     },
     "table": {
       "caption": "Video del modulo {title}",
@@ -770,11 +772,15 @@
       "descriptionHint": "{count}/{max}",
       "alwaysIncluded": "Sempre incluso",
       "alwaysIncludedHint": "Lo vedono tutti i clienti, senza sblocco (es. Benvenuto).",
-      "subInherits": "Un sottomodulo è visibile a chi ha sbloccato il modulo principale.",
+      "subInherits": "Un sottomodulo è visibile a chi ha sbloccato il modulo principale e ne prende il tema.",
       "save": "Salva modulo",
       "saving": "Salvataggio…",
       "created": "Modulo {title} creato.",
-      "updated": "Modulo aggiornato."
+      "updated": "Modulo aggiornato.",
+      "topic": "Tema",
+      "noTopic": "Nessun tema",
+      "archivedTopic": "{name} (archiviato)",
+      "topicHint": "Facoltativo. Sottomoduli e video prendono lo stesso tema; “Chiedi come sbloccarlo” scrive al coach di riferimento di questo tema."
     },
     "drag": {
       "handle": "Sposta {title}",

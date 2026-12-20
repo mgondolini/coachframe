@@ -3,15 +3,20 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 
 import { whatsAppUrl } from "@/lib/phone";
-import { getMyCoachContact } from "@/server/services/coaches.service";
+import { coachContact, listMyCoachContacts } from "@/server/services/coaches.service";
 
 /**
- * Link "Chiedi alla coach come sbloccarlo" per ogni modulo: WhatsApp verso la coach di
- * riferimento, con il messaggio già scritto. null se la coach non ha un cellulare.
+ * Link "Chiedi come sbloccarlo" per ogni modulo (V-03): WhatsApp verso il coach di riferimento
+ * del tema del modulo, con il messaggio già scritto. Senza tema, o se quel coach non ha un
+ * cellulare, il primo coach di riferimento che ce l'ha. null se nessuno ha un cellulare.
  */
-export async function askCoachLinks(): Promise<(module: string) => string | null> {
-  const [coach, t] = await Promise.all([getMyCoachContact(), getTranslations("whatsapp")]);
-  if (!coach?.phone) return () => null;
-  const { phone, firstName } = coach;
-  return (module) => whatsAppUrl(phone, t("unlockRequest", { coach: firstName, module }));
+export async function askCoachLinks(): Promise<
+  (module: string, topicId: string | null) => string | null
+> {
+  const [coaches, t] = await Promise.all([listMyCoachContacts(), getTranslations("whatsapp")]);
+  return (module, topicId) => {
+    const coach = coachContact(coaches, topicId);
+    if (!coach) return null;
+    return whatsAppUrl(coach.phone, t("unlockRequest", { coach: coach.firstName, module }));
+  };
 }

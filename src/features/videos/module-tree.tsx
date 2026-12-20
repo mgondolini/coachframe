@@ -7,14 +7,21 @@ import { Folder } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import type { ModuleNode } from "@/lib/modules";
+import { TopicBadge } from "@/components/topic-badge";
+import type { ModuleNode, ModuleTopic } from "@/lib/modules";
 import { cn } from "@/lib/utils";
 import { reorderModulesAction } from "@/server/actions/modules.actions";
 
 import { DragHandle } from "./drag-handle";
 import { useSortableList } from "./use-sortable-list";
 
-type TreeModule = { id: string; title: string; videoCount: number; alwaysIncluded: boolean };
+type TreeModule = {
+  id: string;
+  title: string;
+  videoCount: number;
+  alwaysIncluded: boolean;
+  topic?: ModuleTopic | null;
+};
 
 /**
  * Albero dei moduli (A-08): moduli principali e, sotto ciascuno, i sottomoduli. Ogni
@@ -149,9 +156,14 @@ function SortableModule({
             <span className="text-sm text-muted-foreground">
               {t("videoCount", { count: item.videoCount })}
             </span>
-            {item.alwaysIncluded ? (
-              <span className="mt-1 rounded-full border border-foreground/20 bg-card px-2.5 py-0.5 text-sm text-foreground">
-                {t("alwaysIncluded")}
+            {item.topic || item.alwaysIncluded ? (
+              <span className="mt-1 flex flex-wrap gap-1.5">
+                {item.topic ? <TopicBadge name={item.topic.name} color={item.topic.color} /> : null}
+                {item.alwaysIncluded ? (
+                  <span className="rounded-full border border-foreground/20 bg-card px-2.5 py-0.5 text-sm text-foreground">
+                    {t("alwaysIncluded")}
+                  </span>
+                ) : null}
               </span>
             ) : null}
           </span>

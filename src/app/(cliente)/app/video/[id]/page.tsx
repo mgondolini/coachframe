@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { EmptyState } from "@/components/empty-state";
+import { TopicBadge } from "@/components/topic-badge";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { askCoachLinks } from "@/features/cliente/videos/ask-coach";
 import { AskCoachLink, OpenModuleCard } from "@/features/cliente/videos/module-card";
@@ -39,11 +40,12 @@ async function ModuleView({ params, searchParams }: PageProps<"/app/video/[id]">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {page.title}
         </h1>
+        {page.topic ? <TopicBadge name={page.topic.name} color={page.topic.color} /> : null}
         <EmptyState
           icon={Lock}
           title={t("notIncluded")}
           description={page.description || undefined}
-          action={<AskCoachLink href={askHref(page.title)} />}
+          action={<AskCoachLink href={askHref(page.title, page.topic?.id ?? null)} />}
         />
       </div>
     );
@@ -81,6 +83,7 @@ async function ModuleView({ params, searchParams }: PageProps<"/app/video/[id]">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {page.title}
         </h1>
+        {page.topic ? <TopicBadge name={page.topic.name} color={page.topic.color} /> : null}
         {page.description ? (
           <p className="max-w-2xl text-base text-muted-foreground">{page.description}</p>
         ) : null}

@@ -7,6 +7,7 @@ import {
   continueWatching,
   type Library,
   type LibrarySubmodule,
+  type LibraryTopic,
   newVideos,
   nextVideo,
   resumeFrom,
@@ -214,12 +215,14 @@ export const getClientLibrary = cache(async (): Promise<ClientLibrary> => {
 });
 
 export type ClientModulePage =
-  | { kind: "locked"; id: string; title: string; description: string }
+  | { kind: "locked"; id: string; title: string; description: string; topic: LibraryTopic | null }
   | {
       kind: "open";
       id: string;
       title: string;
       description: string;
+      /** Tema del modulo principale: un sottomodulo lo prende dal genitore. */
+      topic: LibraryTopic | null;
       /** Modulo principale, per un sottomodulo. */
       parent: { id: string; title: string } | null;
       children: LibrarySubmodule[];
@@ -234,13 +237,20 @@ export async function getClientModule(moduleId: string): Promise<ClientModulePag
     const child = node?.children.find((item) => item.id === moduleId);
     if (root.id !== moduleId && !child) continue;
     if (!root.open) {
-      return { kind: "locked", id: root.id, title: root.title, description: root.description };
+      return {
+        kind: "locked",
+        id: root.id,
+        title: root.title,
+        description: root.description,
+        topic: root.topic,
+      };
     }
     return {
       kind: "open",
       id: moduleId,
       title: child?.title ?? root.title,
       description: child?.description ?? root.description,
+      topic: root.topic,
       parent: child ? { id: root.id, title: root.title } : null,
       children: child ? [] : root.children,
       videos: videosOfModule(library.videos, moduleId, library.tree),

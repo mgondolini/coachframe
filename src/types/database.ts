@@ -295,14 +295,14 @@ isOneToOne: false
                   ]
                 },"modules": {
                   Row: {
-                    "always_included": boolean,"created_at": string,"created_by": string | null,"description": string,"id": string,"parent_id": string | null,"position": number,"title": string
+                    "always_included": boolean,"created_at": string,"created_by": string | null,"description": string,"id": string,"parent_id": string | null,"position": number,"title": string,"topic_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "always_included"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"parent_id"?: string | null,"position"?: number,"title": string
+                    "always_included"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"parent_id"?: string | null,"position"?: number,"title": string,"topic_id"?: string | null
                   }
                   Update: {
-                    "always_included"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"parent_id"?: string | null,"position"?: number,"title"?: string
+                    "always_included"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"parent_id"?: string | null,"position"?: number,"title"?: string,"topic_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -316,6 +316,12 @@ isOneToOne: false
       columns: ["parent_id"]
 isOneToOne: false
       referencedRelation: "modules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "modules_topic_id_fkey"
+      columns: ["topic_id"]
+isOneToOne: false
+      referencedRelation: "topics"
       referencedColumns: ["id"]
     }
                   ]
@@ -642,7 +648,7 @@ isOneToOne: true
                            },
 "my_coaches":
 { Args: Record<PropertyKey, never>; Returns: {
-              "avatar_path": string,"first_name": string,"last_name": string,"phone": string,"topic_color": string,"topic_name": string
+              "avatar_path": string,"first_name": string,"last_name": string,"phone": string,"topic_color": string,"topic_id": string,"topic_name": string
             }[]
                            },
 "my_mentions":

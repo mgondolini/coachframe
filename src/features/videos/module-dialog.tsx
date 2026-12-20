@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { TopicBadge } from "@/components/topic-badge";
 import { useErrorText } from "@/i18n/use-error-text";
 import { MODULE_DESCRIPTION_MAX_LENGTH, MODULE_TITLE_MAX_LENGTH } from "@/lib/constants";
 import { createModuleAction, updateModuleAction } from "@/server/actions/modules.actions";
@@ -31,9 +32,16 @@ import {
   moduleSchema,
 } from "@/server/validation/modules.schema";
 
+const SELECT_CLASSES =
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm";
+
+export type ModuleDialogTopic = { id: string; name: string; color: string };
+
 type ModuleDialogProps = {
   /** Pulsante che apre la modale. */
   trigger: ReactNode;
+  /** Temi attivi da scegliere per un modulo principale. */
+  topics: ModuleDialogTopic[];
 } & (
   | { mode: "create"; parent: { id: string; title: string } | null }
   | {
@@ -44,6 +52,8 @@ type ModuleDialogProps = {
         description: string;
         alwaysIncluded: boolean;
         isSubmodule: boolean;
+        /** Tema attuale, anche se archiviato: resta finché non si cambia. */
+        topic: ModuleDialogTopic | null;
       };
     }
 );
@@ -64,8 +74,14 @@ export function ModuleDialog(props: ModuleDialogProps) {
           title: props.module.title,
           description: props.module.description,
           alwaysIncluded: props.module.alwaysIncluded,
+          topicId: props.module.isSubmodule ? null : (props.module.topic?.id ?? null),
         }
-      : { title: "", description: "", alwaysIncluded: false };
+      : { title: "", description: "", alwaysIncluded: false, topicId: null };
+  const current = props.mode === "edit" ? props.module.topic : null;
+  const topicOptions =
+    current && !props.topics.some((topic) => topic.id === current.id)
+      ? [...props.topics, current]
+      : props.topics;
   const {
     register,
     handleSubmit,
@@ -78,6 +94,8 @@ export function ModuleDialog(props: ModuleDialogProps) {
   });
   const title = useWatch({ control, name: "title" }) ?? "";
   const description = useWatch({ control, name: "description" }) ?? "";
+  const topicId = useWatch({ control, name: "topicId" }) ?? null;
+  const chosenTopic = topicOptions.find((topic) => topic.id === topicId) ?? null;
   const idPrefix = props.mode === "edit" ? `modulo-${props.module.id}` : "nuovo-modulo";
 
   function handleOpenChange(next: boolean) {
@@ -154,6 +172,34 @@ export function ModuleDialog(props: ModuleDialogProps) {
                   })}
             </p>
           </div>
+          {isSubmodule ? null : (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={`${idPrefix}-tema`}>{t("topic")}</Label>
+              <div className="flex flex-wrap items-center gap-3">
+                <select
+                  id={`${idPrefix}-tema`}
+                  className={`${SELECT_CLASSES} flex-1`}
+                  aria-describedby={`${idPrefix}-tema-nota`}
+                  {...register("topicId", { setValueAs: (value) => value || null })}
+                >
+                  <option value="">{t("noTopic")}</option>
+                  {topicOptions.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.id === current?.id && !props.topics.some((x) => x.id === topic.id)
+                        ? t("archivedTopic", { name: topic.name })
+                        : topic.name}
+                    </option>
+                  ))}
+                </select>
+                {chosenTopic ? (
+                  <TopicBadge name={chosenTopic.name} color={chosenTopic.color} />
+                ) : null}
+              </div>
+              <p id={`${idPrefix}-tema-nota`} className="text-sm text-muted-foreground">
+                {t("topicHint")}
+              </p>
+            </div>
+          )}
           {isSubmodule ? (
             <p className="text-sm text-muted-foreground">{t("subInherits")}</p>
           ) : (

@@ -3,11 +3,11 @@ import "server-only";
 import type { ModuleRow } from "@/lib/modules";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-type DbError = { code: string; message: string };
+type DbError = { code: string; message: string; hint?: string | null };
 
 export type ModuleWriteFailure = {
   ok: false;
-  reason: "not_found" | "not_empty" | "too_deep" | "stale" | "not_allowed";
+  reason: "not_found" | "not_empty" | "too_deep" | "stale" | "not_allowed" | "topic_unavailable";
 };
 export type ModuleWriteResult<T extends object = object> = ({ ok: true } & T) | ModuleWriteFailure;
 
@@ -21,6 +21,9 @@ function writeError(error: DbError, what: string): ModuleWriteFailure {
       return { ok: false, reason: "stale" };
     case "42501":
       return { ok: false, reason: "not_allowed" };
+    case "P0002":
+      if (error.hint === "topic") return { ok: false, reason: "topic_unavailable" };
+      throw new Error(`${what} non riuscito: ${error.message}`);
     default:
       throw new Error(`${what} non riuscito: ${error.message}`);
   }
@@ -31,7 +34,9 @@ export async function listModules(): Promise<ModuleRow[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("modules")
-    .select("id, parent_id, title, description, always_included, position")
+    .select(
+      "id, parent_id, title, description, always_included, position, topic:topics(id, name, color, archived)",
+    )
     .order("position");
   if (error) throw new Error(`Lettura dei moduli non riuscita: ${error.message}`);
   return (data ?? []).map((row) => ({
@@ -41,6 +46,7 @@ export async function listModules(): Promise<ModuleRow[]> {
     description: row.description,
     alwaysIncluded: row.always_included,
     position: row.position,
+    topic: row.topic ?? null,
   }));
 }
 
@@ -59,6 +65,7 @@ export async function createModule(input: {
   title: string;
   description: string;
   alwaysIncluded: boolean;
+  topicId: string | null;
 }): Promise<ModuleWriteResult<{ id: string }>> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -69,6 +76,7 @@ export async function createModule(input: {
       description: input.description,
       // Solo i moduli principali: un sottomodulo segue il genitore.
       always_included: input.parentId ? false : input.alwaysIncluded,
+      topic_id: input.parentId ? null : input.topicId,
     })
     .select("id")
     .single();
@@ -84,6 +92,7 @@ export async function updateModule(input: {
   title: string;
   description: string;
   alwaysIncluded: boolean;
+  topicId: string | null;
 }): Promise<ModuleWriteResult> {
   const supabase = await createSupabaseServerClient();
   const { data: current } = await supabase
@@ -100,6 +109,8 @@ export async function updateModule(input: {
       description: input.description,
       // Un sottomodulo non ha "Sempre incluso": segue il genitore.
       always_included: current.parent_id ? false : input.alwaysIncluded,
+      // Il tema solo sui moduli principali: un sottomodulo prende quello del genitore.
+      topic_id: current.parent_id ? null : input.topicId,
     })
     .eq("id", input.moduleId)
     .select("id");

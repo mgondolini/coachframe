@@ -25,7 +25,9 @@ import {
   totalVideos,
 } from "@/lib/modules";
 import { requireUser } from "@/server/services/auth.service";
-import { getModuleTree } from "@/server/services/modules.service";
+import { TopicBadge } from "@/components/topic-badge";
+import type { ModuleDialogTopic } from "@/features/videos/module-dialog";
+import { getModuleTopicChoices, getModuleTree } from "@/server/services/modules.service";
 import { listModuleVideos } from "@/server/services/videos.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,15 +62,21 @@ function NewModuleFallback() {
 
 async function HeaderActions({ searchParams }: { searchParams: SearchParams }) {
   await requireUser(STAFF_ROLES);
-  const [tree, moduleId, t] = await Promise.all([
+  const [tree, moduleId, topics, t] = await Promise.all([
     getModuleTree(),
     selectedModuleId(searchParams),
+    getModuleTopicChoices(),
     getTranslations("videos"),
   ]);
   const selected = findModule(tree, moduleId)?.module.id ?? tree[0]?.id;
   return (
     <>
-      <ModuleDialog mode="create" parent={null} trigger={newModuleButton(t("newModule"))} />
+      <ModuleDialog
+        mode="create"
+        parent={null}
+        topics={topics}
+        trigger={newModuleButton(t("newModule"))}
+      />
       {selected ? (
         <AddVideoButton modules={moduleOptions(tree)} defaultModuleId={selected} />
       ) : null}
@@ -78,9 +86,10 @@ async function HeaderActions({ searchParams }: { searchParams: SearchParams }) {
 
 async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
   await requireUser(STAFF_ROLES);
-  const [tree, moduleId, t] = await Promise.all([
+  const [tree, moduleId, topics, t] = await Promise.all([
     getModuleTree(),
     selectedModuleId(searchParams),
+    getModuleTopicChoices(),
     getTranslations("videos"),
   ]);
 
@@ -91,7 +100,12 @@ async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
         title={t("emptyTitle")}
         description={t("emptyDescription")}
         action={
-          <ModuleDialog mode="create" parent={null} trigger={newModuleButton(t("newModule"))} />
+          <ModuleDialog
+            mode="create"
+            parent={null}
+            topics={topics}
+            trigger={newModuleButton(t("newModule"))}
+          />
         }
       />
     );
@@ -115,7 +129,12 @@ async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
         <p className="px-1 pt-4 text-sm text-muted-foreground">{t("tree.hint")}</p>
       </section>
       <Suspense key={found.module.id} fallback={<PageSkeleton />}>
-        <ModulePanel module={found.module} parent={found.parent} modules={moduleOptions(tree)} />
+        <ModulePanel
+          module={found.module}
+          parent={found.parent}
+          modules={moduleOptions(tree)}
+          topics={topics}
+        />
       </Suspense>
     </div>
   );
@@ -125,10 +144,12 @@ async function ModulePanel({
   module,
   parent,
   modules,
+  topics,
 }: {
   module: ModuleNode | ModuleNode["children"][number];
   parent: ModuleNode | null;
   modules: ModuleOption[];
+  topics: ModuleDialogTopic[];
 }) {
   const [videos, t] = await Promise.all([listModuleVideos(module.id), getTranslations("videos")]);
   const visibility = parent
@@ -136,6 +157,8 @@ async function ModulePanel({
     : module.alwaysIncluded
       ? t("module.visibleAll")
       : t("module.visibleUnlocked");
+  // Un sottomodulo prende il tema del modulo principale.
+  const topic = (parent ? parent.topic : module.topic) ?? null;
 
   return (
     <section
@@ -175,6 +198,13 @@ async function ModulePanel({
               <Badge variant="outline" className={`${PILL} bg-muted`}>
                 {visibility}
               </Badge>
+              {topic ? (
+                <TopicBadge
+                  name={parent ? t("module.inheritedTopic", { name: topic.name }) : topic.name}
+                  color={topic.color}
+                  className={PILL}
+                />
+              ) : null}
             </div>
           </div>
         </div>
@@ -187,7 +217,9 @@ async function ModulePanel({
               description: module.description,
               alwaysIncluded: module.alwaysIncluded,
               isSubmodule: parent !== null,
+              topic: module.topic ?? null,
             }}
+            topics={topics}
             trigger={
               <Button variant="outline">
                 <Pencil aria-hidden data-icon="inline-start" />
@@ -199,6 +231,7 @@ async function ModulePanel({
             <ModuleDialog
               mode="create"
               parent={{ id: module.id, title: module.title }}
+              topics={topics}
               trigger={
                 <Button variant="outline">
                   <FolderPlus aria-hidden data-icon="inline-start" />

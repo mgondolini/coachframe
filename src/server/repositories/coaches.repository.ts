@@ -111,6 +111,7 @@ export async function removeClientCoach(input: {
 }
 
 export type MyCoachRow = {
+  topicId: string;
   topicName: string;
   topicColor: string;
   firstName: string;
@@ -125,6 +126,7 @@ export async function listMyCoaches(): Promise<MyCoachRow[]> {
   const { data, error } = await supabase.rpc("my_coaches");
   if (error) throw new Error(`Lettura dei coach non riuscita: ${error.message}`);
   return (data ?? []).map((row) => ({
+    topicId: row.topic_id,
     topicName: row.topic_name,
     topicColor: row.topic_color,
     firstName: row.first_name,

@@ -69,6 +69,7 @@ describe("buildLibrary", () => {
       id: "mindset",
       title: "mindset",
       description: "mindset…",
+      topic: null,
     });
   });
 
