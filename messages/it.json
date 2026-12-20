@@ -72,7 +72,7 @@
     "title": "Profilo",
     "description": "Foto, dati personali, email e password.",
     "emailConfirmed": "Email confermata: da ora entri con {email}.",
-    "phone": "Cellulare: <value>{phone}</value>. Per cambiarlo scrivi alla tua coach.",
+    "phone": "Cellulare: <value>{phone}</value>. Per cambiarlo, scrivi al team di coaching.",
     "logout": "Esci dall'account",
     "sections": {
       "photo": "Foto",
@@ -150,7 +150,7 @@
   },
   "auth": {
     "errors": {
-      "accountDisabled": "Questo account è disattivato. Per riattivarlo scrivi alla tua coach.",
+      "accountDisabled": "Questo account è disattivato. Per riattivarlo, scrivi al team di coaching.",
       "wrongCredentials": "Email o password non corretti.",
       "resetLinkInvalid": "Il link non è più valido. Chiedi una nuova email per reimpostare la password.",
       "samePassword": "La nuova password deve essere diversa da quella attuale.",
@@ -164,7 +164,7 @@
       "submitting": "Accesso in corso…",
       "forgotPassword": "Password dimenticata?",
       "urlErrors": {
-        "accountDisabled": "Questo account è disattivato. Per riattivarlo scrivi alla tua coach.",
+        "accountDisabled": "Questo account è disattivato. Per riattivarlo, scrivi al team di coaching.",
         "linkInvalid": "Il link non è valido o è scaduto. Chiedi una nuova email per reimpostare la password."
       }
     },
@@ -174,7 +174,7 @@
       "sent": "Se l'email corrisponde a un account, tra poco riceverai un link per scegliere una nuova password. Controlla anche nella posta indesiderata.",
       "submit": "Inviami il link",
       "submitting": "Invio in corso…",
-      "noEmail": "Non ricevi l'email? Chiedi alla tua coach un nuovo link.",
+      "noEmail": "Non ricevi l'email? Chiedi un nuovo link al team di coaching.",
       "backToLogin": "Torna all'accesso"
     },
     "reset": {
@@ -186,23 +186,23 @@
   "invite": {
     "errors": {
       "emailTaken": "Questa email è già usata da un altro account. Usane un'altra.",
-      "invalidLink": "Questo link non è più valido. Chiedi alla tua coach un nuovo link."
+      "invalidLink": "Questo link non è più valido. Chiedi un nuovo link al team di coaching."
     },
     "password": {
       "title": "Scegli una nuova password",
-      "description": "Ciao {name}, la tua coach ti ha mandato questo link per entrare di nuovo in {appName}. Scegli la password che userai d'ora in poi.",
+      "description": "Ciao {name}, ecco il tuo link per entrare di nuovo in {appName}. Scegli la password che userai d'ora in poi.",
       "submit": "Salva ed entra",
       "submitting": "Salvataggio…"
     },
     "activation": {
       "title": "Ti diamo il benvenuto in {appName}",
       "description": "Completa il tuo profilo e scegli email e password: le userai per entrare.",
-      "phoneHint": "L'ha inserito la tua coach: per cambiarlo scrivile.",
+      "phoneHint": "Inserito dal team di coaching: per cambiarlo, scrivi al team.",
       "emailHint": "La userai per entrare e per recuperare la password. Se serve, correggila.",
       "submit": "Attiva il mio account",
       "submitting": "Attivazione in corso…",
       "staffDescription": "Completa il tuo profilo e scegli email e password: le userai per entrare nell'area del team.",
-      "staffPhoneHint": "L'ha inserito l'admin: per cambiarlo scrivile.",
+      "staffPhoneHint": "Inserito dall'admin: per cambiarlo, chiedi all'admin.",
       "staffEmailHint": "La userai per entrare e per recuperare la password."
     },
     "invalidTitle": "Link non valido"
@@ -214,9 +214,9 @@
       "inviteDisabled": "L'account è disattivato: riattivalo prima di mandare un nuovo link.",
       "notAllowed": "Questa modifica non è possibile per questo cliente. Aggiorna la pagina.",
       "invalidDetails": "Controlla i campi e riprova.",
-      "coachRequired": "Scegli una coach.",
-      "coachAdminOnly": "La coach di riferimento la cambia solo l'admin.",
-      "coachInactive": "Scegli una coach del team attiva.",
+      "coachRequired": "Scegli una persona del team.",
+      "coachAdminOnly": "Solo l'admin può cambiare coach di riferimento.",
+      "coachInactive": "Scegli una persona del team con l'account attivo.",
       "invalidPhase": "Fase non valida.",
       "emailTaken": "Questa email è già di un altro cliente o di un account. Lasciala vuota o usane un'altra.",
       "moduleNotFound": "Modulo non trovato. Aggiorna la pagina.",
@@ -244,9 +244,10 @@
       "byJourney": "Filtra per stato del percorso",
       "all": "Tutti",
       "coach": "Coach",
-      "allCoaches": "Tutte le coach",
+      "allCoaches": "Tutto il team",
       "search": "Cerca un cliente",
-      "searchPlaceholder": "Cerca per nome o email"
+      "searchPlaceholder": "Cerca per nome o email",
+      "myClients": "I miei clienti"
     },
     "table": {
       "caption": "Clienti",
@@ -326,7 +327,9 @@
         "moduleUnlocked": "Modulo sbloccato",
         "moduleLocked": "Modulo bloccato",
         "moduleUnlockedNamed": "Modulo «{module}» sbloccato",
-        "moduleLockedNamed": "Modulo «{module}» bloccato"
+        "moduleLockedNamed": "Modulo «{module}» bloccato",
+        "coachChangedTopic": "Coach di riferimento per {topic}: {name}",
+        "noCoach": "nessuno"
       }
     },
     "account": {
@@ -365,24 +368,42 @@
       "emailLoginHint": "È l'email con cui il cliente entra nell'app: cambia subito.",
       "saved": "Dati del cliente salvati."
     },
-    "coach": {
+    "referenceCoaches": {
       "title": "Coach di riferimento",
+      "empty": "Nessun coach di riferimento.",
+      "none": "Nessuno",
       "since": "{role} · dal {date}",
       "roleDescription": {
         "admin": "Admin e coach",
         "coach": "Coach",
         "client": "Cliente"
       },
-      "change": "Cambia coach",
-      "changed": "Ora la coach di riferimento è {name}.",
-      "sharedAdmin": "Il cliente è condiviso: tutte le coach lo vedono. La coach di riferimento la cambi solo tu, come admin.",
-      "sharedCoach": "Il cliente è condiviso: tutte le coach lo vedono. La coach di riferimento la cambia solo l'admin."
+      "assign": "Assegna coach di riferimento",
+      "addTopic": "Aggiungi tema",
+      "topic": "Tema",
+      "coach": "Coach",
+      "chooseCoach": "Scegli una persona del team",
+      "follows": "{name} · segue {topic}",
+      "suggestionHint": "Ti proponiamo chi segue questo tema; puoi scegliere chiunque nel team.",
+      "save": "Assegna",
+      "change": "Cambia",
+      "changeFor": "Cambia coach per {topic}",
+      "coachFor": "Coach di riferimento per {topic}",
+      "changed": "Coach di riferimento per {topic}: {name}.",
+      "remove": "Togli",
+      "removeFor": "Togli coach per {topic}",
+      "removeConfirmTitle": "Togliere coach per {topic}?",
+      "removeConfirmDescription": "{name} non sarà più coach di riferimento per {topic}. Puoi assegnare di nuovo il tema quando vuoi.",
+      "removed": "Tema {topic} senza coach di riferimento.",
+      "avatarLabel": "{name} · {topic}",
+      "sharedAdmin": "Il cliente è condiviso: tutto il team lo vede. Solo tu, come admin, scegli coach di riferimento per ogni tema.",
+      "sharedCoach": "Il cliente è condiviso: tutto il team lo vede. Solo l'admin sceglie coach di riferimento per ogni tema."
     },
     "note": {
       "title": "Nota interna sul pacchetto",
       "label": "Nota interna",
       "placeholder": "Es. pacchetto di 6 mesi, pagato fino a marzo.",
-      "hint": "La vedono solo le coach, mai il cliente. {length}/{max}",
+      "hint": "La vede solo il team, mai il cliente. {length}/{max}",
       "submit": "Salva nota",
       "saved": "Nota salvata."
     },
@@ -510,7 +531,7 @@
     "client": {
       "greeting": "Ciao, {name}!",
       "greetingNoName": "Ciao!",
-      "welcome": "Ti diamo il benvenuto in {appName}. Qui seguirai il tuo percorso con la tua coach.",
+      "welcome": "Ti diamo il benvenuto in {appName}. Qui segui il tuo percorso di coaching.",
       "today": "Oggi è {date}: ecco cosa c'è di nuovo per te.",
       "continueWatching": "Continua a guardare",
       "allVideos": "Tutti i video",
@@ -532,20 +553,20 @@
       "phoneTaken": "C'è già un invito aperto per questo cellulare.",
       "notAllowed": "Questa operazione la può fare solo l'admin.",
       "inviteNotFound": "Questo invito non c'è più. Aggiorna la pagina.",
-      "hasClients": "Prima riassegna i suoi clienti a un'altra coach: poi potrai disattivarla.",
+      "hasClients": "È ancora coach di riferimento per alcuni clienti: riassegnali prima di disattivare l'account.",
       "self": "Non puoi disattivare il tuo account.",
       "memberNotFound": "Persona del team non trovata.",
-      "deleteHasClients": "Prima riassegna i suoi clienti a un'altra coach: poi potrai eliminarla.",
+      "deleteHasClients": "È ancora coach di riferimento per alcuni clienti: riassegnali prima di eliminare l'account.",
       "deleteSelf": "Non puoi eliminare il tuo account.",
-      "deleteNotCoach": "Si possono eliminare solo le coach, non gli account admin."
+      "deleteNotCoach": "Si possono eliminare solo gli account con ruolo Coach, non quelli admin."
     },
     "title": "Team",
-    "description": "Le coach che seguono i clienti. Ogni cliente ha una coach di riferimento, che scegli dalla sua scheda.",
-    "sharedNote": "I clienti sono condivisi: ogni coach li vede e li gestisce tutti. Il numero indica di quanti è coach di riferimento. Per disattivare o eliminare una coach, prima riassegna i suoi clienti.",
+    "description": "Le persone che seguono i clienti. Per ogni cliente e tema, dalla scheda del cliente scegli chi è coach di riferimento.",
+    "sharedNote": "I clienti sono condivisi: tutto il team li vede e li gestisce. Il numero indica per quanti clienti la persona è coach di riferimento, in almeno un tema. Per disattivare o eliminare un account, prima riassegna i suoi clienti.",
     "invite": {
-      "open": "Invita una coach",
-      "title": "Invita una coach",
-      "description": "Le mandiamo su WhatsApp un link personale, valido {days} giorni. Si registra con email, password e foto.",
+      "open": "Invita coach",
+      "title": "Invita coach",
+      "description": "Riceve su WhatsApp un link personale, valido {days} giorni, e si registra con email, password e foto.",
       "phoneHint": "Il numero su cui riceve il link su WhatsApp.",
       "role": "Ruolo",
       "roleHint": "L'admin gestisce anche il team e vede tutti i clienti.",
@@ -569,15 +590,15 @@
       "self": "{name} (tu)",
       "clientsCount": "{count, plural, one {# cliente} other {# clienti}}",
       "noClients": "Nessuno",
-      "statusActive": "Attiva",
-      "statusDisabled": "Disattivata",
+      "statusActive": "Account attivo",
+      "statusDisabled": "Account disattivato",
       "statusInvited": "Invito inviato",
       "statusExpired": "Invito scaduto",
-      "invitedOn": "Invitata il {date}",
+      "invitedOn": "Invito inviato il {date}",
       "disable": "Disattiva",
       "disableConfirmTitle": "Disattivare {name}?",
-      "disableConfirmDescription": "Non potrà più entrare nell'app. Potrai riattivarla quando vuoi.",
-      "disableBlocked": "{count, plural, one {Ha # cliente di riferimento: riassegnalo prima.} other {Ha # clienti di riferimento: riassegnali prima.}}",
+      "disableConfirmDescription": "Non potrà più entrare nell'app. Puoi riattivare l'account quando vuoi.",
+      "disableBlocked": "Coach di riferimento per {clients}: riassegna prima i clienti.",
       "disabled": "Account disattivato.",
       "enable": "Riattiva",
       "enableConfirmTitle": "Riattivare {name}?",
@@ -593,8 +614,23 @@
       "revoked": "Invito annullato.",
       "delete": "Elimina",
       "deleteConfirmTitle": "Eliminare {name}?",
-      "deleteConfirmDescription": "L'account viene cancellato e non potrà più entrare. Moduli e video che ha creato restano. Non si può annullare: se vuoi solo sospenderla, usa Disattiva.",
-      "deleted": "Account eliminato."
+      "deleteConfirmDescription": "L'account viene cancellato e non potrà più entrare. Moduli e video che ha creato restano. Non si può annullare: per sospendere solo l'accesso, usa Disattiva.",
+      "deleted": "Account eliminato.",
+      "topics": "Temi seguiti",
+      "noTopics": "Nessun tema",
+      "referenceClient": "{name} ({topics})"
+    },
+    "topics": {
+      "edit": "Temi",
+      "editFor": "Temi seguiti da {name}",
+      "dialogTitle": "Temi seguiti da {name}",
+      "dialogDescription": "Per ogni tema scelto, questa persona viene proposta come coach di riferimento. Se crea un cliente, lo diventa per questi temi.",
+      "legend": "Temi",
+      "save": "Salva temi",
+      "saved": "Temi salvati.",
+      "errors": {
+        "notFound": "Uno dei temi non c'è più. Aggiorna la pagina."
+      }
     }
   },
   "whatsapp": {
@@ -738,7 +774,7 @@
       "modules": "Moduli",
       "modulesSummary": "{open} di {total} moduli sbloccati",
       "emptyTitle": "Ancora nessun video",
-      "emptyDescription": "La tua coach sta preparando i contenuti del percorso. Torna presto a dare un'occhiata.",
+      "emptyDescription": "Il team di coaching sta preparando i contenuti del percorso. Torna presto a dare un'occhiata.",
       "videoCount": "{count, plural, one {# video} other {# video}}",
       "moduleSummaryWithSubs": "{submodules, plural, one {# sottomodulo} other {# sottomoduli}} · {videos, plural, one {# video} other {# video}}",
       "newCount": "{count, plural, one {# nuovo} other {# nuovi}}",
@@ -746,8 +782,8 @@
       "seenCount": "{seen} di {total} visti",
       "locked": "Bloccato",
       "notIncluded": "Non incluso nel tuo percorso",
-      "askCoach": "Chiedi alla coach come sbloccarlo",
-      "askCoachNoPhone": "Chiedi alla tua coach come sbloccarlo.",
+      "askCoach": "Chiedi come sbloccarlo",
+      "askCoachNoPhone": "Chiedi al team di coaching come sbloccarlo.",
       "opensWhatsApp": " (si apre WhatsApp)",
       "new": "Nuovo",
       "seen": "Già visto",
@@ -755,7 +791,7 @@
       "submodules": "Sottomoduli",
       "moduleVideos": "Video del modulo",
       "moduleEmptyTitle": "Ancora nessun video in questo modulo",
-      "moduleEmptyDescription": "Quando la tua coach li aggiunge, li trovi qui.",
+      "moduleEmptyDescription": "Quando il team di coaching li aggiunge, li trovi qui.",
       "filter": {
         "label": "Filtra i video",
         "all": "Tutti · {count}",
@@ -766,7 +802,7 @@
       "addedOn": "Aggiunto il {date}",
       "minutes": "{count} min",
       "next": "Video successivo",
-      "coachNote": "Nota della coach",
+      "coachNote": "Nota di coaching",
       "inThisModule": "In questo modulo",
       "search": {
         "label": "Cerca un video",

@@ -11,7 +11,7 @@ import { AddClientDialog } from "@/features/clients/add-client-dialog";
 import { ClientFilters } from "@/features/clients/client-filters";
 import { ClientsTable } from "@/features/clients/clients-table";
 import { JourneyFilter } from "@/features/clients/journey-filter";
-import { parseClientFilters } from "@/lib/clients";
+import { MY_CLIENTS_PARAM, parseClientFilters } from "@/lib/clients";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import { listClients, listCoachOptions } from "@/server/services/clients.service";
@@ -26,11 +26,13 @@ export async function generateMetadata(): Promise<Metadata> {
 type SearchParams = PageProps<"/admin/clienti">["searchParams"];
 
 async function ClientsList({ searchParams }: { searchParams: SearchParams }) {
-  await requireUser(STAFF_ROLES);
+  const user = await requireUser(STAFF_ROLES);
   const [params, t] = await Promise.all([searchParams, getTranslations("clients.list")]);
   const filters = parseClientFilters(params);
+  // "I miei clienti": quelli in cui chi è collegato è coach di riferimento per almeno un tema.
+  const coachId = filters.mine ? user.id : filters.coachId;
   const [{ rows, counts, total }, coaches] = await Promise.all([
-    listClients(filters),
+    listClients({ ...filters, coachId }),
     listCoachOptions(),
   ]);
 
@@ -39,7 +41,8 @@ async function ClientsList({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const kept: Record<string, string> = {};
-  if (filters.coachId) kept.coach = filters.coachId;
+  if (filters.mine) kept.coach = MY_CLIENTS_PARAM;
+  else if (filters.coachId) kept.coach = filters.coachId;
   if (filters.query) kept.q = filters.query;
 
   return (

@@ -98,16 +98,16 @@ test.beforeAll(async () => {
 
   const { data: client } = await supabase
     .from("clients")
-    .select("id, coach_id")
+    .select("id, coaches:client_coaches (coach_id)")
     .eq("phone", E2E_ACTIVE_CLIENTS.watcher)
     .single()
     .throwOnError();
-  ids.admin = client.coach_id;
+  ids.admin = client.coaches[0]!.coach_id;
   await supabase
     .from("module_access")
     .insert({ client_id: client.id, module_id: ids.open })
     .throwOnError();
-  // La coach di riferimento ha un cellulare: "Chiedi alla coach" apre WhatsApp.
+  // Il coach di riferimento ha un cellulare: "Chiedi come sbloccarlo" apre WhatsApp.
   await supabase.from("profiles").update({ phone: COACH_PHONE }).eq("id", ids.admin).throwOnError();
 });
 
@@ -151,7 +151,7 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
   await expect(openCard).toContainText("0 di 2 visti");
   const lockedCard = modules.getByRole("listitem").filter({ hasText: names.locked });
   await expect(lockedCard).toContainText("Non incluso nel tuo percorso");
-  const ask = lockedCard.getByRole("link", { name: /Chiedi alla coach come sbloccarlo/ });
+  const ask = lockedCard.getByRole("link", { name: /Chiedi come sbloccarlo/ });
   await expect(ask).toHaveAttribute("href", /^https:\/\/wa\.me\/393471234567\?text=/);
   await expect(page.getByRole("region", { name: "Ultimo aggiunto" })).toBeVisible();
 

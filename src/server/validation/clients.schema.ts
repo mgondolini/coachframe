@@ -47,7 +47,7 @@ export const optionalEmailField = z
 
 /**
  * "Aggiungi cliente" (A-02): lo stesso schema per il form e per le Server Actions
- * createClientAction e createClientAndInviteAction. La coach di riferimento è chi lo crea.
+ * createClientAction e createClientAndInviteAction. Chi lo crea diventa coach di riferimento per i temi che segue.
  */
 export const addClientSchema = z.object({
   firstName: firstNameField,
@@ -101,7 +101,14 @@ export const clientNoteSchema = z.object({
 });
 export type ClientNoteInput = z.input<typeof clientNoteSchema>;
 
-export const clientCoachSchema = z.object({ clientId: z.uuid(), coachId: z.uuid() });
+/** Coach di riferimento per un tema (ST-05): un coach per cliente e tema. */
+export const clientCoachSchema = z.object({
+  clientId: z.uuid(),
+  topicId: z.uuid(),
+  coachId: z.uuid(),
+});
+
+export const removeClientCoachSchema = z.object({ clientId: z.uuid(), topicId: z.uuid() });
 
 export const clientPhaseSchema = z.object({
   clientId: z.uuid(),

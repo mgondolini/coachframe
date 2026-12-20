@@ -6,11 +6,13 @@ import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import * as clientsService from "@/server/services/clients.service";
+import * as coachesService from "@/server/services/coaches.service";
 import * as invitesService from "@/server/services/invites.service";
 import {
   addClientSchema,
   clientAccountSchema,
   clientCoachSchema,
+  removeClientCoachSchema,
   clientDetailsSchema,
   clientIdSchema,
   clientNoteSchema,
@@ -134,25 +136,40 @@ export async function updateClientNoteAction(input: unknown): Promise<ActionResu
   return ok();
 }
 
-/** "Cambia coach": solo l'admin (ST-05). */
-export async function changeClientCoachAction(input: unknown): Promise<ActionResult> {
+function coachFailure(reason: Extract<coachesService.CoachChangeResult, { ok: false }>["reason"]) {
+  switch (reason) {
+    case "not_allowed":
+      return fail("clients.errors.coachAdminOnly");
+    case "invalid":
+      return fail("clients.errors.coachInactive");
+    default:
+      return fail("clients.errors.notFound");
+  }
+}
+
+/** Coach di riferimento per un tema: assegna o cambia. Solo l'admin (ST-05, S-03). */
+export async function setClientCoachAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser(STAFF_ROLES);
   const parsed = clientCoachSchema.safeParse(input);
   if (!parsed.success) return fail("clients.errors.coachRequired");
 
-  const result = await clientsService.changeClientCoach(
-    user,
-    parsed.data.clientId,
-    parsed.data.coachId,
-  );
-  if (!result.ok) {
-    return fail(
-      result.reason === "not_allowed"
-        ? "clients.errors.coachAdminOnly"
-        : "clients.errors.coachInactive",
-    );
-  }
+  const result = await coachesService.setClientCoach(user, parsed.data);
+  if (!result.ok) return coachFailure(result.reason);
   refreshClient(parsed.data.clientId);
+  revalidatePath("/admin/team");
+  return ok();
+}
+
+/** Toglie il coach di riferimento di un tema. Solo l'admin. */
+export async function removeClientCoachAction(input: unknown): Promise<ActionResult> {
+  const user = await requireUser(STAFF_ROLES);
+  const parsed = removeClientCoachSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+
+  const result = await coachesService.removeClientCoach(user, parsed.data);
+  if (!result.ok) return coachFailure(result.reason);
+  refreshClient(parsed.data.clientId);
+  revalidatePath("/admin/team");
   return ok();
 }
 

@@ -3,7 +3,7 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 
 import { whatsAppUrl } from "@/lib/phone";
-import { getMyCoachContact } from "@/server/services/clients.service";
+import { getMyCoachContact } from "@/server/services/coaches.service";
 
 /**
  * Link "Chiedi alla coach come sbloccarlo" per ogni modulo: WhatsApp verso la coach di

@@ -35,12 +35,15 @@ function InviteActionFallback() {
 
 async function TeamList() {
   const user = await requireUser(["admin"]);
-  const [{ members, invites }, t] = await Promise.all([listTeam(user), getTranslations("team")]);
+  const [{ members, invites, topics }, t] = await Promise.all([
+    listTeam(user),
+    getTranslations("team"),
+  ]);
 
   // C'è sempre almeno l'admin che guarda: l'elenco non è mai vuoto.
   return (
     <div className="flex flex-col gap-4">
-      <TeamTable members={members} invites={invites} />
+      <TeamTable members={members} invites={invites} topics={topics} />
       <p className="text-sm text-muted-foreground">{t("sharedNote")}</p>
     </div>
   );

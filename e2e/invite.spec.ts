@@ -79,7 +79,7 @@ test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, co
   // 5. Il link non vale una seconda volta (N-03).
   await clientPage.goto(inviteLink.pathname);
   await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText("Link non valido");
-  await expect(clientPage.getByText("Chiedi alla tua coach un nuovo link.")).toBeVisible();
+  await expect(clientPage.getByText("Chiedi un nuovo link al team di coaching.")).toBeVisible();
   await clientContext.close();
 
   // 6. Nell'elenco della coach il cliente ora è In percorso.

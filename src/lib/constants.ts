@@ -82,3 +82,8 @@ export const VIDEO_STATUS_VALUES = ["published", "draft"] as const;
 export type VideoStatus = (typeof VIDEO_STATUS_VALUES)[number];
 export const VIDEO_TITLE_MAX_LENGTH = 120;
 export const VIDEO_NOTE_MAX_LENGTH = 1000;
+
+/** Palette dei temi (A-12): sei colori chiari, tutti con testo scuro sopra. */
+export const TOPIC_COLORS = ["wisteria", "peach", "aqua", "butter", "sky", "rose"] as const;
+export type TopicColor = (typeof TOPIC_COLORS)[number];
+export const TOPIC_NAME_MAX_LENGTH = 30;

@@ -27,8 +27,12 @@ export function ClientHistory({ items }: { items: ClientHistoryItem[] }) {
           ? t("events.phaseChanged", { from: tc(`phase.${enumKey(event.from)}`), to })
           : t("events.phaseSet", { to });
       }
-      case "coach_changed":
-        return t("events.coachChanged", { name: event.coachName || "—" });
+      case "coach_changed": {
+        const name = event.removed ? t("events.noCoach") : event.coachName || "—";
+        return event.topic
+          ? t("events.coachChangedTopic", { topic: event.topic, name })
+          : t("events.coachChanged", { name });
+      }
       case "details_updated":
         return event.fields.length
           ? t("events.detailsUpdatedFields", {

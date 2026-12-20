@@ -8,13 +8,14 @@ import { AccountCard } from "@/features/clients/detail/account-card";
 import { ClientDetailsCard } from "@/features/clients/detail/client-details-card";
 import { ClientHeader } from "@/features/clients/detail/client-header";
 import { ClientHistory } from "@/features/clients/detail/client-history";
-import { CoachCard } from "@/features/clients/detail/coach-card";
 import { InternalNoteCard } from "@/features/clients/detail/internal-note-card";
 import { InviteCard } from "@/features/clients/detail/invite-card";
 import { PhaseCard } from "@/features/clients/detail/phase-card";
+import { ReferenceCoachesCard } from "@/features/clients/detail/reference-coaches-card";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import { getClientDetail, listCoachOptions } from "@/server/services/clients.service";
+import { listTopics, topicCoachIds } from "@/server/services/coaches.service";
 import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +30,12 @@ async function ClientDetailView({ params }: { params: Params }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [client, coaches] = await Promise.all([getClientDetail(id), listCoachOptions()]);
+  const [client, coaches, topics, topicCoaches] = await Promise.all([
+    getClientDetail(id),
+    listCoachOptions(),
+    listTopics(),
+    topicCoachIds(),
+  ]);
   if (!client) notFound();
 
   return (
@@ -51,11 +57,13 @@ async function ClientDetailView({ params }: { params: Params }) {
           <InternalNoteCard clientId={client.id} note={client.note} />
         </div>
         <div className="flex flex-col gap-6">
-          <CoachCard
+          <ReferenceCoachesCard
             clientId={client.id}
-            coach={client.coach}
+            coaches={client.coaches}
             canChange={user.role === "admin"}
             options={coaches}
+            topics={topics}
+            topicCoaches={topicCoaches}
           />
           <AccountCard
             clientId={client.id}

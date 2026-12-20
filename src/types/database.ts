@@ -19,6 +19,50 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"client_coaches": {
+                  Row: {
+                    "client_id": string,"coach_id": string,"created_at": string,"created_by": string | null,"topic_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"coach_id": string,"created_at"?: string,"created_by"?: string | null,"topic_id": string
+                  }
+                  Update: {
+                    "client_id"?: string,"coach_id"?: string,"created_at"?: string,"created_by"?: string | null,"topic_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_coaches_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_coaches_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients_staff"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_coaches_coach_id_fkey"
+      columns: ["coach_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_coaches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_coaches_topic_id_fkey"
+      columns: ["topic_id"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"client_events": {
                   Row: {
                     "actor_id": string | null,"client_id": string,"created_at": string,"details": NonNullable<Json>,"id": string,"type": Database["public"]['Enums']["client_event_type"]
@@ -85,23 +129,17 @@ isOneToOne: false
                   ]
                 },"clients": {
                   Row: {
-                    "account_status": Database["public"]['Enums']["client_account_status"],"activated_at": string | null,"birth_date": string | null,"coach_id": string,"created_at": string,"created_by": string | null,"email": string | null,"first_name": string,"id": string,"internal_note": string,"last_name": string,"phase": Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at": string | null,"phone": string,"updated_at": string,"user_id": string | null
+                    "account_status": Database["public"]['Enums']["client_account_status"],"activated_at": string | null,"birth_date": string | null,"created_at": string,"created_by": string | null,"email": string | null,"first_name": string,"id": string,"internal_note": string,"last_name": string,"phase": Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at": string | null,"phone": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_status"?: Database["public"]['Enums']["client_account_status"],"activated_at"?: string | null,"birth_date"?: string | null,"coach_id": string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"internal_note"?: string,"last_name"?: string,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone": string,"updated_at"?: string,"user_id"?: string | null
+                    "account_status"?: Database["public"]['Enums']["client_account_status"],"activated_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"internal_note"?: string,"last_name"?: string,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone": string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "account_status"?: Database["public"]['Enums']["client_account_status"],"activated_at"?: string | null,"birth_date"?: string | null,"coach_id"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"internal_note"?: string,"last_name"?: string,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "account_status"?: Database["public"]['Enums']["client_account_status"],"activated_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"internal_note"?: string,"last_name"?: string,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
-      foreignKeyName: "clients_coach_id_fkey"
-      columns: ["coach_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "clients_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -112,6 +150,32 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: true
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"coach_topics": {
+                  Row: {
+                    "coach_id": string,"created_at": string,"topic_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "coach_id": string,"created_at"?: string,"topic_id": string
+                  }
+                  Update: {
+                    "coach_id"?: string,"created_at"?: string,"topic_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "coach_topics_coach_id_fkey"
+      columns: ["coach_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coach_topics_topic_id_fkey"
+      columns: ["topic_id"]
+isOneToOne: false
+      referencedRelation: "topics"
       referencedColumns: ["id"]
     }
                   ]
@@ -219,6 +283,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"topics": {
+                  Row: {
+                    "archived": boolean,"color": string,"created_at": string,"created_by": string | null,"id": string,"name": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived"?: boolean,"color": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"position"?: number
+                  }
+                  Update: {
+                    "archived"?: boolean,"color"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "topics_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"video_views": {
                   Row: {
                     "client_id": string,"completed": boolean,"first_opened_at": string,"last_position_seconds": number,"updated_at": string,"video_id": string
@@ -288,23 +372,17 @@ isOneToOne: false
           Views: {
             "clients_staff": {
                   Row: {
-                    "account_status": Database["public"]['Enums']["client_account_status"],"activated_at": string | null,"birth_date": string | null,"coach_id": string,"created_at": string,"created_by": string | null,"email": string | null,"first_name": string,"id": string,"internal_note": string | null,"last_name": string,"phase": Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at": string | null,"phone": string,"updated_at": string,"user_id": string | null
+                    "account_status": Database["public"]['Enums']["client_account_status"],"activated_at": string | null,"birth_date": string | null,"created_at": string,"created_by": string | null,"email": string | null,"first_name": string,"id": string,"internal_note": string | null,"last_name": string,"phase": Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at": string | null,"phone": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "account_status"?: Database["public"]['Enums']["client_account_status"] | null,"activated_at"?: string | null,"birth_date"?: string | null,"coach_id"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"email"?: string | null,"first_name"?: string | null,"id"?: string | null,"internal_note"?: never,"last_name"?: string | null,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"user_id"?: string | null
+                           "account_status"?: Database["public"]['Enums']["client_account_status"] | null,"activated_at"?: string | null,"birth_date"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"email"?: string | null,"first_name"?: string | null,"id"?: string | null,"internal_note"?: never,"last_name"?: string | null,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"user_id"?: string | null
                          }
                         Update: {
-                           "account_status"?: Database["public"]['Enums']["client_account_status"] | null,"activated_at"?: string | null,"birth_date"?: string | null,"coach_id"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"email"?: string | null,"first_name"?: string | null,"id"?: string | null,"internal_note"?: never,"last_name"?: string | null,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"user_id"?: string | null
+                           "account_status"?: Database["public"]['Enums']["client_account_status"] | null,"activated_at"?: string | null,"birth_date"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"email"?: string | null,"first_name"?: string | null,"id"?: string | null,"internal_note"?: never,"last_name"?: string | null,"phase"?: Database["public"]['Enums']["client_phase"] | null,"phase_stopped_at"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"user_id"?: string | null
                          }
                         Relationships: [
                     {
-      foreignKeyName: "clients_coach_id_fkey"
-      columns: ["coach_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "clients_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -327,9 +405,6 @@ isOneToOne: true
 "activate_staff_invite":
 { Args: { "p_avatar_path": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string,"p_user_id": string }; Returns: Database["public"]['Enums']["user_role"]
                            },
-"change_client_coach":
-{ Args: { "p_client_id": string,"p_coach_id": string }; Returns: undefined
-                           },
 "client_progress_summary":
 { Args: Record<PropertyKey, never>; Returns: {
               "client_id": string,"seen_videos": number,"total_modules": number,"total_videos": number,"unlocked_modules": number
@@ -344,10 +419,13 @@ isOneToOne: true
 "create_staff_invite":
 { Args: { "p_expires_at": string,"p_first_name": string,"p_last_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["user_role"],"p_token_hash": string }; Returns: string
                            },
-"my_coach_contact":
+"my_coaches":
 { Args: Record<PropertyKey, never>; Returns: {
-              "first_name": string,"last_name": string,"phone": string
+              "avatar_path": string,"first_name": string,"last_name": string,"phone": string,"topic_color": string,"topic_name": string
             }[]
+                           },
+"remove_client_coach":
+{ Args: { "p_client_id": string,"p_topic_id": string }; Returns: undefined
                            },
 "renew_staff_invite":
 { Args: { "p_expires_at": string,"p_invite_id": string,"p_token_hash": string }; Returns: string
@@ -364,8 +442,14 @@ isOneToOne: true
 "set_client_account_disabled":
 { Args: { "p_actor_id": string,"p_client_id": string,"p_disabled": boolean }; Returns: string
                            },
+"set_client_coach":
+{ Args: { "p_client_id": string,"p_coach_id": string,"p_topic_id": string }; Returns: undefined
+                           },
 "set_client_phase":
 { Args: { "p_client_id": string,"p_phase": Database["public"]['Enums']["client_phase"] }; Returns: undefined
+                           },
+"set_coach_topics":
+{ Args: { "p_coach_id": string,"p_topic_ids": (string)[] }; Returns: undefined
                            },
 "set_module_access":
 { Args: { "p_client_id": string,"p_module_id": string,"p_unlocked": boolean }; Returns: number

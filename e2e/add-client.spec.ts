@@ -32,7 +32,9 @@ test("Aggiungi: il cliente compare in cima all'elenco come Da invitare", async (
   const row = page.getByRole("row").filter({ hasText: `Anna Aggiunta${digits}` });
   await expect(row).toContainText("Da invitare");
   // La coach di riferimento è chi l'ha creato.
-  await expect(row).toContainText(`${E2E_USERS.admin.firstName} Test`);
+  // Chi lo crea diventa coach di riferimento per i temi che segue (l'admin: tutti).
+  await expect(row.getByLabel(`${E2E_USERS.admin.firstName} Test · Marketing`)).toBeVisible();
+  await expect(row.getByLabel(`${E2E_USERS.admin.firstName} Test · Vendite`)).toBeVisible();
   await expect(row.getByRole("button", { name: /Invia invito/ })).toBeVisible();
   // In cima: prima dei clienti creati prima di lui (altri test in parallelo possono
   // aggiungerne di più recenti, quindi non per forza la prima riga).

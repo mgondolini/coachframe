@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { requireUser } from "@/server/services/auth.service";
+import * as coachesService from "@/server/services/coaches.service";
 import * as teamService from "@/server/services/team.service";
 import {
+  coachTopicsSchema,
   inviteCoachSchema,
   staffInviteIdSchema,
   staffMemberIdSchema,
@@ -23,7 +25,7 @@ function refreshTeam() {
   revalidatePath("/admin/team");
 }
 
-/** "Invita una coach" (A-14): crea l'invito e prepara il link wa.me. */
+/** "Invita coach" (A-14): crea l'invito e prepara il link wa.me. */
 export async function inviteCoachAction(
   input: unknown,
 ): Promise<ActionResult<{ firstName: string; whatsAppUrl: string }>> {
@@ -114,5 +116,25 @@ export async function deleteStaffMemberAction(userId: unknown): Promise<ActionRe
   }
   refreshTeam();
   revalidatePath("/admin/clienti");
+  return ok();
+}
+
+/** "Temi seguiti" di un coach (A-13): solo l'admin. */
+export async function setCoachTopicsAction(input: unknown): Promise<ActionResult> {
+  const user = await requireUser(ADMIN_ONLY);
+  const parsed = coachTopicsSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+
+  const result = await coachesService.setCoachTopics(
+    user,
+    parsed.data.coachId,
+    parsed.data.topicIds,
+  );
+  if (!result.ok) {
+    return fail(
+      result.reason === "not_allowed" ? "team.errors.notAllowed" : "team.topics.errors.notFound",
+    );
+  }
+  refreshTeam();
   return ok();
 }

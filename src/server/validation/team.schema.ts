@@ -17,3 +17,9 @@ export const staffInviteIdSchema = z.uuid();
 export const staffStatusSchema = z.object({ userId: z.uuid(), disabled: z.boolean() });
 
 export const staffMemberIdSchema = z.uuid();
+
+/** "Temi seguiti" di un coach (A-13): da zero a tutti i temi attivi. */
+export const coachTopicsSchema = z.object({
+  coachId: z.uuid(),
+  topicIds: z.array(z.uuid()).max(50),
+});

@@ -56,8 +56,13 @@ export function nextPhases(phase: ClientPhase | null): ClientPhase[] {
 export type ClientFilters = {
   journey: ClientJourney | null;
   coachId: string | null;
+  /** "I miei clienti" (?coach=miei): la pagina lo trasforma nell'id di chi è collegato. */
+  mine: boolean;
   query: string;
 };
+
+/** Valore di ?coach= per "I miei clienti". */
+export const MY_CLIENTS_PARAM = "miei";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -74,6 +79,7 @@ export function parseClientFilters(
   return {
     journey: CLIENT_JOURNEYS.find((journey) => CLIENT_JOURNEY_SLUGS[journey] === slug) ?? null,
     coachId: UUID_PATTERN.test(coach) ? coach.toLowerCase() : null,
+    mine: coach === MY_CLIENTS_PARAM,
     query: first(params.q).trim().slice(0, 100),
   };
 }
@@ -90,22 +96,23 @@ export function normalizeSearch(value: string): string {
 type FilterableClient = {
   fullName: string;
   email: string | null;
-  coachId: string;
+  /** Coach di riferimento per almeno un tema. */
+  coachIds: readonly string[];
   journey: ClientJourney;
 };
 
 /**
- * Applica coach e ricerca, poi conta i clienti per stato del percorso (i numeri dei filtri)
+ * Applica coach (di riferimento per almeno un tema) e ricerca, poi conta i clienti per stato del percorso (i numeri dei filtri)
  * e infine applica lo stato scelto.
  */
 export function filterClients<T extends FilterableClient>(
   clients: T[],
-  filters: ClientFilters,
+  filters: Pick<ClientFilters, "journey" | "coachId" | "query">,
 ): { rows: T[]; counts: Record<ClientJourney | "all", number> } {
   const query = normalizeSearch(filters.query);
   const base = clients.filter(
     (client) =>
-      (!filters.coachId || client.coachId === filters.coachId) &&
+      (!filters.coachId || client.coachIds.includes(filters.coachId)) &&
       (!query ||
         normalizeSearch(client.fullName).includes(query) ||
         normalizeSearch(client.email ?? "").includes(query)),

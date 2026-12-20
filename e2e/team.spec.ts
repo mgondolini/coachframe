@@ -23,8 +23,8 @@ test("l'admin invita una coach, che si registra ed entra nell'area staff", async
   await page.getByRole("link", { name: "Team" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Team");
 
-  await page.getByRole("button", { name: "Invita una coach" }).click();
-  const dialog = page.getByRole("dialog", { name: "Invita una coach" });
+  await page.getByRole("button", { name: "Invita coach" }).click();
+  const dialog = page.getByRole("dialog", { name: "Invita coach" });
   await dialog.getByLabel("Nome", { exact: true }).fill("Marta");
   await dialog.getByLabel("Cognome").fill("Verdi");
   await dialog.getByLabel("Cellulare").fill(`399 ${phoneDigits}`);
@@ -65,12 +65,12 @@ test("l'admin invita una coach, che si registra ed entra nell'area staff", async
   // Nel Team ora è attiva, con zero clienti.
   await page.reload();
   const memberRow = page.getByRole("row").filter({ hasText: email });
-  await expect(memberRow).toContainText("Attiva");
+  await expect(memberRow).toContainText("Account attivo");
   await expect(memberRow).toContainText("Coach");
   await expect(memberRow).toContainText("Nessuno");
 });
 
-test("una coach con clienti non si disattiva; una senza sì, e si riattiva (ST-06)", async ({
+test("un coach ancora di riferimento non si disattiva; senza clienti sì, e si riattiva (ST-06)", async ({
   page,
 }) => {
   await login(page, E2E_USERS.admin.email);
@@ -83,7 +83,10 @@ test("una coach con clienti non si disattiva; una senza sì, e si riattiva (ST-0
     /\/admin\/clienti\?coach=/,
   );
   await expect(busy.getByRole("button", { name: "Disattiva" })).toBeDisabled();
-  await expect(busy).toContainText("riassegnalo prima");
+  await expect(busy).toContainText(
+    "Coach di riferimento per Bruno Test (Marketing e Vendite): riassegna prima i clienti.",
+  );
+  await expect(busy.getByRole("button", { name: "Elimina" })).toBeDisabled();
 
   const self = page.getByRole("row").filter({ hasText: E2E_USERS.admin.email });
   await expect(self.getByRole("button", { name: "Disattiva" })).toHaveCount(0);
@@ -91,11 +94,19 @@ test("una coach con clienti non si disattiva; una senza sì, e si riattiva (ST-0
   const free = page.getByRole("row").filter({ hasText: E2E_USERS.freeCoach.email });
   await free.getByRole("button", { name: "Disattiva" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Disattiva" }).click();
-  await expect(free).toContainText("Disattivata");
+  await expect(free).toContainText("Account disattivato");
   await free.getByRole("button", { name: "Riattiva" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Riattiva" }).click();
-  await expect(free).toContainText("Attiva");
+  await expect(free).toContainText("Account attivo");
   await expect(free.getByRole("button", { name: "Disattiva" })).toBeEnabled();
+
+  // Temi seguiti: l'admin sceglie Marketing per Lia, l'etichetta compare nella riga.
+  await free.getByRole("button", { name: "Temi seguiti da Lia Test" }).click();
+  const topics = page.getByRole("dialog", { name: "Temi seguiti da Lia Test" });
+  await topics.getByRole("checkbox", { name: "Marketing" }).check();
+  await topics.getByRole("button", { name: "Salva temi" }).click();
+  await expect(page.getByText("Temi salvati.")).toBeVisible();
+  await expect(free.getByRole("list", { name: "Temi seguiti" })).toHaveText("Marketing");
 });
 
 test("una coach non apre Team e Impostazioni studio", async ({ page }) => {
@@ -108,7 +119,9 @@ test("una coach non apre Team e Impostazioni studio", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/clienti$/);
 });
 
-test("una coach senza clienti si elimina; con clienti, admin e sé stessa no", async ({ page }) => {
+test("un account Coach senza clienti si elimina; con clienti, admin e sé stessi no", async ({
+  page,
+}) => {
   await login(page, E2E_USERS.admin.email);
   await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/team");

@@ -1,17 +1,19 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { ConfirmButton } from "@/components/confirm-button";
 import { useServerAction } from "@/components/use-server-action";
 import type { AccountStatus } from "@/lib/constants";
 import { deleteStaffMemberAction, setStaffStatusAction } from "@/server/actions/team.actions";
+import type { ReferenceClient } from "@/server/services/coaches.service";
 
 type StaffStatusActionProps = {
   userId: string;
   name: string;
   status: AccountStatus;
-  clientsCount: number;
+  /** Clienti e temi di cui è coach di riferimento: da riassegnare prima (ST-06). */
+  referenceClients: ReferenceClient[];
   /** Solo le persone con ruolo Coach si possono eliminare. */
   canDelete: boolean;
 };
@@ -24,13 +26,14 @@ export function StaffStatusAction({
   userId,
   name,
   status,
-  clientsCount,
+  referenceClients,
   canDelete,
 }: StaffStatusActionProps) {
   const t = useTranslations("team.table");
+  const format = useFormatter();
   const { pending, run } = useServerAction();
   const noteId = `stato-${userId}`;
-  const blocked = clientsCount > 0;
+  const blocked = referenceClients.length > 0;
 
   const deleteButton = canDelete ? (
     <ConfirmButton
@@ -96,8 +99,17 @@ export function StaffStatusAction({
         {deleteButton}
       </div>
       {blocked ? (
-        <p id={noteId} className="max-w-48 text-right text-sm text-muted-foreground">
-          {t("disableBlocked", { count: clientsCount })}
+        <p id={noteId} className="max-w-64 text-right text-sm text-muted-foreground">
+          {t("disableBlocked", {
+            clients: format.list(
+              referenceClients.map((client) =>
+                t("referenceClient", {
+                  name: client.clientName,
+                  topics: format.list(client.topics),
+                }),
+              ),
+            ),
+          })}
         </p>
       ) : null}
     </div>

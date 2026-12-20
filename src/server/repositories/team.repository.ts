@@ -23,16 +23,6 @@ export async function listStaffMembers(): Promise<StaffMemberRow[]> {
   return data;
 }
 
-/** Numero di clienti per coach di riferimento. */
-export async function countClientsByCoach(): Promise<Map<string, number>> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("clients").select("coach_id");
-  if (error) throw new Error(`Conteggio dei clienti non riuscito: ${error.message}`);
-  const counts = new Map<string, number>();
-  for (const row of data) counts.set(row.coach_id, (counts.get(row.coach_id) ?? 0) + 1);
-  return counts;
-}
-
 export type StaffInviteRow = Pick<
   Tables<"staff_invites">,
   "id" | "first_name" | "last_name" | "phone" | "role" | "sent_at" | "expires_at"
@@ -145,7 +135,7 @@ export async function setStaffDisabled(input: {
   throw new Error(`Cambio di stato della coach non riuscito: ${error.message}`);
 }
 
-/** Persona del team da eliminare: ruolo, avatar e numero di clienti di riferimento. */
+/** Persona del team da eliminare: ruolo, avatar e righe in cui è coach di riferimento. */
 export async function getStaffMemberForDelete(userId: string): Promise<{
   role: Tables<"profiles">["role"];
   avatarPath: string | null;
@@ -154,7 +144,10 @@ export async function getStaffMemberForDelete(userId: string): Promise<{
   const supabase = createSupabaseAdminClient();
   const [{ data: profile, error }, { count, error: countError }] = await Promise.all([
     supabase.from("profiles").select("role, avatar_path").eq("id", userId).maybeSingle(),
-    supabase.from("clients").select("id", { count: "exact", head: true }).eq("coach_id", userId),
+    supabase
+      .from("client_coaches")
+      .select("client_id", { count: "exact", head: true })
+      .eq("coach_id", userId),
   ]);
   if (error) throw new Error(`Lettura della persona del team non riuscita: ${error.message}`);
   if (countError) throw new Error(`Conteggio dei clienti non riuscito: ${countError.message}`);

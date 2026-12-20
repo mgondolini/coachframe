@@ -6,11 +6,11 @@ const admin = { id: "admin", role: "admin" as const };
 const coach = { id: "coach", role: "coach" as const };
 
 describe("staffDeleteBlock", () => {
-  it("l'admin elimina una coach senza clienti", () => {
+  it("l'admin elimina un account Coach senza clienti", () => {
     expect(staffDeleteBlock({ actor: admin, target: coach, clientsCount: 0 })).toBeNull();
   });
 
-  it("una coach non elimina nessuno", () => {
+  it("un account Coach non elimina nessuno", () => {
     const other = { id: "altra", role: "coach" as const };
     expect(staffDeleteBlock({ actor: coach, target: other, clientsCount: 0 })).toBe("not_allowed");
   });
@@ -26,7 +26,7 @@ describe("staffDeleteBlock", () => {
     );
   });
 
-  it("una coach con clienti di riferimento non si elimina (ST-06)", () => {
+  it("chi è ancora coach di riferimento non si elimina (ST-06)", () => {
     expect(staffDeleteBlock({ actor: admin, target: coach, clientsCount: 2 })).toBe("has_clients");
   });
 });

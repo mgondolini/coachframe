@@ -26,6 +26,10 @@
   --feed-wisteria: #ebddff;
   --feed-peach: #ffe1cc;
   --feed-aqua: #d4f5ee;
+  /* Altri colori dei temi: chiari, con testo #1E1336 sopra (oltre 13:1). */
+  --feed-butter: #fff1b8;
+  --feed-sky: #d6e8ff;
+  --feed-rose: #ffdce8;
   --feed-red: #b42318;
 
   /* Ruoli (usati dai componenti) */
@@ -59,6 +63,9 @@
   --wisteria: var(--feed-wisteria);
   --peach: var(--feed-peach);
   --aqua: var(--feed-aqua);
+  --butter: var(--feed-butter);
+  --sky: var(--feed-sky);
+  --rose: var(--feed-rose);
 
   --chart-1: var(--feed-violet);
   --chart-2: var(--feed-orange);
@@ -114,6 +121,9 @@
   --color-wisteria: var(--wisteria);
   --color-peach: var(--peach);
   --color-aqua: var(--aqua);
+  --color-butter: var(--butter);
+  --color-sky: var(--sky);
+  --color-rose: var(--rose);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

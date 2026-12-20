@@ -114,4 +114,19 @@ if (values.cognome) profileUpdate.last_name = values.cognome;
 const { error: roleError } = await supabase.from("profiles").update(profileUpdate).eq("id", userId);
 if (roleError) exit(`Impostazione del ruolo admin non riuscita: ${roleError.message}`);
 
+// L'admin segue tutti i temi attivi: chi crea un cliente ne diventa coach di riferimento
+// per i temi che segue. Si cambiano dal Team.
+const { data: topics, error: topicsError } = await supabase
+  .from("topics")
+  .select("id")
+  .eq("archived", false);
+if (topicsError) exit(`Lettura dei temi non riuscita: ${topicsError.message}`);
+if (topics.length > 0) {
+  const { error: followError } = await supabase.from("coach_topics").upsert(
+    topics.map((topic) => ({ coach_id: userId, topic_id: topic.id })),
+    { onConflict: "coach_id,topic_id", ignoreDuplicates: true },
+  );
+  if (followError) exit(`Impostazione dei temi seguiti non riuscita: ${followError.message}`);
+}
+
 console.log(`\n✔ Admin pronto: ${email}. Accedi dalla pagina /login.\n`);
