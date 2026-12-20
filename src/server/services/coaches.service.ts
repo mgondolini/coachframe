@@ -1,7 +1,5 @@
 import "server-only";
 
-import { pickCoachContact } from "@/lib/coach-contact";
-
 import * as coachesRepository from "@/server/repositories/coaches.repository";
 import type { ClientCoachRow } from "@/server/repositories/clients.repository";
 import * as profilesRepository from "@/server/repositories/profiles.repository";
@@ -136,28 +134,4 @@ export async function referenceClientsByCoach(): Promise<Map<string, ReferenceCl
       [...clients.values()].sort((a, b) => a.clientName.localeCompare(b.clientName, "it")),
     ]),
   );
-}
-
-// ---------------------------------------------------------------------------
-// Lato cliente
-// ---------------------------------------------------------------------------
-
-/** Coach di riferimento del cliente che chiede, con il tema e il cellulare. */
-export const listMyCoachContacts = coachesRepository.listMyCoaches;
-
-/**
- * Coach da contattare per "Chiedi come sbloccarlo" (V-03): quello del tema del modulo, o il
- * primo che ha un cellulare.
- */
-export function coachContact(
-  coaches: coachesRepository.MyCoachRow[],
-  topicId: string | null,
-): { firstName: string; name: string; phone: string } | null {
-  const coach = pickCoachContact(coaches, topicId);
-  if (!coach) return null;
-  return {
-    firstName: coach.firstName,
-    name: fullName(coach.firstName, coach.lastName),
-    phone: coach.phone,
-  };
 }

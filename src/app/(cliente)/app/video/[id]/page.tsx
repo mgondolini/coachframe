@@ -26,14 +26,14 @@ export async function generateMetadata(): Promise<Metadata> {
 const TO_WATCH = "da-guardare";
 
 async function ModuleView({ params, searchParams }: PageProps<"/app/video/[id]">) {
-  await requireUser(["client"]);
+  const user = await requireUser(["client"]);
   const [{ id }, { filtro }] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
   const [page, t] = await Promise.all([getClientModule(id), getTranslations("videos.client")]);
   if (!page) notFound();
 
   if (page.kind === "locked") {
-    const askHref = await askCoachLinks();
+    const askHref = await askCoachLinks(user);
     return (
       <div className="flex flex-col gap-6">
         <VideoBreadcrumb items={[{ label: page.title }]} />

@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+
+import { attachmentPath, isImageType, mergeMessages, relativeDay, romeDay } from "./chat";
+
+describe("attachmentPath", () => {
+  it("mette il file nella cartella della conversazione e di chi scrive", () => {
+    expect(attachmentPath("c1", "u1", "f1", "application/pdf")).toBe("c1/u1/f1.pdf");
+    expect(attachmentPath("c1", "u1", "f1", "image/jpeg")).toBe("c1/u1/f1.jpg");
+  });
+});
+
+describe("isImageType", () => {
+  it("riconosce le immagini", () => {
+    expect(isImageType("image/png")).toBe(true);
+    expect(isImageType("application/pdf")).toBe(false);
+  });
+});
+
+describe("romeDay e relativeDay", () => {
+  it("usa il giorno di Roma, non quello UTC", () => {
+    expect(romeDay("2026-12-20T23:30:00Z")).toBe("2026-12-21");
+  });
+
+  it("distingue oggi, ieri e gli altri giorni", () => {
+    const now = new Date("2026-12-20T12:00:00Z");
+    expect(relativeDay("2026-12-20T08:00:00Z", now)).toBe("today");
+    expect(relativeDay("2026-12-19T08:00:00Z", now)).toBe("yesterday");
+    expect(relativeDay("2026-12-10T08:00:00Z", now)).toBe("other");
+  });
+});
+
+describe("mergeMessages", () => {
+  it("unisce senza doppioni, in ordine di tempo", () => {
+    const a = { id: "a", createdAt: "2026-12-20T10:00:00Z" };
+    const b = { id: "b", createdAt: "2026-12-20T10:01:00.000+00:00" };
+    const c = { id: "c", createdAt: "2026-12-20T09:00:00Z" };
+    expect(mergeMessages([a, b], [b, c]).map((m) => m.id)).toEqual(["c", "a", "b"]);
+  });
+});

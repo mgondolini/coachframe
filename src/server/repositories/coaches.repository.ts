@@ -109,29 +109,3 @@ export async function removeClientCoach(input: {
   });
   return error ? writeError(error, "Rimozione del coach di riferimento") : { ok: true };
 }
-
-export type MyCoachRow = {
-  topicId: string;
-  topicName: string;
-  topicColor: string;
-  firstName: string;
-  lastName: string;
-  avatarPath: string | null;
-  phone: string | null;
-};
-
-/** Coach del cliente che chiede, per tema (my_coaches): il cliente non legge i profili. */
-export async function listMyCoaches(): Promise<MyCoachRow[]> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("my_coaches");
-  if (error) throw new Error(`Lettura dei coach non riuscita: ${error.message}`);
-  return (data ?? []).map((row) => ({
-    topicId: row.topic_id,
-    topicName: row.topic_name,
-    topicColor: row.topic_color,
-    firstName: row.first_name,
-    lastName: row.last_name,
-    avatarPath: row.avatar_path,
-    phone: row.phone,
-  }));
-}

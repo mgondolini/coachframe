@@ -1,4 +1,4 @@
-import { Newspaper, PlaySquare, Settings, Tag, UserCog, Users } from "lucide-react";
+import { MessageCircle, Newspaper, PlaySquare, Settings, Tag, UserCog, Users } from "lucide-react";
 
 import type { NavEntry } from "@/components/layout/nav-types";
 
@@ -11,7 +11,10 @@ export const ADMIN_NAV: NavEntry[] = [
   { href: "/admin/video", labelKey: "videos", icon: <PlaySquare /> },
   { href: "/admin/temi", labelKey: "topics", icon: <Tag /> },
   { href: "/admin/bacheca", labelKey: "board", icon: <Newspaper /> },
+  { href: "/admin/chat", labelKey: "chat", icon: <MessageCircle /> },
 ];
+
+export const ADMIN_CHAT_HREF = "/admin/chat";
 
 /** Voci solo per l'admin (A-13, A-15). */
 export const ADMIN_ONLY_NAV: NavEntry[] = [

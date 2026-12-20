@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { createSupabaseBrowserClient } from "./browser";
 
-type RealtimeTable = "posts" | "comments" | "notifications";
+type RealtimeTable = "posts" | "comments" | "notifications" | "messages";
 
 /**
  * Nuove righe in tempo reale (Supabase Realtime, Postgres Changes). Realtime applica la RLS:

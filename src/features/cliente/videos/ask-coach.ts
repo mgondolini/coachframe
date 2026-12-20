@@ -1,22 +1,23 @@
 import "server-only";
 
-import { getTranslations } from "next-intl/server";
-
-import { whatsAppUrl } from "@/lib/phone";
-import { coachContact, listMyCoachContacts } from "@/server/services/coaches.service";
+import { pickCoachChat } from "@/lib/coach-contact";
+import type { CurrentUser } from "@/server/services/auth.service";
+import { listOpenCoachChats } from "@/server/services/chat.service";
 
 /**
- * Link "Chiedi come sbloccarlo" per ogni modulo (V-03): WhatsApp verso il coach di riferimento
- * del tema del modulo, con il messaggio già scritto. Senza tema, o se quel coach non ha un
- * cellulare, il primo coach di riferimento che ce l'ha. null se nessuno ha un cellulare.
+ * Link "Chiedi come sbloccarlo" per ogni modulo (V-03): apre la chat con il coach di
+ * riferimento del tema del modulo, con il messaggio già scritto. Senza tema, se i coach di
+ * riferimento sono più di uno si sceglie prima a chi scrivere. null senza chat coach aperte.
  */
-export async function askCoachLinks(): Promise<
-  (module: string, topicId: string | null) => string | null
-> {
-  const [coaches, t] = await Promise.all([listMyCoachContacts(), getTranslations("whatsapp")]);
+export async function askCoachLinks(
+  user: CurrentUser,
+): Promise<(module: string, topicId: string | null) => string | null> {
+  const chats = await listOpenCoachChats(user);
   return (module, topicId) => {
-    const coach = coachContact(coaches, topicId);
-    if (!coach) return null;
-    return whatsAppUrl(coach.phone, t("unlockRequest", { coach: coach.firstName, module }));
+    const choice = pickCoachChat(chats, topicId);
+    if (!choice) return null;
+    const params = new URLSearchParams({ modulo: module });
+    if (choice.kind === "coach") params.set("coach", choice.coachId);
+    return `/app/chat/coach?${params.toString()}`;
   };
 }

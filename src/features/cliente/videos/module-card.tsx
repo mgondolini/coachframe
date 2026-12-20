@@ -85,19 +85,16 @@ export function LockedModuleCard({ title, askHref, topic }: LockedModuleCardProp
   );
 }
 
-/** "Chiedi come sbloccarlo": WhatsApp finché non c'è la chat (fase 4). */
+/** "Chiedi come sbloccarlo" (V-03): apre la chat con il coach di riferimento. */
 export function AskCoachLink({ href }: { href: string | null }) {
   const t = useTranslations("videos.client");
-  if (!href) return <span className="text-sm text-foreground">{t("askCoachNoPhone")}</span>;
+  if (!href) return <span className="text-sm text-foreground">{t("askCoachUnavailable")}</span>;
   return (
-    <a
+    <Link
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
       className="inline-flex min-h-11 items-center self-start font-medium text-brand underline-offset-4 hover:underline"
     >
       {t("askCoach")}
-      <span className="sr-only">{t("opensWhatsApp")}</span>
-    </a>
+    </Link>
   );
 }

@@ -71,6 +71,7 @@
   --rose: var(--feed-rose);
   --staff-post: var(--feed-violet-wash);
   --staff-post-border: var(--feed-violet-line);
+  --chat-mine: var(--feed-aqua);
 
   --chart-1: var(--feed-violet);
   --chart-2: var(--feed-orange);
@@ -131,6 +132,7 @@
   --color-rose: var(--rose);
   --color-staff-post: var(--staff-post);
   --color-staff-post-border: var(--staff-post-border);
+  --color-chat-mine: var(--chat-mine);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

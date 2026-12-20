@@ -11,7 +11,6 @@ test.describe.configure({ mode: "serial" });
 
 const run = Date.now().toString(36).slice(-5);
 const moduleTitle = `${E2E_MODULE_PREFIX}Tema ${run}`;
-const SALES_COACH_PHONE = "+393479876543";
 const ids = { client: "", sales: "", coach: "", previousCoach: "" };
 
 function db() {
@@ -43,7 +42,7 @@ test.beforeAll(async () => {
       .single()
       .throwOnError()
   ).data.id;
-  // Per Vendite la cliente ha come riferimento la coach dei test, con un suo cellulare.
+  // Per Vendite la cliente ha come riferimento la coach dei test.
   const current = await supabase
     .from("client_coaches")
     .select("coach_id")
@@ -58,11 +57,6 @@ test.beforeAll(async () => {
     .eq("client_id", ids.client)
     .eq("topic_id", ids.sales)
     .throwOnError();
-  await supabase
-    .from("profiles")
-    .update({ phone: SALES_COACH_PHONE })
-    .eq("id", ids.coach)
-    .throwOnError();
 });
 
 test.afterAll(async () => {
@@ -72,7 +66,6 @@ test.afterAll(async () => {
     .update({ coach_id: ids.previousCoach })
     .eq("client_id", ids.client)
     .eq("topic_id", ids.sales);
-  await supabase.from("profiles").update({ phone: null }).eq("id", ids.coach);
 });
 
 test("l'admin dà un tema al modulo: compare nell'albero e nell'intestazione", async ({ page }) => {
@@ -118,8 +111,15 @@ test("la cliente vede il tema e chiede di sbloccare al coach di quel tema", asyn
     .getByRole("listitem")
     .filter({ hasText: moduleTitle });
   await expect(card.getByText("Vendite", { exact: true })).toBeVisible();
-  await expect(card.getByRole("link", { name: /Chiedi come sbloccarlo/ })).toHaveAttribute(
-    "href",
-    /^https:\/\/wa\.me\/393479876543\?text=/,
+  const ask = card.getByRole("link", { name: /Chiedi come sbloccarlo/ });
+  await expect(ask).toHaveAttribute("href", new RegExp(`coach=${ids.coach}`));
+
+  // Si apre la chat con la coach di Vendite, con il messaggio già scritto.
+  await ask.click();
+  await expect(page).toHaveURL(/\/app\/chat\/[0-9a-f-]{36}\?bozza=/);
+  const conversation = page.getByRole("region", { name: "Conversazione con Cora Test" });
+  await expect(conversation.getByRole("heading", { name: "Cora Test" })).toBeVisible();
+  await expect(conversation.getByLabel("Messaggio")).toHaveValue(
+    `Ciao Cora, come posso sbloccare il modulo «${moduleTitle}»?`,
   );
 });

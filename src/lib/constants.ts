@@ -108,3 +108,24 @@ export const COMMENTS_PREVIEW = 2;
 export const NOTIFICATION_TYPES = ["mention", "post_comment"] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 export const NOTIFICATIONS_LIST_SIZE = 20;
+
+/** Chat (C-01…C-05): tipi di conversazione, messaggi, allegati e blocchi caricati. */
+export const CONVERSATION_TYPES = ["coach", "direct", "group", "announcements"] as const;
+export type ConversationType = (typeof CONVERSATION_TYPES)[number];
+export const GROUP_CONVERSATION_TYPES = ["group", "announcements"] as const;
+export type GroupConversationType = (typeof GROUP_CONVERSATION_TYPES)[number];
+/** Perché una chat è in sola lettura: lo calcola il database. */
+export const CHAT_READ_ONLY_REASONS = [
+  "announcements",
+  "former_coach",
+  "stopped",
+  "no_peer",
+] as const;
+export type ChatReadOnlyReason = (typeof CHAT_READ_ONLY_REASONS)[number];
+export const MESSAGE_MAX_LENGTH = 2000;
+export const CHAT_TITLE_MAX_LENGTH = 80;
+export const CHAT_PAGE_SIZE = 30;
+export const CHAT_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+export const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+export const CHAT_ATTACHMENT_TYPES = [...CHAT_IMAGE_TYPES, "application/pdf"] as const;
+export type ChatAttachmentType = (typeof CHAT_ATTACHMENT_TYPES)[number];

@@ -45,7 +45,8 @@
       "settings": "Impostazioni studio",
       "videos": "Video",
       "topics": "Temi della bacheca",
-      "board": "Bacheca"
+      "board": "Bacheca",
+      "chat": "Chat"
     },
     "account": {
       "label": "Account di {name}",
@@ -157,7 +158,13 @@
     "postTopicsTooMany": "Puoi scegliere al massimo {postTopicsMax} temi.",
     "mentionsTooMany": "Puoi menzionare al massimo {mentionsMax} persone.",
     "commentBodyRequired": "Scrivi il testo del commento.",
-    "commentBodyTooLong": "Il commento può avere al massimo {commentMax} caratteri."
+    "commentBodyTooLong": "Il commento può avere al massimo {commentMax} caratteri.",
+    "messageRequired": "Scrivi un messaggio o allega un file.",
+    "messageTooLong": "Il messaggio può avere al massimo {messageMax} caratteri.",
+    "attachmentType": "Puoi allegare un'immagine (JPG, PNG, WebP o GIF) o un PDF.",
+    "attachmentTooLarge": "L'allegato può pesare al massimo {attachmentMaxMb} MB.",
+    "chatTitleRequired": "Scrivi il nome.",
+    "chatTitleTooLong": "Il nome può avere al massimo {chatTitleMax} caratteri."
   },
   "auth": {
     "errors": {
@@ -539,7 +546,10 @@
     "clientVideoPlayer": "Video",
     "topics": "Temi della bacheca",
     "board": "Bacheca",
-    "boardPost": "Post della bacheca"
+    "boardPost": "Post della bacheca",
+    "chat": "Chat",
+    "chatNew": "Nuova chat",
+    "chatAskCoach": "Chiedi come sbloccarlo"
   },
   "home": {
     "client": {
@@ -652,8 +662,7 @@
     }
   },
   "whatsapp": {
-    "inviteMessage": "Ciao {name}, ecco il tuo link personale per entrare in {appName}: {link}",
-    "unlockRequest": "Ciao {coach}, vorrei sapere come sbloccare il modulo «{module}»."
+    "inviteMessage": "Ciao {name}, ecco il tuo link personale per entrare in {appName}: {link}"
   },
   "emails": {
     "recovery": {
@@ -807,8 +816,7 @@
       "locked": "Bloccato",
       "notIncluded": "Non incluso nel tuo percorso",
       "askCoach": "Chiedi come sbloccarlo",
-      "askCoachNoPhone": "Chiedi al team di coaching come sbloccarlo.",
-      "opensWhatsApp": " (si apre WhatsApp)",
+      "askCoachUnavailable": "Chiedi al team di coaching come sbloccarlo.",
       "new": "Nuovo",
       "seen": "Già visto",
       "playing": "In riproduzione",
@@ -1101,6 +1109,120 @@
     "type": {
       "mention": "Nuova menzione in bacheca",
       "postComment": "Nuovo commento a un tuo post"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "unreadNav": "{count, plural, one {# messaggio da leggere} other {# messaggi da leggere}}",
+    "list": {
+      "label": "Conversazioni",
+      "new": "Nuova chat",
+      "newGroup": "Nuovo gruppo",
+      "searchLabel": "Cerca nelle chat",
+      "searchPlaceholder": "Cerca nelle chat",
+      "noResults": "Nessuna chat per «{query}».",
+      "emptyTitle": "Ancora nessuna chat",
+      "emptyClient": "Scrivi a un coach di riferimento o a un altro partecipante da «Nuova chat».",
+      "emptyStaff": "Le chat con i clienti nascono quando l'account è attivo. Puoi anche creare gruppi e annunci.",
+      "footnote": "Le chat private le leggete solo voi due. Gruppi e annunci li crea il team di coaching; negli annunci scrive solo il team.",
+      "unread": "{count, plural, one {# messaggio da leggere} other {# messaggi da leggere}}",
+      "you": "Tu: {text}",
+      "sender": "{name}: {text}",
+      "attachment": "Allegato",
+      "noMessages": "Nessun messaggio",
+      "yesterday": "Ieri",
+      "historyPreview": "Storico · {text}"
+    },
+    "deletedAccount": "Account eliminato",
+    "withTopics": "{name} · {topics}",
+    "index": {
+      "title": "Scegli una chat",
+      "description": "Apri una conversazione dall'elenco, oppure iniziane una nuova."
+    },
+    "conversation": {
+      "label": "Conversazione con {name}",
+      "back": "Torna alle chat",
+      "roleCoach": "Coach di riferimento",
+      "roleCoachTopics": "Coach di riferimento · {topics}",
+      "roleClientTopics": "Cliente · {topics}",
+      "roleStaff": "Team di coaching",
+      "roleParticipant": "Partecipante",
+      "members": "{count, plural, one {# membro} other {# membri}}",
+      "announcementsMembers": "Annunci · {count, plural, one {# membro} other {# membri}}",
+      "manage": "Modifica",
+      "loadOlder": "Carica i messaggi precedenti",
+      "log": "Messaggi",
+      "today": "Oggi",
+      "yesterday": "Ieri",
+      "emptyTitle": "Ancora nessun messaggio",
+      "emptyDescription": "Scrivi il primo messaggio.",
+      "imageAlt": "Immagine allegata: {name}",
+      "sizeKb": "{size, number} KB",
+      "sizeMb": "{size, number} MB",
+      "unavailableAttachment": "Allegato non disponibile"
+    },
+    "readOnly": {
+      "announcements": "Negli annunci scrive solo il team di coaching.",
+      "formerCoach": "Questa chat è nello storico: si può leggere ma non scrivere.",
+      "stopped": "Con il percorso in pausa o concluso questa chat si può solo leggere. Le chat con i coach di riferimento restano aperte.",
+      "noPeer": "L'account dell'altra persona non c'è più: la chat si può solo leggere."
+    },
+    "composer": {
+      "label": "Messaggio",
+      "placeholder": "Scrivi un messaggio, Invio per inviare",
+      "attach": "Allega un'immagine o un PDF",
+      "removeAttachment": "Togli l'allegato {name}",
+      "send": "Invia",
+      "sending": "Invio…"
+    },
+    "new": {
+      "title": "Nuova chat",
+      "description": "Scegli con chi parlare. Vedi solo le persone del percorso.",
+      "searchLabel": "Cerca per nome",
+      "searchPlaceholder": "Cerca per nome",
+      "coaches": "Coach",
+      "participants": "Partecipanti",
+      "existing": "Chat già aperta",
+      "write": "Scrivi",
+      "writeTo": "Scrivi a {name}",
+      "empty": "Nessuna persona trovata.",
+      "cannotStart": "Con il percorso in pausa o concluso non puoi aprire nuove chat."
+    },
+    "group": {
+      "createTitle": "Nuovo gruppo",
+      "editTitle": "Modifica {name}",
+      "type": "Tipo",
+      "typeGroup": "Gruppo",
+      "typeGroupHint": "Scrivono tutti i membri.",
+      "typeAnnouncements": "Annunci",
+      "typeAnnouncementsHint": "Scrive solo il team di coaching, i clienti leggono.",
+      "name": "Nome",
+      "members": "Membri",
+      "membersHint": "Chi crea o modifica la chat ne fa sempre parte.",
+      "searchMembers": "Cerca per nome",
+      "selected": "{count, plural, =0 {Nessun membro scelto} one {# membro scelto} other {# membri scelti}}",
+      "noPeople": "Nessuna persona trovata.",
+      "create": "Crea",
+      "created": "Chat creata.",
+      "saved": "Modifiche salvate."
+    },
+    "ask": {
+      "title": "Chiedi come sbloccarlo",
+      "description": "Hai più coach di riferimento: scegli a chi scrivere.",
+      "draft": "Ciao {coach}, come posso sbloccare il modulo «{module}»?",
+      "write": "Scrivi a {name}",
+      "emptyTitle": "Nessun coach di riferimento",
+      "emptyDescription": "Chiedi al team di coaching come sbloccare il modulo."
+    },
+    "notFound": {
+      "title": "Chat non trovata",
+      "description": "Questa chat non c'è o non ne fai parte.",
+      "back": "Torna alle chat"
+    },
+    "errors": {
+      "notFound": "Questa chat non c'è o non ne fai parte.",
+      "notAllowed": "Non puoi scrivere in questa chat.",
+      "attachmentFailed": "Caricamento dell'allegato non riuscito. Riprova."
     }
   }
 }

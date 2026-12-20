@@ -23,12 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Library({ searchParams }: Pick<PageProps<"/app/video">, "searchParams">) {
-  await requireUser(["client"]);
+  const user = await requireUser(["client"]);
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const [library, askHref, t] = await Promise.all([
     getClientLibrary(),
-    askCoachLinks(),
+    askCoachLinks(user),
     getTranslations("videos.client"),
   ]);
   const results = query ? await searchClientVideos(query) : [];
