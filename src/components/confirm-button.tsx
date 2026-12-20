@@ -21,14 +21,16 @@ type ConfirmButtonProps = {
   title: string;
   description: string;
   confirmLabel: string;
-  variant?: "default" | "outline" | "destructive" | "secondary";
+  variant?: "default" | "outline" | "destructive" | "secondary" | "ghost";
   destructive?: boolean;
   pending: boolean;
   /** Pulsante non disponibile (es. coach con clienti assegnati). */
   disabled?: boolean;
   /** id del testo che spiega il pulsante o perché non è disponibile. */
   describedBy?: string;
-  size?: "default" | "sm";
+  size?: "default" | "sm" | "icon";
+  /** Nome del pulsante quando mostra solo un'icona. */
+  ariaLabel?: string;
   onConfirm: (close: () => void) => void;
 };
 
@@ -44,6 +46,7 @@ export function ConfirmButton({
   disabled = false,
   describedBy,
   size = "default",
+  ariaLabel,
   onConfirm,
 }: ConfirmButtonProps) {
   const t = useTranslations("common.actions");
@@ -58,6 +61,7 @@ export function ConfirmButton({
           size={size}
           disabled={pending || disabled}
           aria-describedby={describedBy}
+          aria-label={ariaLabel}
         >
           {children}
         </Button>

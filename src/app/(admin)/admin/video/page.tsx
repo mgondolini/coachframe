@@ -1,4 +1,4 @@
-import { FolderPlus, Pencil, Video } from "lucide-react";
+import { Folder, FolderPlus, Pencil, Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AddVideoButton } from "@/features/videos/add-video-button";
 import { DeleteModuleButton } from "@/features/videos/delete-module-button";
@@ -31,6 +32,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   return { title: t("videos") };
 }
+
+/** Etichette dell'intestazione del modulo: più grandi del Badge di base, a capo se lunghe. */
+const PILL = "h-auto px-3 py-1 text-sm whitespace-normal";
 
 type SearchParams = PageProps<"/admin/video">["searchParams"];
 
@@ -98,7 +102,7 @@ async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-      <section aria-labelledby="moduli-titolo" className="rounded-2xl border bg-card p-4">
+      <section aria-labelledby="moduli-titolo" className="rounded-[28px] border bg-card p-4">
         <div className="flex items-baseline justify-between gap-2 px-1 pb-3">
           <h2 id="moduli-titolo" className="text-lg font-semibold">
             {t("tree.heading")}
@@ -108,6 +112,7 @@ async function VideosContent({ searchParams }: { searchParams: SearchParams }) {
           </span>
         </div>
         <ModuleTree tree={tree} selectedId={found.module.id} />
+        <p className="px-1 pt-4 text-sm text-muted-foreground">{t("tree.hint")}</p>
       </section>
       <Suspense key={found.module.id} fallback={<PageSkeleton />}>
         <ModulePanel module={found.module} parent={found.parent} modules={moduleOptions(tree)} />
@@ -127,35 +132,53 @@ async function ModulePanel({
 }) {
   const [videos, t] = await Promise.all([listModuleVideos(module.id), getTranslations("videos")]);
   const visibility = parent
-    ? t("module.inheritsParent", { parent: parent.title })
+    ? t("module.visibleParent", { parent: parent.title })
     : module.alwaysIncluded
-      ? t("module.alwaysIncluded")
-      : t("module.unlockOnly");
+      ? t("module.visibleAll")
+      : t("module.visibleUnlocked");
 
   return (
-    <section aria-labelledby="modulo-titolo" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
-          {parent ? (
-            <p className="text-sm text-muted-foreground">
-              <Link
-                href={`/admin/video?modulo=${parent.id}`}
-                className="underline underline-offset-4"
-              >
-                {parent.title}
-              </Link>
-              {" › "}
+    <section
+      aria-labelledby="modulo-titolo"
+      className="flex flex-col overflow-hidden rounded-[28px] border bg-card"
+    >
+      <div className="flex flex-col gap-5 p-5 sm:p-6">
+        <div className="flex items-start gap-4">
+          <span
+            aria-hidden
+            className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-wisteria text-brand"
+          >
+            <Folder className="size-7" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            {parent ? (
+              <p className="text-sm text-muted-foreground">
+                <Link
+                  href={`/admin/video?modulo=${parent.id}`}
+                  className="underline underline-offset-4"
+                >
+                  {parent.title}
+                </Link>
+                {" › "}
+              </p>
+            ) : null}
+            <h2 id="modulo-titolo" className="text-2xl font-semibold">
+              {module.title}
+            </h2>
+            <p className="text-base text-muted-foreground">
+              {module.description || t("module.noDescription")}
             </p>
-          ) : null}
-          <h2 id="modulo-titolo" className="text-xl font-semibold">
-            {module.title}
-          </h2>
-          <p className="text-base text-muted-foreground">
-            {module.description || t("module.noDescription")}
-          </p>
-          <p className="text-sm text-muted-foreground">{visibility}</p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              <Badge variant="secondary" className={PILL}>
+                {t("module.videoCount", { count: videos.length })}
+              </Badge>
+              <Badge variant="outline" className={`${PILL} bg-muted`}>
+                {visibility}
+              </Badge>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap items-start gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ModuleDialog
             mode="edit"
             module={{
@@ -193,12 +216,14 @@ async function ModulePanel({
       </div>
 
       {videos.length === 0 ? (
-        <EmptyState
-          icon={Video}
-          title={t("table.emptyTitle")}
-          description={t("table.emptyDescription")}
-          action={<AddVideoButton modules={modules} defaultModuleId={module.id} />}
-        />
+        <div className="border-t p-5">
+          <EmptyState
+            icon={Video}
+            title={t("table.emptyTitle")}
+            description={t("table.emptyDescription")}
+            action={<AddVideoButton modules={modules} defaultModuleId={module.id} />}
+          />
+        </div>
       ) : (
         <>
           <VideosTable
@@ -207,7 +232,7 @@ async function ModulePanel({
             videos={videos}
             modules={modules}
           />
-          <p className="text-sm text-muted-foreground">{t("table.footnote")}</p>
+          <p className="border-t px-5 py-4 text-sm text-muted-foreground">{t("table.footnote")}</p>
         </>
       )}
     </section>

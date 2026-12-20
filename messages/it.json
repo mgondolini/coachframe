@@ -663,12 +663,11 @@
       "heading": "Moduli",
       "summary": "{modules, plural, one {# modulo} other {# moduli}} · {videos, plural, one {# video} other {# video}}",
       "videoCount": "{count, plural, one {# video} other {# video}}",
-      "saved": "Ordine salvato."
+      "saved": "Ordine salvato.",
+      "alwaysIncluded": "Sempre incluso",
+      "hint": "Trascina per cambiare l'ordine in cui i clienti vedono i moduli."
     },
     "module": {
-      "alwaysIncluded": "Sempre incluso: lo vedono tutti i clienti.",
-      "unlockOnly": "Visibile ai clienti che lo hanno sbloccato.",
-      "inheritsParent": "Visibile a chi ha sbloccato {parent}.",
       "noDescription": "Nessuna descrizione.",
       "edit": "Modifica modulo",
       "newSubmodule": "Nuovo sottomodulo",
@@ -676,27 +675,28 @@
       "deleteBlocked": "Per eliminarlo togli prima video e sottomoduli.",
       "deleteConfirmTitle": "Eliminare {title}?",
       "deleteConfirmDescription": "Il modulo è vuoto: sparisce dall'elenco dei moduli.",
-      "deleted": "Modulo eliminato."
+      "deleted": "Modulo eliminato.",
+      "visibleAll": "Visibile a: tutti i clienti",
+      "visibleUnlocked": "Visibile a: chi ha sbloccato il modulo",
+      "visibleParent": "Visibile a: chi ha sbloccato {parent}",
+      "videoCount": "{count, plural, one {# video} other {# video}}"
     },
     "table": {
       "caption": "Video del modulo {title}",
       "order": "Ordine",
       "video": "Video",
-      "status": "Stato",
-      "added": "Aggiunto",
+      "added": "Aggiunto il",
       "openedBy": "Aperto da",
-      "openedByCount": "{count, plural, =0 {—} one {# cliente} other {# clienti}}",
-      "source": "YouTube",
-      "statuses": {
-        "published": "Pubblicato",
-        "draft": "Bozza"
-      },
-      "footnote": "I video in bozza non sono visibili ai clienti. Su YouTube caricali come “Non in elenco”. \"Aperto da\" conta i clienti che hanno avviato il video almeno una volta.",
+      "openedByCount": "{count, plural, one {# cliente} other {# clienti}}",
+      "footnote": "I video con l'etichetta Bozza non sono visibili ai clienti. Su YouTube caricali come “Non in elenco”. \"Aperto da\" conta i clienti che hanno avviato il video almeno una volta.",
       "emptyTitle": "Nessun video in questo modulo",
       "emptyDescription": "Aggiungi un video incollando il link di YouTube.",
-      "sourceWithDuration": "YouTube · {duration}",
       "actions": "Azioni",
-      "edit": "Modifica<sr> {title}</sr>"
+      "edit": "Modifica {title}",
+      "draft": "Bozza",
+      "openOnYoutube": "{url} (apre YouTube in una nuova scheda)",
+      "delete": "Elimina {title}",
+      "noThumbnail": "Anteprima non disponibile"
     },
     "moduleDialog": {
       "createTitle": "Nuovo modulo",
