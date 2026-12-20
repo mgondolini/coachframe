@@ -43,7 +43,9 @@
       "clients": "Clienti",
       "team": "Team",
       "settings": "Impostazioni studio",
-      "videos": "Video"
+      "videos": "Video",
+      "topics": "Temi della bacheca",
+      "board": "Bacheca"
     },
     "account": {
       "label": "Account di {name}",
@@ -146,7 +148,13 @@
     "youtubeUrlRequired": "Incolla il link del video YouTube.",
     "youtubeUrlInvalid": "Link non valido: incolla il link di un video YouTube.",
     "moduleRequired": "Scegli il modulo.",
-    "videoNoteInvalid": "La nota contiene un formato non ammesso. Riscrivila e riprova."
+    "videoNoteInvalid": "La nota contiene un formato non ammesso. Riscrivila e riprova.",
+    "topicNameRequired": "Scrivi il nome del tema.",
+    "topicNameTooLong": "Il nome può avere al massimo {topicNameMax} caratteri.",
+    "postBodyRequired": "Scrivi il testo del post.",
+    "postBodyTooLong": "Il post può avere al massimo {postMax} caratteri.",
+    "postTopicsRequired": "Scegli almeno un tema.",
+    "postTopicsTooMany": "Puoi scegliere al massimo {postTopicsMax} temi."
   },
   "auth": {
     "errors": {
@@ -525,7 +533,9 @@
     "clientModules": "Moduli e avanzamento",
     "clientVideos": "Video",
     "clientVideoModule": "Modulo",
-    "clientVideoPlayer": "Video"
+    "clientVideoPlayer": "Video",
+    "topics": "Temi della bacheca",
+    "board": "Bacheca"
   },
   "home": {
     "client": {
@@ -889,6 +899,137 @@
         "saved": "Modifiche a «{title}» salvate.",
         "deleted": "«{title}» eliminato."
       }
+    }
+  },
+  "topics": {
+    "title": "Temi della bacheca",
+    "description": "I temi sono le etichette che si scelgono scrivendo un post e che servono a filtrare la bacheca. L'ordine qui è l'ordine dei filtri nell'app.",
+    "emptyTitle": "Ancora nessun tema",
+    "emptyDescription": "Aggiungi il primo tema con il modulo qui accanto.",
+    "colors": {
+      "wisteria": "Glicine",
+      "peach": "Pesca",
+      "aqua": "Acqua",
+      "butter": "Burro",
+      "sky": "Cielo",
+      "rose": "Rosa"
+    },
+    "table": {
+      "heading": "Temi",
+      "summary": "{active, plural, one {# attivo} other {# attivi}} · {archived, plural, one {# archiviato} other {# archiviati}}",
+      "caption": "Temi della bacheca, nell'ordine dei filtri",
+      "order": "Ordine",
+      "topic": "Tema",
+      "posts": "Post",
+      "status": "Stato",
+      "actions": "Azioni",
+      "statusActive": "Attivo",
+      "statusArchived": "Archiviato",
+      "edit": "Modifica {name}",
+      "editTitle": "Modifica tema",
+      "editDescription": "Il nuovo nome e il nuovo colore si vedono subito su filtri e post.",
+      "archive": "Archivia",
+      "restore": "Ripristina",
+      "archiveLabel": "Archivia {name}",
+      "restoreLabel": "Ripristina {name}",
+      "archived": "{name} archiviato.",
+      "restored": "{name} ripristinato.",
+      "footnote": "Archiviare un tema lo toglie dalla scelta per i nuovi post. I post che lo hanno già restano filtrabili."
+    },
+    "form": {
+      "title": "Nuovo tema",
+      "name": "Nome",
+      "namePlaceholder": "Es. Personal branding",
+      "nameHint": "{count}/{max} · si vede sui filtri e sui post",
+      "color": "Colore",
+      "preview": "Anteprima",
+      "previewPlaceholder": "Nome del tema",
+      "add": "Aggiungi tema",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "created": "Tema {name} aggiunto.",
+      "updated": "Tema aggiornato."
+    },
+    "errors": {
+      "nameTaken": "Esiste già un tema con questo nome.",
+      "notFound": "Questo tema non c'è più. Aggiorna la pagina.",
+      "reorderStale": "L'elenco dei temi è cambiato. Aggiorna la pagina e riprova.",
+      "notAllowed": "Non hai i permessi per questa operazione."
+    }
+  },
+  "board": {
+    "title": "Bacheca",
+    "description": "Progressi, domande e risultati del gruppo.",
+    "readOnly": "Il tuo percorso è in pausa o concluso: puoi leggere la bacheca, ma non scrivere.",
+    "readOnlyUntil": "Il tuo percorso è in pausa o concluso: puoi leggere i post fino al {date}, ma non scrivere.",
+    "emptyTitle": "Ancora nessun post",
+    "emptyDescription": "Scrivi il primo: una domanda, un risultato, un passo avanti.",
+    "emptyTopicTitle": "Nessun post su questo tema",
+    "emptyTopicDescription": "Non ci sono ancora post su {name}.",
+    "filters": {
+      "label": "Filtra per tema",
+      "heading": "Temi",
+      "all": "Tutti",
+      "countLabel": "{count, plural, one {# post} other {# post}}"
+    },
+    "picker": {
+      "selected": "{count, plural, =0 {Nessun tema scelto} one {# tema scelto su {max}} other {# temi scelti su {max}}}"
+    },
+    "composer": {
+      "title": "Nuovo post",
+      "label": "Scrivi un post",
+      "placeholder": "Scrivi qualcosa al gruppo…",
+      "counter": "{count}/{max}",
+      "topicsLegend": "Temi del post, da 1 a {max}",
+      "topicsHint": "Prima di pubblicare scegli da 1 a {max} temi.",
+      "publish": "Pubblica",
+      "publishing": "Pubblicazione…",
+      "published": "Post pubblicato."
+    },
+    "feed": {
+      "pinnedHeading": "Post fissati",
+      "latestHeading": "Post più recenti",
+      "loadingMore": "Carico altri post…",
+      "end": "Hai visto tutti i post.",
+      "retry": "Riprova"
+    },
+    "post": {
+      "pinned": "Post fissato",
+      "coach": "Coach",
+      "edited": "modificato",
+      "topics": "Temi del post",
+      "filterBy": "Mostra i post su {name}",
+      "actions": "Azioni sul post di {name}",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "hide": "Nascondi",
+      "pin": "Fissa in cima",
+      "unpin": "Togli dalla cima",
+      "fixTopics": "Correggi i temi",
+      "pinnedDone": "Post fissato in cima.",
+      "unpinned": "Post tolto dalla cima.",
+      "deleted": "Post eliminato.",
+      "hidden": "Post nascosto.",
+      "deleteTitle": "Eliminare il post?",
+      "deleteDescription": "Il post sparisce dalla bacheca per tutti.",
+      "hideTitle": "Nascondere il post?",
+      "hideDescription": "Il post di {name} sparisce dalla bacheca per tutti."
+    },
+    "dialog": {
+      "editTitle": "Modifica post",
+      "editDescription": "Cambia il testo o i temi. Il post mostrerà la scritta “modificato”.",
+      "topicsTitle": "Correggi i temi",
+      "topicsDescription": "Scegli i temi giusti per questo post.",
+      "body": "Testo",
+      "counter": "{count}/{max}",
+      "topicsLegend": "Temi, da 1 a {max}",
+      "saved": "Post modificato.",
+      "topicsSaved": "Temi corretti."
+    },
+    "errors": {
+      "notFound": "Questo post non c'è più. Aggiorna la pagina.",
+      "topicUnavailable": "Uno dei temi non si può più scegliere. Aggiorna la pagina.",
+      "notAllowed": "Non puoi fare questa operazione sul post."
     }
   }
 }

@@ -1,4 +1,4 @@
-import { PlaySquare, Settings, UserCog, Users } from "lucide-react";
+import { Newspaper, PlaySquare, Settings, Tag, UserCog, Users } from "lucide-react";
 
 import type { NavEntry } from "@/components/layout/nav-types";
 
@@ -9,6 +9,8 @@ import type { NavEntry } from "@/components/layout/nav-types";
 export const ADMIN_NAV: NavEntry[] = [
   { href: "/admin/clienti", labelKey: "clients", icon: <Users /> },
   { href: "/admin/video", labelKey: "videos", icon: <PlaySquare /> },
+  { href: "/admin/temi", labelKey: "topics", icon: <Tag /> },
+  { href: "/admin/bacheca", labelKey: "board", icon: <Newspaper /> },
 ];
 
 /** Voci solo per l'admin (A-13, A-15). */

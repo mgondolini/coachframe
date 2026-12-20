@@ -6,6 +6,9 @@ import {
   MODULE_DESCRIPTION_MAX_LENGTH,
   VIDEO_TITLE_MAX_LENGTH,
   VIDEO_NOTE_MAX_LENGTH,
+  TOPIC_NAME_MAX_LENGTH,
+  POST_MAX_LENGTH,
+  POST_TOPICS_MAX,
 } from "@/lib/constants";
 
 /** Valori dei segnaposto nei messaggi d'errore, es. {min} in validation.passwordTooShort. */
@@ -17,4 +20,7 @@ export const ERROR_VALUES = {
   moduleDescriptionMax: MODULE_DESCRIPTION_MAX_LENGTH,
   videoTitleMax: VIDEO_TITLE_MAX_LENGTH,
   videoNoteMax: VIDEO_NOTE_MAX_LENGTH,
+  topicNameMax: TOPIC_NAME_MAX_LENGTH,
+  postMax: POST_MAX_LENGTH,
+  postTopicsMax: POST_TOPICS_MAX,
 };

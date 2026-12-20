@@ -22,6 +22,9 @@ export const E2E_USERS = {
   viewer: { email: "spettatrice.e2e@coachframe.test", firstName: "Vera" },
   // Cliente attiva per l'area Video (V-01…V-08).
   watcher: { email: "guarda.e2e@coachframe.test", firstName: "Wanda" },
+  // Bacheca (B-01…B-07, S-04): una cliente che scrive e una In pausa che legge soltanto.
+  poster: { email: "bacheca.e2e@coachframe.test", firstName: "Gaia" },
+  pausedReader: { email: "pausa.e2e@coachframe.test", firstName: "Ilaria" },
 } as const;
 
 /** Coach del Team creati da global-setup. */
@@ -37,6 +40,8 @@ export const E2E_ACTIVE_CLIENTS = {
   emailChange: "+393990000004",
   viewer: "+393990000006",
   watcher: "+393990000007",
+  poster: "+393990000008",
+  pausedReader: "+393990000009",
 } as const;
 
 /** Mailpit di Supabase locale: raccoglie le email inviate in sviluppo e in CI. */
@@ -47,7 +52,7 @@ export const E2E_PHONE_PREFIX = "+39399";
 /** Email degli account creati dagli inviti nei test. */
 export const E2E_INVITE_EMAIL_DOMAIN = "invito.e2e.coachframe.test";
 
-/** Moduli creati dai test: titoli con questo prefisso, ripuliti da global-setup. */
+/** Moduli e temi creati dai test: nomi con questo prefisso, ripuliti da global-setup. */
 export const E2E_MODULE_PREFIX = "E2E ";
 
 /** oEmbed finto di YouTube per i test (vedi global-setup): risponde a qualsiasi video. */

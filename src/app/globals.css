@@ -31,6 +31,9 @@
   --feed-sky: #d6e8ff;
   --feed-rose: #ffdce8;
   --feed-red: #b42318;
+  /* Post dello staff in bacheca (B-06). */
+  --feed-violet-wash: #f3edff;
+  --feed-violet-line: #c4a8f5;
 
   /* Ruoli (usati dai componenti) */
   --background: var(--feed-lavender);
@@ -66,6 +69,8 @@
   --butter: var(--feed-butter);
   --sky: var(--feed-sky);
   --rose: var(--feed-rose);
+  --staff-post: var(--feed-violet-wash);
+  --staff-post-border: var(--feed-violet-line);
 
   --chart-1: var(--feed-violet);
   --chart-2: var(--feed-orange);
@@ -124,6 +129,8 @@
   --color-butter: var(--butter);
   --color-sky: var(--sky);
   --color-rose: var(--rose);
+  --color-staff-post: var(--staff-post);
+  --color-staff-post-border: var(--staff-post-border);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

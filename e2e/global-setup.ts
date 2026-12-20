@@ -66,6 +66,8 @@ export default async function globalSetup() {
   for (const { id } of [...(fixed ?? []), ...(invited ?? [])]) {
     await supabase.auth.admin.deleteUser(id);
   }
+  // Temi dei test: i loro post sono già spariti con gli autori.
+  await supabase.from("topics").delete().like("name", `${E2E_MODULE_PREFIX}%`);
 
   execFileSync(
     process.execPath,
@@ -93,6 +95,8 @@ export default async function globalSetup() {
     "emailChange",
     "viewer",
     "watcher",
+    "poster",
+    "pausedReader",
     ...E2E_TEAM_COACHES,
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};
@@ -153,6 +157,12 @@ export default async function globalSetup() {
     if (error) throw new Error(`Cliente ${E2E_USERS[key].email}: ${error.message}`);
     await assignCoach(created.id, admin.id);
   }
+
+  // Una cliente In pausa da ieri: legge la bacheca solo fino a quella data (S-04).
+  await supabase
+    .from("clients")
+    .update({ phase: "paused", phase_stopped_at: new Date(Date.now() - 86_400_000).toISOString() })
+    .eq("phone", E2E_ACTIVE_CLIENTS.pausedReader);
 
   // Un cliente senza account seguito da busyCoach: non si può disattivare (ST-06).
   const { data: busy, error: busyError } = await supabase

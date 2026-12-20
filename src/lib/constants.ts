@@ -87,3 +87,8 @@ export const VIDEO_NOTE_MAX_LENGTH = 1000;
 export const TOPIC_COLORS = ["wisteria", "peach", "aqua", "butter", "sky", "rose"] as const;
 export type TopicColor = (typeof TOPIC_COLORS)[number];
 export const TOPIC_NAME_MAX_LENGTH = 30;
+
+/** Bacheca (B-01, B-03): lunghezza del post, temi per post e post caricati alla volta. */
+export const POST_MAX_LENGTH = 2000;
+export const POST_TOPICS_MAX = 3;
+export const FEED_PAGE_SIZE = 10;
