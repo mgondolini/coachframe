@@ -9,6 +9,8 @@ import {
   TOPIC_NAME_MAX_LENGTH,
   POST_MAX_LENGTH,
   POST_TOPICS_MAX,
+  COMMENT_MAX_LENGTH,
+  MENTIONS_MAX,
 } from "@/lib/constants";
 
 /** Valori dei segnaposto nei messaggi d'errore, es. {min} in validation.passwordTooShort. */
@@ -23,4 +25,6 @@ export const ERROR_VALUES = {
   topicNameMax: TOPIC_NAME_MAX_LENGTH,
   postMax: POST_MAX_LENGTH,
   postTopicsMax: POST_TOPICS_MAX,
+  commentMax: COMMENT_MAX_LENGTH,
+  mentionsMax: MENTIONS_MAX,
 };

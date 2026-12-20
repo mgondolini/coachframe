@@ -8,6 +8,7 @@ import { getBoard } from "@/server/services/posts.service";
 import { getAvatarUrl } from "@/server/services/profile.service";
 
 import { BoardClient } from "./board-client";
+import { MentionsPanel } from "./mentions-panel";
 import { TopicFilterChips, TopicFilterColumn } from "./topic-filters";
 
 type BoardContentProps = {
@@ -31,7 +32,10 @@ export async function BoardContent({ roles, basePath, searchParams }: BoardConte
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,42rem)]">
-      <TopicFilterColumn topics={board.filters} selectedId={selectedId} basePath={basePath} />
+      <div className="sticky top-6 hidden flex-col gap-6 lg:flex">
+        <TopicFilterColumn topics={board.filters} selectedId={selectedId} basePath={basePath} />
+        {board.canRead ? <MentionsPanel basePath={basePath} /> : null}
+      </div>
       <div className="flex min-w-0 flex-col gap-4">
         <TopicFilterChips topics={board.filters} selectedId={selectedId} basePath={basePath} />
         {!board.canPost && !board.isStaff ? (

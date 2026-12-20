@@ -1,7 +1,8 @@
 import "server-only";
 
 import { type FeedCursor, findTopicBySlug, nextCursor, topicSlug } from "@/lib/board";
-import { FEED_PAGE_SIZE } from "@/lib/constants";
+import { COMMENTS_PREVIEW, FEED_PAGE_SIZE } from "@/lib/constants";
+import type { Mention } from "@/lib/mentions";
 import * as avatarsRepository from "@/server/repositories/avatars.repository";
 import * as postsRepository from "@/server/repositories/posts.repository";
 import * as topicsRepository from "@/server/repositories/topics.repository";
@@ -21,14 +22,41 @@ export type BoardTopic = {
   posts: number;
 };
 
+export type BoardAuthor = { name: string; avatarUrl: string | null; isStaff: boolean };
+
+export type FeedComment = {
+  id: string;
+  postId: string;
+  parentId: string | null;
+  /** Per menzionare chi ha scritto quando gli si risponde. */
+  authorId: string;
+  body: string;
+  createdAt: string;
+  editedAt: string | null;
+  author: BoardAuthor;
+  mentions: Mention[];
+  likeCount: number;
+  liked: boolean;
+  /** Commento di chi guarda: lo può modificare ed eliminare. */
+  mine: boolean;
+};
+
 export type FeedPost = {
   id: string;
   body: string;
   createdAt: string;
   editedAt: string | null;
   pinned: boolean;
-  author: { name: string; avatarUrl: string | null; isStaff: boolean };
+  author: BoardAuthor;
   topics: { id: string; name: string; color: string }[];
+  mentions: Mention[];
+  likeCount: number;
+  liked: boolean;
+  commentCount: number;
+  /** Commenti già caricati: gli ultimi nell'elenco, tutti nella pagina del post. */
+  comments: FeedComment[];
+  /** Quando sono stati contati i commenti: quelli arrivati dopo si aggiungono al conteggio. */
+  commentsAsOf: string;
   /** Post di chi guarda: lo può modificare ed eliminare. */
   mine: boolean;
 };
@@ -46,33 +74,97 @@ export type Board = {
   pinned: FeedPost[];
   page: FeedPage;
   canPost: boolean;
+  canRead: boolean;
   isStaff: boolean;
   readUntil: string | null;
 };
 
+type AuthorFields = {
+  authorFirstName: string | null;
+  authorLastName: string | null;
+  authorAvatarPath: string | null;
+  authorIsStaff?: boolean;
+};
+
+function authorName(row: AuthorFields): string {
+  return `${row.authorFirstName ?? ""} ${row.authorLastName ?? ""}`.trim();
+}
+
+async function avatarUrlsFor(rows: AuthorFields[]): Promise<Map<string, string>> {
+  return avatarsRepository.createSignedAvatarUrls([
+    ...new Set(rows.flatMap((row) => (row.authorAvatarPath ? [row.authorAvatarPath] : []))),
+  ]);
+}
+
+function toAuthor(row: AuthorFields, avatarUrls: Map<string, string>): BoardAuthor {
+  return {
+    name: authorName(row),
+    avatarUrl: row.authorAvatarPath ? (avatarUrls.get(row.authorAvatarPath) ?? null) : null,
+    isStaff: row.authorIsStaff ?? false,
+  };
+}
+
+async function toFeedComments(
+  rows: postsRepository.CommentRow[],
+  userId: string,
+): Promise<FeedComment[]> {
+  const avatarUrls = await avatarUrlsFor(rows);
+  return rows.map((row) => ({
+    id: row.id,
+    postId: row.postId,
+    parentId: row.parentId,
+    authorId: row.authorId,
+    body: row.body,
+    createdAt: row.createdAt,
+    editedAt: row.editedAt,
+    author: toAuthor(row, avatarUrls),
+    mentions: row.mentioned,
+    likeCount: row.likeCount,
+    liked: row.liked,
+    mine: row.authorId === userId,
+  }));
+}
+
+/**
+ * Post per l'elenco, con i commenti: gli ultimi COMMENTS_PREVIEW per post (con le risposte),
+ * o tutti con allComments.
+ */
 async function toFeedPosts(
   rows: postsRepository.PostRow[],
   topics: Map<string, BoardTopic>,
   userId: string,
+  options: { allComments?: boolean; withComments?: boolean } = {},
 ): Promise<FeedPost[]> {
-  const avatarUrls = await avatarsRepository.createSignedAvatarUrls(
-    rows.flatMap((row) => (row.authorAvatarPath ? [row.authorAvatarPath] : [])),
-  );
+  const withComments = options.withComments ?? true;
+  const commentRows =
+    withComments && rows.some((row) => row.commentCount > 0)
+      ? await postsRepository.listComments({
+          postIds: rows.filter((row) => row.commentCount > 0).map((row) => row.id),
+          topLimit: options.allComments ? undefined : COMMENTS_PREVIEW,
+        })
+      : [];
+  const commentsAsOf = new Date().toISOString();
+  const [avatarUrls, comments] = await Promise.all([
+    avatarUrlsFor(rows),
+    toFeedComments(commentRows, userId),
+  ]);
   return rows.map((row) => ({
     id: row.id,
     body: row.body,
     createdAt: row.createdAt,
     editedAt: row.editedAt,
     pinned: row.pinnedAt !== null,
-    author: {
-      name: `${row.authorFirstName ?? ""} ${row.authorLastName ?? ""}`.trim(),
-      avatarUrl: row.authorAvatarPath ? (avatarUrls.get(row.authorAvatarPath) ?? null) : null,
-      isStaff: row.authorIsStaff,
-    },
+    author: toAuthor(row, avatarUrls),
     topics: row.topicIds.flatMap((id) => {
       const topic = topics.get(id);
       return topic ? [{ id: topic.id, name: topic.name, color: topic.color }] : [];
     }),
+    mentions: row.mentioned,
+    likeCount: row.likeCount,
+    liked: row.liked,
+    commentCount: row.commentCount,
+    comments: comments.filter((comment) => comment.postId === row.id),
+    commentsAsOf,
     mine: row.authorId === userId,
   }));
 }
@@ -122,6 +214,7 @@ export async function getBoard(user: CurrentUser, slug: string | undefined): Pro
     pinned,
     page: { posts, cursor: nextCursor(posts, FEED_PAGE_SIZE) },
     canPost: access.canPost,
+    canRead: access.canRead,
     isStaff: user.role !== "client",
     readUntil: access.readUntil,
   };
@@ -141,8 +234,117 @@ export async function loadFeedPage(
       limit: input.limit,
     }),
   ]);
-  const posts = await toFeedPosts(rows, new Map(topics.map((t) => [t.id, t])), user.id);
+  const posts = await toFeedPosts(rows, topicMap(topics), user.id);
   return { posts, cursor: nextCursor(posts, input.limit) };
+}
+
+function topicMap(topics: BoardTopic[]): Map<string, BoardTopic> {
+  return new Map(topics.map((topic) => [topic.id, topic]));
+}
+
+/** Un post solo, con tutti i commenti: la pagina del post (link delle notifiche). */
+export async function getPostPage(user: CurrentUser, postId: string) {
+  const [topics, access, row] = await Promise.all([
+    boardTopics(),
+    postsRepository.getBoardAccess(),
+    postsRepository.getPost(postId),
+  ]);
+  const [post] = row
+    ? await toFeedPosts([row], topicMap(topics), user.id, { allComments: true })
+    : [];
+  return {
+    post: post ?? null,
+    canPost: access.canPost,
+    isStaff: user.role !== "client",
+    topics: topics.filter((topic) => !topic.archived),
+  };
+}
+
+/** Un post arrivato in tempo reale, con i suoi commenti come nell'elenco. */
+export async function loadPost(user: CurrentUser, postId: string): Promise<FeedPost | null> {
+  const [topics, row] = await Promise.all([boardTopics(), postsRepository.getPost(postId)]);
+  if (!row) return null;
+  const [post] = await toFeedPosts([row], topicMap(topics), user.id);
+  return post ?? null;
+}
+
+/** Tutti i commenti di un post ("Mostra tutti i commenti"), con l'ora della lettura. */
+export async function loadComments(
+  user: CurrentUser,
+  postId: string,
+): Promise<{ comments: FeedComment[]; asOf: string }> {
+  const asOf = new Date().toISOString();
+  const rows = await postsRepository.listComments({ postIds: [postId] });
+  return { comments: await toFeedComments(rows, user.id), asOf };
+}
+
+/** Un commento arrivato in tempo reale, o appena scritto. */
+export async function loadComment(
+  user: CurrentUser,
+  commentId: string,
+): Promise<FeedComment | null> {
+  const [comment] = await toFeedComments(
+    await postsRepository.listComments({ commentId }),
+    user.id,
+  );
+  return comment ?? null;
+}
+
+/** Ultimi post della bacheca per la Home (H-01), fissati compresi. */
+export async function getHomePosts(user: CurrentUser, limit = 3): Promise<FeedPost[]> {
+  const access = await postsRepository.getBoardAccess();
+  if (!access.canRead) return [];
+  const [topics, pinned, latest] = await Promise.all([
+    boardTopics(),
+    postsRepository.listFeedPosts({ topicId: null, pinned: true, limit }),
+    postsRepository.listFeedPosts({ topicId: null, pinned: false, limit }),
+  ]);
+  const rows = [...pinned, ...latest]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
+    .slice(0, limit);
+  return toFeedPosts(rows, topicMap(topics), user.id, { withComments: false });
+}
+
+export type MentionCandidate = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  isStaff: boolean;
+};
+
+/** Elenco che si apre scrivendo @ (B-05). */
+export async function searchMentions(query: string): Promise<MentionCandidate[]> {
+  const rows = await postsRepository.listMentionCandidates(query);
+  const avatarUrls = await avatarsRepository.createSignedAvatarUrls(
+    rows.flatMap((row) => (row.avatarPath ? [row.avatarPath] : [])),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    name: `${row.firstName} ${row.lastName}`.trim(),
+    avatarUrl: row.avatarPath ? (avatarUrls.get(row.avatarPath) ?? null) : null,
+    isStaff: row.isStaff,
+  }));
+}
+
+export type MyMention = {
+  id: string;
+  postId: string;
+  commentId: string | null;
+  createdAt: string;
+  author: BoardAuthor;
+};
+
+/** "Ti hanno menzionato" (B-05): le ultime menzioni di chi guarda. */
+export async function getMyMentions(limit = 5): Promise<MyMention[]> {
+  const rows = await postsRepository.listMyMentions(limit);
+  const avatarUrls = await avatarUrlsFor(rows);
+  return rows.map((row) => ({
+    id: row.id,
+    postId: row.postId,
+    commentId: row.commentId,
+    createdAt: row.createdAt,
+    author: toAuthor(row, avatarUrls),
+  }));
 }
 
 export const createPost = postsRepository.createPost;
@@ -150,3 +352,7 @@ export const updatePost = postsRepository.updatePost;
 export const deletePost = postsRepository.deletePost;
 export const setPostPinned = postsRepository.setPostPinned;
 export const setPostTopics = postsRepository.setPostTopics;
+export const createComment = postsRepository.createComment;
+export const updateComment = postsRepository.updateComment;
+export const deleteComment = postsRepository.deleteComment;
+export const setLiked = postsRepository.setLiked;

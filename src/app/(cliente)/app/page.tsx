@@ -3,11 +3,13 @@ import { Suspense } from "react";
 
 import { PageSkeleton } from "@/components/page-skeleton";
 import { UserAvatar } from "@/components/user-avatar";
+import { HomeBoard } from "@/features/cliente/home-board";
 import { HomeVideos } from "@/features/cliente/videos/home-videos";
 import { requireUser } from "@/server/services/auth.service";
 import { getAvatarUrl } from "@/server/services/profile.service";
 import { getAppName } from "@/server/services/settings.service";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { getHomePosts } from "@/server/services/posts.service";
 import { getClientHomeVideos } from "@/server/services/videos.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,10 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Welcome() {
   const user = await requireUser(["client"]);
-  const [appName, avatarUrl, videos, t, format] = await Promise.all([
+  const [appName, avatarUrl, videos, posts, t, format] = await Promise.all([
     getAppName(),
     getAvatarUrl(user),
     getClientHomeVideos(),
+    getHomePosts(user),
     getTranslations("home.client"),
     getFormatter(),
   ]);
@@ -48,6 +51,7 @@ async function Welcome() {
         </div>
       </header>
       <HomeVideos {...videos} />
+      <HomeBoard posts={posts} />
     </div>
   );
 }

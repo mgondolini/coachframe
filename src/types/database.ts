@@ -179,6 +179,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"comments": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"edited_at": string | null,"id": string,"parent_id": string | null,"post_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string,"body": string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"edited_at"?: string | null,"id"?: string,"parent_id"?: string | null,"post_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"edited_at"?: string | null,"id"?: string,"parent_id"?: string | null,"post_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mentions": {
+                  Row: {
+                    "author_id": string,"comment_id": string | null,"created_at": string,"id": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mentions_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mentions_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mentions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mentions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"module_access": {
                   Row: {
                     "client_id": string,"module_id": string,"unlocked_at": string,"unlocked_by": string | null
@@ -240,6 +316,26 @@ isOneToOne: false
       columns: ["parent_id"]
 isOneToOne: false
       referencedRelation: "modules"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"id": string,"link": string,"read_at": string | null,"type": Database["public"]['Enums']["notification_type"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"link": string,"read_at"?: string | null,"type": Database["public"]['Enums']["notification_type"],"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"link"?: string,"read_at"?: string | null,"type"?: Database["public"]['Enums']["notification_type"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -314,6 +410,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"reactions": {
+                  Row: {
+                    "comment_id": string | null,"created_at": string,"id": string,"post_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment_id"?: string | null,"created_at"?: string,"id"?: string,"post_id"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "comment_id"?: string | null,"created_at"?: string,"id"?: string,"post_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reactions_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"staff_invites": {
                   Row: {
@@ -463,6 +591,11 @@ isOneToOne: true
 "activate_staff_invite":
 { Args: { "p_avatar_path": string,"p_first_name": string,"p_last_name": string,"p_token_hash": string,"p_user_id": string }; Returns: Database["public"]['Enums']["user_role"]
                            },
+"board_comments":
+{ Args: { "p_comment_id"?: string,"p_post_ids"?: (string)[],"p_top_limit"?: number }; Returns: {
+              "author_avatar_path": string,"author_first_name": string,"author_id": string,"author_is_staff": boolean,"author_last_name": string,"body": string,"created_at": string,"edited_at": string,"id": string,"like_count": number,"liked": boolean,"mentioned": Json,"parent_id": string,"post_id": string
+            }[]
+                           },
 "client_progress_summary":
 { Args: Record<PropertyKey, never>; Returns: {
               "client_id": string,"seen_videos": number,"total_modules": number,"total_videos": number,"unlocked_modules": number
@@ -474,18 +607,32 @@ isOneToOne: true
 "create_client_invite":
 { Args: { "p_client_id": string,"p_expires_at": string,"p_token_hash": string }; Returns: undefined
                            },
+"create_comment":
+{ Args: { "p_body": string,"p_mention_ids"?: (string)[],"p_parent_id"?: string,"p_post_id": string }; Returns: string
+                           },
 "create_post":
-{ Args: { "p_body": string,"p_topic_ids": (string)[] }; Returns: string
+{ Args: { "p_body": string,"p_mention_ids"?: (string)[],"p_topic_ids": (string)[] }; Returns: string
                            },
 "create_staff_invite":
 { Args: { "p_expires_at": string,"p_first_name": string,"p_last_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["user_role"],"p_token_hash": string }; Returns: string
+                           },
+"delete_comment":
+{ Args: { "p_comment_id": string }; Returns: undefined
                            },
 "delete_post":
 { Args: { "p_post_id": string }; Returns: undefined
                            },
 "feed_posts":
-{ Args: { "p_before_at"?: string,"p_before_id"?: string,"p_limit"?: number,"p_pinned"?: boolean,"p_topic_id"?: string }; Returns: {
-              "author_avatar_path": string,"author_first_name": string,"author_id": string,"author_is_staff": boolean,"author_last_name": string,"body": string,"created_at": string,"edited_at": string,"id": string,"pinned_at": string,"topic_ids": (string)[]
+{ Args: { "p_before_at"?: string,"p_before_id"?: string,"p_limit"?: number,"p_pinned"?: boolean,"p_post_id"?: string,"p_topic_id"?: string }; Returns: {
+              "author_avatar_path": string,"author_first_name": string,"author_id": string,"author_is_staff": boolean,"author_last_name": string,"body": string,"comment_count": number,"created_at": string,"edited_at": string,"id": string,"like_count": number,"liked": boolean,"mentioned": Json,"pinned_at": string,"topic_ids": (string)[]
+            }[]
+                           },
+"mark_notifications_read":
+{ Args: { "p_ids"?: (string)[] }; Returns: undefined
+                           },
+"mention_candidates":
+{ Args: { "p_limit"?: number,"p_query"?: string }; Returns: {
+              "avatar_path": string,"first_name": string,"id": string,"is_staff": boolean,"last_name": string
             }[]
                            },
 "my_board_access":
@@ -496,6 +643,11 @@ isOneToOne: true
 "my_coaches":
 { Args: Record<PropertyKey, never>; Returns: {
               "avatar_path": string,"first_name": string,"last_name": string,"phone": string,"topic_color": string,"topic_name": string
+            }[]
+                           },
+"my_mentions":
+{ Args: { "p_limit"?: number }; Returns: {
+              "author_avatar_path": string,"author_first_name": string,"author_last_name": string,"comment_id": string,"created_at": string,"id": string,"post_id": string
             }[]
                            },
 "post_topic_counts":
@@ -533,6 +685,9 @@ isOneToOne: true
 "set_coach_topics":
 { Args: { "p_coach_id": string,"p_topic_ids": (string)[] }; Returns: undefined
                            },
+"set_liked":
+{ Args: { "p_comment_id"?: string,"p_liked": boolean,"p_post_id"?: string }; Returns: undefined
+                           },
 "set_module_access":
 { Args: { "p_client_id": string,"p_module_id": string,"p_unlocked": boolean }; Returns: number
                            },
@@ -554,8 +709,11 @@ isOneToOne: true
 "update_client_note":
 { Args: { "p_client_id": string,"p_note": string }; Returns: undefined
                            },
+"update_comment":
+{ Args: { "p_body": string,"p_comment_id": string,"p_mention_ids"?: (string)[] }; Returns: undefined
+                           },
 "update_post":
-{ Args: { "p_body": string,"p_post_id": string,"p_topic_ids": (string)[] }; Returns: undefined
+{ Args: { "p_body": string,"p_mention_ids"?: (string)[],"p_post_id": string,"p_topic_ids": (string)[] }; Returns: undefined
                            },
 "use_password_invite":
 { Args: { "p_token_hash": string }; Returns: string
@@ -567,7 +725,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "account_status": "active"|"disabled","client_account_status": "to_invite"|"invited"|"active"|"disabled","client_event_type": "created"|"invite_sent"|"activated"|"phase_changed"|"coach_changed"|"module_unlocked"|"module_locked"|"details_updated"|"note_updated"|"account_disabled"|"account_enabled"|"password_reset","client_phase": "in_progress"|"paused"|"completed","user_role": "admin"|"coach"|"client","video_status": "published"|"draft"
+            "account_status": "active"|"disabled","client_account_status": "to_invite"|"invited"|"active"|"disabled","client_event_type": "created"|"invite_sent"|"activated"|"phase_changed"|"coach_changed"|"module_unlocked"|"module_locked"|"details_updated"|"note_updated"|"account_disabled"|"account_enabled"|"password_reset","client_phase": "in_progress"|"paused"|"completed","notification_type": "mention"|"post_comment","user_role": "admin"|"coach"|"client","video_status": "published"|"draft"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -683,7 +841,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_status": ["active", "disabled"],"client_account_status": ["to_invite", "invited", "active", "disabled"],"client_event_type": ["created", "invite_sent", "activated", "phase_changed", "coach_changed", "module_unlocked", "module_locked", "details_updated", "note_updated", "account_disabled", "account_enabled", "password_reset"],"client_phase": ["in_progress", "paused", "completed"],"user_role": ["admin", "coach", "client"],"video_status": ["published", "draft"]
+            "account_status": ["active", "disabled"],"client_account_status": ["to_invite", "invited", "active", "disabled"],"client_event_type": ["created", "invite_sent", "activated", "phase_changed", "coach_changed", "module_unlocked", "module_locked", "details_updated", "note_updated", "account_disabled", "account_enabled", "password_reset"],"client_phase": ["in_progress", "paused", "completed"],"notification_type": ["mention", "post_comment"],"user_role": ["admin", "coach", "client"],"video_status": ["published", "draft"]
           }
         }
 } as const

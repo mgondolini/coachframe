@@ -2,7 +2,7 @@
 
 import { EllipsisVertical, Pencil, Pin, PinOff, Tags, Trash2, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { TopicBadge } from "@/components/topic-badge";
@@ -27,25 +27,13 @@ import { UserAvatar } from "@/components/user-avatar";
 import { topicSlug } from "@/lib/board";
 import { cn } from "@/lib/utils";
 import { deletePostAction, setPostPinnedAction } from "@/server/actions/posts.actions";
-import type { FeedPost } from "@/server/services/posts.service";
+import type { FeedComment, FeedPost } from "@/server/services/posts.service";
 
+import { PostInteractions, type Viewer } from "./comments";
+import { PostBody } from "./post-body";
 import { PostDialog } from "./post-dialog";
+import { PostTime } from "./post-time";
 import type { PickerTopic } from "./topic-picker";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** "5 minuti fa" nell'ultima settimana, poi la data. */
-function PostTime({ value }: { value: string }) {
-  const format = useFormatter();
-  const now = useNow({ updateInterval: 60_000 });
-  const date = new Date(value);
-  const recent = now.getTime() - date.getTime() < 7 * DAY_MS;
-  return (
-    <time dateTime={value} suppressHydrationWarning>
-      {recent ? format.relativeTime(date, now) : format.dateTime(date, "dateTime")}
-    </time>
-  );
-}
 
 type PostCardProps = {
   post: FeedPost;
@@ -55,9 +43,17 @@ type PostCardProps = {
   canPost: boolean;
   /** Temi per modificare: gli attivi più quelli che il post ha già. */
   topics: PickerTopic[];
+  viewer: Viewer;
+  /** Commenti arrivati in tempo reale. */
+  incomingComments?: FeedComment[];
+  /** Pagina del post: tutti i commenti sono già caricati. */
+  allComments?: boolean;
+  highlightCommentId?: string | null;
   onRemoved: (id: string) => void;
   onChanged: (id: string, values: Partial<FeedPost>) => void;
 };
+
+const NO_COMMENTS: FeedComment[] = [];
 
 /** Un post della bacheca (B-06): quelli dello staff hanno sfondo viola chiaro e "Coach". */
 export function PostCard({
@@ -66,6 +62,10 @@ export function PostCard({
   isStaff,
   canPost,
   topics,
+  viewer,
+  incomingComments = NO_COMMENTS,
+  allComments = false,
+  highlightCommentId = null,
   onRemoved,
   onChanged,
 }: PostCardProps) {
@@ -179,7 +179,7 @@ export function PostCard({
           </DropdownMenu>
         ) : null}
       </header>
-      <p className="text-base leading-6 break-words whitespace-pre-wrap">{post.body}</p>
+      <PostBody body={post.body} mentions={post.mentions} className="text-base leading-6" />
       {post.topics.length ? (
         <ul aria-label={t("topics")} className="flex flex-wrap gap-2">
           {post.topics.map((topic) => (
@@ -196,16 +196,32 @@ export function PostCard({
         </ul>
       ) : null}
 
+      <PostInteractions
+        post={post}
+        incoming={incomingComments}
+        canPost={canPost}
+        isStaff={isStaff}
+        viewer={viewer}
+        allLoaded={allComments}
+        highlightId={highlightCommentId}
+      />
+
       {dialog ? (
         <PostDialog
           mode={dialog}
-          post={{ id: post.id, body: post.body, topicIds: post.topics.map((x) => x.id) }}
+          post={{
+            id: post.id,
+            body: post.body,
+            topicIds: post.topics.map((x) => x.id),
+            mentions: post.mentions,
+          }}
           topics={pickable}
           open
           onOpenChange={(open) => !open && setDialog(null)}
           onSaved={(values) =>
             onChanged(post.id, {
               body: values.body,
+              mentions: values.mentions,
               editedAt: dialog === "edit" ? new Date().toISOString() : post.editedAt,
               topics: values.topicIds.flatMap((id) => {
                 const topic = pickable.find((x) => x.id === id);

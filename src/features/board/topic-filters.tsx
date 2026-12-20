@@ -22,7 +22,7 @@ export function TopicFilterColumn({ topics, selectedId, basePath }: TopicFilters
   return (
     <nav
       aria-label={t("label")}
-      className="sticky top-6 hidden flex-col gap-0.5 rounded-[20px] border bg-card p-3 lg:flex"
+      className="flex flex-col gap-0.5 rounded-[20px] border bg-card p-3"
     >
       <span className="px-3 pt-1.5 pb-2 text-sm font-bold text-muted-foreground">
         {t("heading")}

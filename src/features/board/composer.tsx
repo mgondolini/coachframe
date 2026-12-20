@@ -7,13 +7,14 @@ import { toast } from "sonner";
 import { FormAlert } from "@/components/form-alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
 import { useErrorText } from "@/i18n/use-error-text";
 import { POST_MAX_LENGTH, POST_TOPICS_MAX } from "@/lib/constants";
+import { keepMentions, type Mention } from "@/lib/mentions";
 import { createPostAction } from "@/server/actions/posts.actions";
 import { postSchema } from "@/server/validation/posts.schema";
 
+import { MentionTextarea } from "./mention-textarea";
 import { type PickerTopic, TopicPicker } from "./topic-picker";
 
 type ComposerProps = {
@@ -32,13 +33,15 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
     defaultTopicId && topics.some((x) => x.id === defaultTopicId) ? [defaultTopicId] : [];
   const [body, setBody] = useState("");
   const [topicIds, setTopicIds] = useState<string[]>(initialTopics);
+  const [mentions, setMentions] = useState<Mention[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const ready = body.trim().length > 0 && topicIds.length > 0;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    const parsed = postSchema.safeParse({ body, topicIds });
+    const mentionIds = keepMentions(body, mentions).map((mention) => mention.id);
+    const parsed = postSchema.safeParse({ body, topicIds, mentionIds });
     if (!parsed.success) {
       setError(errorText(parsed.error.issues[0]?.message) ?? null);
       return;
@@ -49,6 +52,7 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
       if (!result.ok) return setError(errorText(result.error) ?? null);
       toast.success(t("published"));
       setBody("");
+      setMentions([]);
       setTopicIds(initialTopics);
       onPosted();
     });
@@ -70,10 +74,12 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
           <Label htmlFor="nuovo-post" className="sr-only">
             {t("label")}
           </Label>
-          <Textarea
+          <MentionTextarea
             id="nuovo-post"
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onValueChange={setBody}
+            mentions={mentions}
+            onMentionsChange={setMentions}
             placeholder={t("placeholder")}
             rows={3}
             maxLength={POST_MAX_LENGTH}

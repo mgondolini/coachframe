@@ -29,6 +29,13 @@ export const ROLE_HOME: Record<Role, string> = {
   client: "/app",
 };
 
+/** Inizio degli indirizzi di ogni area: i link delle notifiche si completano da qui. */
+export const ROLE_AREA: Record<Role, string> = {
+  admin: "/admin",
+  coach: "/admin",
+  client: "/app",
+};
+
 export const ACCOUNT_STATUSES = ["active", "disabled"] as const;
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
@@ -92,3 +99,12 @@ export const TOPIC_NAME_MAX_LENGTH = 30;
 export const POST_MAX_LENGTH = 2000;
 export const POST_TOPICS_MAX = 3;
 export const FEED_PAGE_SIZE = 10;
+
+/** Commenti, menzioni e notifiche (B-04, B-05, NT-03). */
+export const COMMENT_MAX_LENGTH = 2000;
+export const MENTIONS_MAX = 10;
+/** Commenti visibili sotto ogni post nell'elenco: gli altri con "Mostra tutti i commenti". */
+export const COMMENTS_PREVIEW = 2;
+export const NOTIFICATION_TYPES = ["mention", "post_comment"] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+export const NOTIFICATIONS_LIST_SIZE = 20;

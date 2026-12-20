@@ -15,6 +15,9 @@ where id = '00000000-0000-4000-8000-0000000000c1';
 update public.profiles set first_name = 'Elio'
 where id = '00000000-0000-4000-8000-0000000000e1';
 
+-- Solo i dati di questo test: i post già presenti nel database locale non contano.
+delete from public.posts;
+
 insert into public.clients (id, user_id, first_name, last_name, phone, phase, phase_stopped_at) values
   ('00000000-0000-4000-8000-00000000c001', '00000000-0000-4000-8000-0000000000e1',
    'Elio', 'Prova', '+393970000001', 'in_progress', null),

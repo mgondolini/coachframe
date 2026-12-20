@@ -6,6 +6,10 @@ import { AdminShell } from "@/features/admin/admin-shell";
 import { ADMIN_NAV, ADMIN_ONLY_NAV } from "@/features/admin/admin-navigation";
 import { CurrentAccount, CurrentAccountSkeleton } from "@/features/auth/current-account";
 import { RoleGate } from "@/features/auth/role-gate";
+import {
+  NotificationsMenu,
+  NotificationsMenuSkeleton,
+} from "@/features/notifications/notifications-menu";
 import { STAFF_ROLES } from "@/lib/constants";
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
@@ -18,6 +22,11 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       account={
         <Suspense fallback={<CurrentAccountSkeleton />}>
           <CurrentAccount profileHref="/admin/profilo" />
+        </Suspense>
+      }
+      notifications={
+        <Suspense fallback={<NotificationsMenuSkeleton />}>
+          <NotificationsMenu roles={STAFF_ROLES} />
         </Suspense>
       }
       accountCompact={

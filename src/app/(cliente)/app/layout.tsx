@@ -5,6 +5,10 @@ import { useNavItems } from "@/components/layout/use-nav-items";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { CurrentAccount, CurrentAccountSkeleton } from "@/features/auth/current-account";
 import { RoleGate } from "@/features/auth/role-gate";
+import {
+  NotificationsMenu,
+  NotificationsMenuSkeleton,
+} from "@/features/notifications/notifications-menu";
 import { ClienteShell } from "@/features/cliente/cliente-shell";
 import { CLIENTE_NAV } from "@/features/cliente/cliente-navigation";
 
@@ -16,6 +20,11 @@ export default function ClienteLayout({ children }: LayoutProps<"/app">) {
       account={
         <Suspense fallback={<CurrentAccountSkeleton />}>
           <CurrentAccount profileHref="/app/profilo" />
+        </Suspense>
+      }
+      notifications={
+        <Suspense fallback={<NotificationsMenuSkeleton />}>
+          <NotificationsMenu roles={["client"]} />
         </Suspense>
       }
       accountCompact={

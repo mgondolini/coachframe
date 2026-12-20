@@ -38,6 +38,7 @@ export function BoardClient({ board, topicId, basePath, author }: BoardClientPro
         isStaff={board.isStaff}
         canPost={board.canPost}
         topics={topics}
+        viewer={author}
       />
     </>
   );

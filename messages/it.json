@@ -154,7 +154,10 @@
     "postBodyRequired": "Scrivi il testo del post.",
     "postBodyTooLong": "Il post può avere al massimo {postMax} caratteri.",
     "postTopicsRequired": "Scegli almeno un tema.",
-    "postTopicsTooMany": "Puoi scegliere al massimo {postTopicsMax} temi."
+    "postTopicsTooMany": "Puoi scegliere al massimo {postTopicsMax} temi.",
+    "mentionsTooMany": "Puoi menzionare al massimo {mentionsMax} persone.",
+    "commentBodyRequired": "Scrivi il testo del commento.",
+    "commentBodyTooLong": "Il commento può avere al massimo {commentMax} caratteri."
   },
   "auth": {
     "errors": {
@@ -535,7 +538,8 @@
     "clientVideoModule": "Modulo",
     "clientVideoPlayer": "Video",
     "topics": "Temi della bacheca",
-    "board": "Bacheca"
+    "board": "Bacheca",
+    "boardPost": "Post della bacheca"
   },
   "home": {
     "client": {
@@ -550,7 +554,11 @@
       "minutesLeft": "{count, plural, one {# min rimasto} other {# min rimasti}}",
       "resume": "Riprendi",
       "newVideos": "Nuovi video",
-      "new": "Nuovo"
+      "new": "Nuovo",
+      "latestPosts": "Ultimi post della bacheca",
+      "goToBoard": "Vai alla bacheca",
+      "postMeta": "{count, plural, =0 {Nessun commento} one {# commento} other {# commenti}}",
+      "noPosts": "Ancora nessun post in bacheca."
     }
   },
   "team": {
@@ -978,7 +986,7 @@
     "composer": {
       "title": "Nuovo post",
       "label": "Scrivi un post",
-      "placeholder": "Scrivi qualcosa al gruppo…",
+      "placeholder": "Scrivi qualcosa al gruppo… usa @ per menzionare",
       "counter": "{count}/{max}",
       "topicsLegend": "Temi del post, da 1 a {max}",
       "topicsHint": "Prima di pubblicare scegli da 1 a {max} temi.",
@@ -1030,6 +1038,63 @@
       "notFound": "Questo post non c'è più. Aggiorna la pagina.",
       "topicUnavailable": "Uno dei temi non si può più scegliere. Aggiorna la pagina.",
       "notAllowed": "Non puoi fare questa operazione sul post."
+    },
+    "mentions": {
+      "listLabel": "Persone da menzionare",
+      "max": "Puoi menzionare al massimo {max} persone.",
+      "coach": "Coach"
+    },
+    "likes": {
+      "like": "Mi piace",
+      "count": "{count, plural, one {# Mi piace} other {# Mi piace}}",
+      "postLabel": "Mi piace al post di {name}",
+      "commentLabel": "Mi piace al commento di {name}"
+    },
+    "comments": {
+      "count": "{count, plural, one {# commento} other {# commenti}}",
+      "comment": "Commenta",
+      "loading": "Carico i commenti…",
+      "showAll": "Mostra tutti i commenti ({count})",
+      "listLabel": "Commenti al post di {name}",
+      "label": "Scrivi un commento",
+      "placeholder": "Scrivi un commento… usa @ per menzionare",
+      "send": "Invia il commento",
+      "reply": "Rispondi",
+      "replyTo": "Rispondi a {name}",
+      "replyLabel": "La tua risposta a {name}",
+      "editLabel": "Modifica il commento",
+      "edit": "Modifica il commento",
+      "delete": "Elimina il commento",
+      "hide": "Nascondi il commento",
+      "deleteTitle": "Eliminare il commento?",
+      "deleteDescription": "Il commento e le sue risposte spariscono dalla bacheca per tutti.",
+      "hideTitle": "Nascondere il commento?",
+      "hideDescription": "Il commento di {name} e le sue risposte spariscono dalla bacheca per tutti.",
+      "deleted": "Commento eliminato.",
+      "hidden": "Commento nascosto."
+    },
+    "mentionsPanel": {
+      "title": "Ti hanno menzionato",
+      "inPost": "Menzione di <b>{name}</b> in un post",
+      "inComment": "Menzione di <b>{name}</b> in un commento",
+      "empty": "Nessuna menzione per ora."
+    },
+    "postPage": {
+      "back": "Torna alla bacheca",
+      "notFoundTitle": "Post non disponibile",
+      "notFoundDescription": "Il post è stato eliminato, oppure non lo puoi leggere."
+    }
+  },
+  "notifications": {
+    "label": "Notifiche",
+    "labelUnread": "{count, plural, one {Notifiche, # da leggere} other {Notifiche, # da leggere}}",
+    "title": "Notifiche",
+    "markAll": "Segna tutte come lette",
+    "empty": "Nessuna notifica per ora.",
+    "unread": "da leggere",
+    "type": {
+      "mention": "Nuova menzione in bacheca",
+      "postComment": "Nuovo commento a un tuo post"
     }
   }
 }

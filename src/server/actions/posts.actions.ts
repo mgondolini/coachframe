@@ -8,11 +8,16 @@ import type { PostWriteResult } from "@/server/repositories/posts.repository";
 import { requireUser } from "@/server/services/auth.service";
 import * as postsService from "@/server/services/posts.service";
 import {
+  commentIdSchema,
+  commentSchema,
   feedPageSchema,
+  likeSchema,
+  mentionSearchSchema,
   postIdSchema,
   postPinnedSchema,
   postSchema,
   postTopicsSchema,
+  updateCommentSchema,
   updatePostSchema,
 } from "@/server/validation/posts.schema";
 
@@ -24,6 +29,8 @@ function postFailure(reason: Extract<PostWriteResult, { ok: false }>["reason"]) 
       return fail("validation.postTopicsRequired");
     case "topic_unavailable":
       return fail("board.errors.topicUnavailable");
+    case "too_many_mentions":
+      return fail("validation.mentionsTooMany");
     default:
       return fail("board.errors.notAllowed");
   }
@@ -50,7 +57,8 @@ export async function createPostAction(input: unknown): Promise<ActionResult> {
   await requireUser(ROLES);
   const parsed = postSchema.safeParse(input);
   if (!parsed.success) return fail("common.errors.invalidInput");
-  const result = await postsService.createPost(parsed.data.body, parsed.data.topicIds);
+  const { body, topicIds, mentionIds } = parsed.data;
+  const result = await postsService.createPost(body, topicIds, mentionIds);
   if (!result.ok) return postFailure(result.reason);
   revalidateBoard();
   return ok();
@@ -61,8 +69,8 @@ export async function updatePostAction(input: unknown): Promise<ActionResult> {
   await requireUser(ROLES);
   const parsed = updatePostSchema.safeParse(input);
   if (!parsed.success) return fail("common.errors.invalidInput");
-  const { postId, body, topicIds } = parsed.data;
-  const result = await postsService.updatePost(postId, body, topicIds);
+  const { postId, body, topicIds, mentionIds } = parsed.data;
+  const result = await postsService.updatePost(postId, body, topicIds, mentionIds);
   if (!result.ok) return postFailure(result.reason);
   revalidateBoard();
   return ok();
@@ -99,4 +107,96 @@ export async function setPostTopicsAction(input: unknown): Promise<ActionResult>
   if (!result.ok) return postFailure(result.reason);
   revalidateBoard();
   return ok();
+}
+
+/** Un post arrivato in tempo reale (B-04): la RLS decide se si legge. */
+export async function loadPostAction(
+  postId: unknown,
+): Promise<ActionResult<postsService.FeedPost | null>> {
+  const user = await requireUser(ROLES);
+  const parsed = postIdSchema.safeParse(postId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  return ok(await postsService.loadPost(user, parsed.data));
+}
+
+/** Tutti i commenti di un post ("Mostra tutti i commenti"). */
+export async function loadCommentsAction(
+  postId: unknown,
+): Promise<ActionResult<{ comments: postsService.FeedComment[]; asOf: string }>> {
+  const user = await requireUser(ROLES);
+  const parsed = postIdSchema.safeParse(postId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  return ok(await postsService.loadComments(user, parsed.data));
+}
+
+/** Un commento arrivato in tempo reale (B-04). */
+export async function loadCommentAction(
+  commentId: unknown,
+): Promise<ActionResult<postsService.FeedComment | null>> {
+  const user = await requireUser(ROLES);
+  const parsed = commentIdSchema.safeParse(commentId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  return ok(await postsService.loadComment(user, parsed.data));
+}
+
+/**
+ * Nuovo commento o risposta (B-04): restituisce il commento, per mostrarlo subito. Le azioni
+ * sui commenti non ricaricano la pagina: l'elenco si aggiorna nel browser e in tempo reale.
+ */
+export async function createCommentAction(
+  input: unknown,
+): Promise<ActionResult<postsService.FeedComment>> {
+  const user = await requireUser(ROLES);
+  const parsed = commentSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidInput");
+  const result = await postsService.createComment(parsed.data);
+  if (!result.ok) return postFailure(result.reason);
+  const comment = await postsService.loadComment(user, result.id);
+  if (!comment) return fail("board.errors.notFound");
+  return ok(comment);
+}
+
+/** Modifica del proprio commento (B-06). */
+export async function updateCommentAction(input: unknown): Promise<ActionResult> {
+  await requireUser(ROLES);
+  const parsed = updateCommentSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidInput");
+  const { commentId, body, mentionIds } = parsed.data;
+  const result = await postsService.updateComment(commentId, body, mentionIds);
+  if (!result.ok) return postFailure(result.reason);
+  return ok();
+}
+
+/** Elimina il proprio commento, o lo nasconde lo staff (B-06, B-07). */
+export async function deleteCommentAction(commentId: unknown): Promise<ActionResult> {
+  await requireUser(ROLES);
+  const parsed = commentIdSchema.safeParse(commentId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const result = await postsService.deleteComment(parsed.data);
+  if (!result.ok) return postFailure(result.reason);
+  return ok();
+}
+
+/** "Mi piace" e toglierlo (B-04), su un post o su un commento. */
+export async function setLikedAction(input: unknown): Promise<ActionResult> {
+  await requireUser(ROLES);
+  const parsed = likeSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const { target, id, liked } = parsed.data;
+  const result = await postsService.setLiked(
+    target === "post" ? { postId: id } : { commentId: id },
+    liked,
+  );
+  if (!result.ok) return postFailure(result.reason);
+  return ok();
+}
+
+/** Elenco che si apre scrivendo @ (B-05). */
+export async function searchMentionsAction(
+  query: unknown,
+): Promise<ActionResult<postsService.MentionCandidate[]>> {
+  await requireUser(ROLES);
+  const parsed = mentionSearchSchema.safeParse(query);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  return ok(await postsService.searchMentions(parsed.data));
 }

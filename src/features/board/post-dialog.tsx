@@ -16,22 +16,23 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useErrorText } from "@/i18n/use-error-text";
 import { POST_MAX_LENGTH, POST_TOPICS_MAX } from "@/lib/constants";
+import { keepMentions, type Mention } from "@/lib/mentions";
 import { setPostTopicsAction, updatePostAction } from "@/server/actions/posts.actions";
 import { postSchema, postTopicsSchema } from "@/server/validation/posts.schema";
 
+import { MentionTextarea } from "./mention-textarea";
 import { type PickerTopic, TopicPicker } from "./topic-picker";
 
 type PostDialogProps = {
   /** edit: l'autore cambia testo e temi. topics: lo staff corregge solo i temi (B-06). */
   mode: "edit" | "topics";
-  post: { id: string; body: string; topicIds: string[] };
+  post: { id: string; body: string; topicIds: string[]; mentions: Mention[] };
   topics: PickerTopic[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSaved: (values: { body: string; topicIds: string[] }) => void;
+  onSaved: (values: { body: string; topicIds: string[]; mentions: Mention[] }) => void;
 };
 
 export function PostDialog({ mode, post, topics, open, onOpenChange, onSaved }: PostDialogProps) {
@@ -40,15 +41,18 @@ export function PostDialog({ mode, post, topics, open, onOpenChange, onSaved }: 
   const errorText = useErrorText();
   const [body, setBody] = useState(post.body);
   const [topicIds, setTopicIds] = useState(post.topicIds);
+  const [mentions, setMentions] = useState(post.mentions);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const idPrefix = `post-${post.id}`;
 
   function save(event: React.FormEvent) {
     event.preventDefault();
+    const kept = mode === "edit" ? keepMentions(body, mentions) : post.mentions;
+    const mentionIds = kept.map((mention) => mention.id);
     const parsed =
       mode === "edit"
-        ? postSchema.safeParse({ body, topicIds })
+        ? postSchema.safeParse({ body, topicIds, mentionIds })
         : postTopicsSchema.safeParse({ postId: post.id, topicIds });
     if (!parsed.success) {
       setError(errorText(parsed.error.issues[0]?.message) ?? null);
@@ -58,11 +62,11 @@ export function PostDialog({ mode, post, topics, open, onOpenChange, onSaved }: 
     startTransition(async () => {
       const result =
         mode === "edit"
-          ? await updatePostAction({ postId: post.id, body, topicIds })
+          ? await updatePostAction({ postId: post.id, body, topicIds, mentionIds })
           : await setPostTopicsAction({ postId: post.id, topicIds });
       if (!result.ok) return setError(errorText(result.error) ?? null);
       toast.success(mode === "edit" ? t("saved") : t("topicsSaved"));
-      onSaved({ body: mode === "edit" ? body.trim() : post.body, topicIds });
+      onSaved({ body: mode === "edit" ? body.trim() : post.body, topicIds, mentions: kept });
       onOpenChange(false);
     });
   }
@@ -83,10 +87,12 @@ export function PostDialog({ mode, post, topics, open, onOpenChange, onSaved }: 
           {mode === "edit" ? (
             <div className="flex flex-col gap-2">
               <Label htmlFor={`${idPrefix}-testo`}>{t("body")}</Label>
-              <Textarea
+              <MentionTextarea
                 id={`${idPrefix}-testo`}
                 value={body}
-                onChange={(event) => setBody(event.target.value)}
+                onValueChange={setBody}
+                mentions={mentions}
+                onMentionsChange={setMentions}
                 rows={6}
                 maxLength={POST_MAX_LENGTH}
                 aria-describedby={`${idPrefix}-contatore`}
