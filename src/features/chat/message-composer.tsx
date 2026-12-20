@@ -6,7 +6,11 @@ import { type FormEvent, type KeyboardEvent, useRef, useState, useTransition } f
 
 import { Button } from "@/components/ui/button";
 import { useErrorText } from "@/i18n/use-error-text";
-import { CHAT_ATTACHMENT_TYPES, MESSAGE_MAX_LENGTH } from "@/lib/constants";
+import {
+  CHAT_ATTACHMENT_TYPES,
+  CHAT_TYPING_THROTTLE_MS,
+  MESSAGE_MAX_LENGTH,
+} from "@/lib/constants";
 import { prepareAttachmentAction, sendMessageAction } from "@/server/actions/chat.actions";
 import type { ChatMessage } from "@/server/services/chat.service";
 import { attachmentRequestSchema } from "@/server/validation/chat.schema";
@@ -16,6 +20,8 @@ type MessageComposerProps = {
   /** Messaggio già scritto, es. da "Chiedi come sbloccarlo". */
   initialDraft?: string;
   onSent: (message: ChatMessage) => void;
+  /** Mentre si scrive, al massimo ogni due secondi: "sta scrivendo" (C-04). */
+  onTyping?: () => void;
 };
 
 /** Carica il file sul link firmato dello storage, come fa supabase-js (uploadToSignedUrl). */
@@ -39,7 +45,12 @@ async function uploadFile(signedUrl: string, file: File): Promise<boolean> {
  * Scrittura di un messaggio (C-03): testo fino a 2.000 caratteri, Invio per inviare, Maiusc+Invio
  * per andare a capo, e un allegato facoltativo (immagine o PDF fino a 10 MB).
  */
-export function MessageComposer({ conversationId, initialDraft, onSent }: MessageComposerProps) {
+export function MessageComposer({
+  conversationId,
+  initialDraft,
+  onSent,
+  onTyping,
+}: MessageComposerProps) {
   const t = useTranslations("chat.composer");
   const errorText = useErrorText();
   const [body, setBody] = useState(initialDraft ?? "");
@@ -48,6 +59,7 @@ export function MessageComposer({ conversationId, initialDraft, onSent }: Messag
   const [pending, startTransition] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const lastTyping = useRef(0);
   const errorId = `messaggio-errore-${conversationId}`;
 
   function chooseFile(chosen: File | undefined) {
@@ -159,7 +171,14 @@ export function MessageComposer({ conversationId, initialDraft, onSent }: Messag
           <textarea
             ref={textarea}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              setBody(event.target.value);
+              const now = Date.now();
+              if (onTyping && now - lastTyping.current > CHAT_TYPING_THROTTLE_MS) {
+                lastTyping.current = now;
+                onTyping();
+              }
+            }}
             onKeyDown={onKeyDown}
             rows={1}
             maxLength={MESSAGE_MAX_LENGTH}

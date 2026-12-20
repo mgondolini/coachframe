@@ -24,11 +24,14 @@ export type ConversationRow = {
     lastName: string;
     avatarPath: string | null;
     isStaff: boolean;
+    /** Fin dove ha letto: per la spunta "Letto" (C-04). */
+    lastReadAt: string | null;
   } | null;
   topicIds: string[];
   topicNames: string[];
   memberCount: number;
   readOnlyReason: ChatReadOnlyReason | null;
+  muted: boolean;
   lastMessageAt: string | null;
   lastBody: string | null;
   lastHasAttachment: boolean;
@@ -63,12 +66,14 @@ export async function listConversations(conversationId?: string): Promise<Conver
           lastName: row.peer_last_name ?? "",
           avatarPath: row.peer_avatar_path ?? null,
           isStaff: row.peer_is_staff ?? false,
+          lastReadAt: row.peer_last_read_at ?? null,
         }
       : null,
     topicIds: row.topic_ids ?? [],
     topicNames: row.topic_names ?? [],
     memberCount: row.member_count,
     readOnlyReason: readOnlyReason(row.read_only_reason),
+    muted: row.muted ?? false,
     lastMessageAt: row.last_message_at ?? null,
     lastBody: row.last_body ?? null,
     lastHasAttachment: row.last_has_attachment ?? false,
@@ -305,4 +310,132 @@ export async function createAttachmentUrls(paths: string[]): Promise<Map<string,
     if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
   }
   return urls;
+}
+
+/** Silenzia o riattiva una propria chat (C-06). */
+export async function setMuted(conversationId: string, muted: boolean): Promise<ChatWriteResult> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("set_conversation_muted", {
+    p_conversation_id: conversationId,
+    p_muted: muted,
+  });
+  if (error) {
+    const result = failure(error.code);
+    if (result) return result;
+    throw new Error(`Silenziamento della chat non riuscito: ${error.message}`);
+  }
+  return { ok: true, data: undefined };
+}
+
+/** Segnala una propria chat allo staff (C-06). */
+export async function reportConversation(
+  conversationId: string,
+  reason: string,
+): Promise<ChatWriteResult> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("report_conversation", {
+    p_conversation_id: conversationId,
+    p_reason: reason,
+  });
+  if (error) {
+    const result = failure(error.code);
+    if (result) return result;
+    throw new Error(`Segnalazione della chat non riuscita: ${error.message}`);
+  }
+  return { ok: true, data: undefined };
+}
+
+export async function resolveReport(reportId: string): Promise<ChatWriteResult> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("resolve_chat_report", { p_report_id: reportId });
+  if (error) {
+    const result = failure(error.code);
+    if (result) return result;
+    throw new Error(`Segnalazione non gestita: ${error.message}`);
+  }
+  return { ok: true, data: undefined };
+}
+
+export type ChatReportRow = {
+  id: string;
+  conversationId: string;
+  conversationType: ConversationType;
+  conversationTitle: string | null;
+  reason: string;
+  createdAt: string;
+  resolvedAt: string | null;
+  reporterName: string | null;
+  members: { id: string; name: string }[];
+};
+
+function reportMembers(value: unknown): { id: string; name: string }[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item: unknown) => {
+    if (typeof item !== "object" || item === null) return [];
+    const { id, name } = item as Record<string, unknown>;
+    return typeof id === "string" && typeof name === "string" ? [{ id, name }] : [];
+  });
+}
+
+/** Segnalazioni per lo staff: le aperte prima. Mai i messaggi delle chat. */
+export async function listReports(): Promise<ChatReportRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("chat_report_list");
+  if (error) throw new Error(`Lettura delle segnalazioni non riuscita: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    conversationId: row.conversation_id,
+    conversationType: row.conversation_type,
+    conversationTitle: row.conversation_title ?? null,
+    reason: row.reason,
+    createdAt: row.created_at,
+    resolvedAt: row.resolved_at ?? null,
+    reporterName:
+      row.reporter_first_name === null || row.reporter_first_name === undefined
+        ? null
+        : `${row.reporter_first_name} ${row.reporter_last_name ?? ""}`.trim(),
+    members: reportMembers(row.members),
+  }));
+}
+
+export async function countOpenReports(): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase
+    .from("chat_reports")
+    .select("id", { count: "exact", head: true })
+    .is("resolved_at", null);
+  if (error) throw new Error(`Conteggio delle segnalazioni non riuscito: ${error.message}`);
+  return count ?? 0;
+}
+
+export type MessageMatchRow = {
+  conversationId: string;
+  messageId: string;
+  body: string;
+  createdAt: string;
+};
+
+/** Ricerca nel testo dei messaggi delle proprie chat (C-05): l'ultimo che corrisponde. */
+export async function searchMessages(query: string): Promise<MessageMatchRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("search_chat_messages", { p_query: query });
+  if (error) throw new Error(`Ricerca nelle chat non riuscita: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    conversationId: row.conversation_id,
+    messageId: row.message_id,
+    body: row.body,
+    createdAt: row.created_at,
+  }));
+}
+
+/** Home (H-01): l'ultimo messaggio di un coach di riferimento, o null. */
+export async function latestCoachMessage(): Promise<{
+  conversationId: string;
+  messageId: string;
+} | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("latest_coach_message");
+  if (error) throw new Error(`Lettura dell'ultimo messaggio non riuscita: ${error.message}`);
+  const [row] = data ?? [];
+  return row ? { conversationId: row.conversation_id, messageId: row.message_id } : null;
 }

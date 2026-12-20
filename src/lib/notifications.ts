@@ -1,11 +1,15 @@
 /**
- * Notifiche (NT-03): il database salva un link relativo all'area, come "bacheca/post/<id>".
- * Qui diventa un indirizzo dell'area di chi lo apre (/app o /admin).
+ * Notifiche (NT-03): il database salva un link relativo all'area, come "bacheca/post/<id>" o
+ * "chat/<id>". Qui diventa un indirizzo dell'area di chi lo apre (/app o /admin).
  */
 
-const LINK_PATTERN = /^bacheca\/post\/[0-9a-f-]{36}(\?commento=[0-9a-f-]{36})?$/;
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const LINK_PATTERN = new RegExp(`^(bacheca/post/${UUID}(\\?commento=${UUID})?|chat/${UUID})$`);
+/** Le segnalazioni delle chat (C-06) si gestiscono solo nell'area admin. */
+const STAFF_LINKS = new Set(["chat/segnalazioni"]);
 
 /** Indirizzo della notifica nell'area indicata; null se il link non è uno di quelli noti. */
 export function notificationHref(areaPath: string, link: string): string | null {
+  if (STAFF_LINKS.has(link)) return areaPath === "/admin" ? `${areaPath}/${link}` : null;
   return LINK_PATTERN.test(link) ? `${areaPath}/${link}` : null;
 }

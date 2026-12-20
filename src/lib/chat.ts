@@ -59,3 +59,30 @@ export function mergeMessages<T extends { id: string; createdAt: string }>(
     (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id),
   );
 }
+
+/** Un pezzo del messaggio intorno al testo cercato, per mostrarlo nell'elenco. */
+export function excerptAround(body: string, query: string, radius = 40): string {
+  const flat = body.replace(/\s+/g, " ").trim();
+  const at = flat.toLocaleLowerCase("it").indexOf(query.trim().toLocaleLowerCase("it"));
+  if (at < 0 || flat.length <= radius * 2) return flat.slice(0, radius * 2);
+  const start = Math.max(0, at - radius);
+  const end = Math.min(flat.length, at + query.trim().length + radius);
+  return `${start > 0 ? "…" : ""}${flat.slice(start, end)}${end < flat.length ? "…" : ""}`;
+}
+
+/**
+ * Spunta "Letto" (C-04): l'ultimo dei propri messaggi che l'altra persona ha già letto,
+ * cioè scritto prima della sua ultima lettura. null se non ne ha letto nessuno.
+ */
+export function lastReadMessageId(
+  messages: { id: string; createdAt: string; mine: boolean }[],
+  peerLastReadAt: string | null,
+): string | null {
+  if (!peerLastReadAt) return null;
+  const readAt = Date.parse(peerLastReadAt);
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message?.mine && Date.parse(message.createdAt) <= readAt) return message.id;
+  }
+  return null;
+}

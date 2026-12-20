@@ -11,10 +11,12 @@ type MessageItemProps = {
   message: ChatMessage;
   /** Nei gruppi si mostrano nome e foto di chi scrive. */
   showSender: boolean;
+  /** Ultimo proprio messaggio letto dall'altra persona: spunta "Letto" (C-04). */
+  read?: boolean;
 };
 
 /** Un messaggio: i propri a destra, gli altri a sinistra, con ora e allegato. */
-export function MessageItem({ message, showSender }: MessageItemProps) {
+export function MessageItem({ message, showSender, read = false }: MessageItemProps) {
   const t = useTranslations("chat");
   const format = useFormatter();
   const senderName = message.sender.name ?? t("deletedAccount");
@@ -52,7 +54,11 @@ export function MessageItem({ message, showSender }: MessageItemProps) {
           suppressHydrationWarning
           className="px-1 text-xs text-muted-foreground"
         >
-          {format.dateTime(new Date(message.createdAt), "time")}
+          {read
+            ? t("conversation.read", {
+                time: format.dateTime(new Date(message.createdAt), "time"),
+              })
+            : format.dateTime(new Date(message.createdAt), "time")}
         </time>
       </div>
     </li>

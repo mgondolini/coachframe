@@ -13,8 +13,15 @@ describe("notificationHref", () => {
     );
   });
 
+  it("porta alla chat e, solo per lo staff, alle segnalazioni", () => {
+    expect(notificationHref("/app", `chat/${post}`)).toBe(`/app/chat/${post}`);
+    expect(notificationHref("/admin", "chat/segnalazioni")).toBe("/admin/chat/segnalazioni");
+    expect(notificationHref("/app", "chat/segnalazioni")).toBeNull();
+  });
+
   it("scarta i link sconosciuti", () => {
     expect(notificationHref("/app", "https://esempio.it")).toBeNull();
     expect(notificationHref("/app", `bacheca/post/${post}/../../x`)).toBeNull();
+    expect(notificationHref("/app", "chat/non-un-id")).toBeNull();
   });
 });

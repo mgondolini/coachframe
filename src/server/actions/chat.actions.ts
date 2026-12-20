@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { ROLES, STAFF_ROLES } from "@/lib/constants";
 import type { ChatWriteResult } from "@/server/repositories/chat.repository";
@@ -12,7 +14,11 @@ import {
   groupChatSchema,
   messageRefSchema,
   messageSchema,
+  messageSearchSchema,
   messagesPageSchema,
+  muteSchema,
+  reportIdSchema,
+  reportSchema,
   updateGroupChatSchema,
   userIdSchema,
 } from "@/server/validation/chat.schema";
@@ -60,12 +66,15 @@ export async function loadMessageAction(
   return ok(await chatService.loadMessage(user, parsed.data.conversationId, parsed.data.messageId));
 }
 
-export async function markConversationReadAction(conversationId: unknown): Promise<ActionResult> {
+/** Segna la chat come letta; restituisce l'ora della lettura, per la spunta "Letto" (C-04). */
+export async function markConversationReadAction(
+  conversationId: unknown,
+): Promise<ActionResult<string>> {
   await requireUser(ROLES);
   const parsed = conversationIdSchema.safeParse(conversationId);
   if (!parsed.success) return fail("common.errors.invalidRequest");
   await chatService.markConversationRead(parsed.data);
-  return ok();
+  return ok(new Date().toISOString());
 }
 
 /** Link per caricare un allegato (C-03): tipo e dimensione si controllano qui e nello storage. */
@@ -135,4 +144,60 @@ export async function updateGroupChatAction(input: unknown): Promise<ActionResul
   const result = await chatService.updateGroupChat(parsed.data);
   if (!result.ok) return chatFailure(result.reason);
   return ok();
+}
+
+/** Silenzia o riattiva una chat (C-06): niente notifiche e niente conteggio nel menu. */
+export async function setConversationMutedAction(input: unknown): Promise<ActionResult> {
+  await requireUser(ROLES);
+  const parsed = muteSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const result = await chatService.setConversationMuted(
+    parsed.data.conversationId,
+    parsed.data.muted,
+  );
+  if (!result.ok) return chatFailure(result.reason);
+  return ok();
+}
+
+/** Segnala una chat allo staff (C-06). */
+export async function reportConversationAction(input: unknown): Promise<ActionResult> {
+  await requireUser(ROLES);
+  const parsed = reportSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidInput");
+  const result = await chatService.reportConversation(
+    parsed.data.conversationId,
+    parsed.data.reason,
+  );
+  if (!result.ok) return chatFailure(result.reason);
+  revalidatePath("/admin/chat/segnalazioni");
+  return ok();
+}
+
+/** "Segna come gestita": solo lo staff. */
+export async function resolveChatReportAction(reportId: unknown): Promise<ActionResult> {
+  await requireUser(STAFF_ROLES);
+  const parsed = reportIdSchema.safeParse(reportId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const result = await chatService.resolveChatReport(parsed.data);
+  if (!result.ok) return chatFailure(result.reason);
+  revalidatePath("/admin/chat/segnalazioni");
+  return ok();
+}
+
+/** Ricerca nel testo dei messaggi delle proprie chat (C-05). */
+export async function searchChatMessagesAction(
+  query: unknown,
+): Promise<ActionResult<chatService.MessageMatch[]>> {
+  await requireUser(ROLES);
+  const parsed = messageSearchSchema.safeParse(query);
+  if (!parsed.success) return ok([]);
+  return ok(await chatService.searchChatMessages(parsed.data));
+}
+
+/** Home (H-01): l'ultimo messaggio dei coach, ricaricato quando ne arriva uno. */
+export async function loadHomeCoachMessageAction(): Promise<
+  ActionResult<chatService.HomeCoachMessage | null>
+> {
+  const user = await requireUser(["client"]);
+  return ok(await chatService.getHomeCoachMessage(user));
 }

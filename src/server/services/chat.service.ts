@@ -1,6 +1,6 @@
 import "server-only";
 
-import { attachmentPath, isImageType } from "@/lib/chat";
+import { attachmentPath, excerptAround, isImageType } from "@/lib/chat";
 import type { CoachChatRef } from "@/lib/coach-contact";
 import {
   CHAT_PAGE_SIZE,
@@ -39,6 +39,12 @@ export type ChatSummary = {
   avatarUrl: string | null;
   /** L'altra persona fa parte dello staff (chat dirette). */
   peerIsStaff: boolean;
+  /** L'altra persona (chat coach e dirette): per l'indicatore online. */
+  peerId: string | null;
+  /** Fin dove l'altra persona ha letto, per la spunta "Letto" (C-04). */
+  peerLastReadAt: string | null;
+  /** Chat silenziata da chi guarda (C-06). */
+  muted: boolean;
   coachId: string | null;
   /** Temi del coach di riferimento (chat coach), es. "Marketing". */
   topics: string[];
@@ -67,6 +73,9 @@ function toSummary(
     name: isGroup ? row.title : row.peer ? fullName(row.peer.firstName, row.peer.lastName) : null,
     avatarUrl: !isGroup && row.peer?.avatarPath ? (avatars.get(row.peer.avatarPath) ?? null) : null,
     peerIsStaff: row.peer?.isStaff ?? false,
+    peerId: isGroup ? null : (row.peer?.id ?? null),
+    peerLastReadAt: isGroup ? null : (row.peer?.lastReadAt ?? null),
+    muted: row.muted,
     coachId: row.coachId,
     topics: row.topicNames,
     topicIds: row.topicIds,
@@ -102,17 +111,22 @@ export type ChatList = {
   canStart: boolean;
   /** Gruppi e annunci li crea lo staff. */
   canCreateGroups: boolean;
+  /** Segnalazioni da gestire, solo per lo staff (C-06). */
+  openReports: number | null;
 };
 
 export async function getChatList(user: CurrentUser): Promise<ChatList> {
-  const [rows, access] = await Promise.all([
+  const isStaff = user.role !== "client";
+  const [rows, access, openReports] = await Promise.all([
     chatRepository.listConversations(),
     postsRepository.getBoardAccess(),
+    isStaff ? chatRepository.countOpenReports() : Promise.resolve(null),
   ]);
   return {
     conversations: await summaries(user, rows),
     canStart: access.canPost,
-    canCreateGroups: user.role !== "client",
+    canCreateGroups: isStaff,
+    openReports,
   };
 }
 
@@ -204,6 +218,8 @@ export type Conversation = {
   members: ChatPerson[];
   /** Lo staff modifica titolo e membri di gruppi e annunci. */
   canManage: boolean;
+  /** Chi guarda: per "sta scrivendo" e la presenza online. */
+  viewer: { id: string; firstName: string; isClient: boolean };
 };
 
 /** Una conversazione con l'ultimo blocco di messaggi; null se non è tra le proprie. */
@@ -221,7 +237,13 @@ export async function getConversation(
   ]);
   if (!summary) return null;
   const members = await people(memberRows);
-  return { summary, page, members, canManage: isGroup && user.role !== "client" };
+  return {
+    summary,
+    page,
+    members,
+    canManage: isGroup && user.role !== "client",
+    viewer: { id: user.id, firstName: user.firstName, isClient: user.role === "client" },
+  };
 }
 
 export async function getChatSummary(
@@ -355,4 +377,51 @@ export async function listOpenCoachChats(user: CurrentUser): Promise<OpenCoachCh
 export function chatHref(user: CurrentUser, conversationId?: string): string {
   const base = `${ROLE_AREA[user.role]}/chat`;
   return conversationId ? `${base}/${conversationId}` : base;
+}
+
+export function setConversationMuted(conversationId: string, muted: boolean) {
+  return chatRepository.setMuted(conversationId, muted);
+}
+
+export function reportConversation(conversationId: string, reason: string) {
+  return chatRepository.reportConversation(conversationId, reason);
+}
+
+export const resolveChatReport = chatRepository.resolveReport;
+
+export type ChatReport = chatRepository.ChatReportRow;
+
+/** Segnalazioni per lo staff (C-06): chi segnala, membri e motivo, mai i messaggi. */
+export const listChatReports = chatRepository.listReports;
+
+export type MessageMatch = {
+  conversationId: string;
+  messageId: string;
+  /** Il testo intorno alla parola cercata. */
+  excerpt: string;
+  createdAt: string;
+};
+
+/** Ricerca nel testo dei messaggi delle proprie chat (C-05). */
+export async function searchChatMessages(query: string): Promise<MessageMatch[]> {
+  const rows = await chatRepository.searchMessages(query);
+  return rows.map((row) => ({
+    conversationId: row.conversationId,
+    messageId: row.messageId,
+    excerpt: excerptAround(row.body, query),
+    createdAt: row.createdAt,
+  }));
+}
+
+export type HomeCoachMessage = { chat: ChatSummary; message: ChatMessage };
+
+/** Home del cliente (H-01): l'ultimo messaggio scritto da un coach di riferimento. */
+export async function getHomeCoachMessage(user: CurrentUser): Promise<HomeCoachMessage | null> {
+  const latest = await chatRepository.latestCoachMessage();
+  if (!latest) return null;
+  const [chat, message] = await Promise.all([
+    getChatSummary(user, latest.conversationId),
+    loadMessage(user, latest.conversationId, latest.messageId),
+  ]);
+  return chat && message ? { chat, message } : null;
 }

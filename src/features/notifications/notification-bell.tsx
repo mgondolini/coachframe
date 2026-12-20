@@ -1,9 +1,9 @@
 "use client";
 
-import { AtSign, Bell, MessageCircle } from "lucide-react";
+import { AtSign, Bell, Flag, MessageCircle, MessagesSquare } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +15,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PostTime } from "@/features/board/post-time";
+import { CHAT_CHANGED_EVENT } from "@/features/chat/chat-events";
+import { enumKey } from "@/i18n/keys";
+import type { NotificationType } from "@/lib/constants";
 import { useRealtimeInserts } from "@/lib/supabase/realtime";
 import { cn } from "@/lib/utils";
 import {
@@ -25,6 +28,13 @@ import type { NotificationList } from "@/server/services/notifications.service";
 
 type NotificationBellProps = { userId: string; initial: NotificationList };
 
+const ICONS: Record<NotificationType, typeof Bell> = {
+  mention: AtSign,
+  post_comment: MessageCircle,
+  chat_message: MessagesSquare,
+  chat_report: Flag,
+};
+
 /**
  * Campanella (NT-01, NT-03): badge con le non lette e lista che si aggiorna in tempo reale.
  * Ogni notifica dice solo il tipo di evento e porta al contenuto.
@@ -34,14 +44,19 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
   const [list, setList] = useState(initial);
   const [pending, startTransition] = useTransition();
 
-  useRealtimeInserts(
-    "notifications",
-    async () => {
-      const result = await loadNotificationsAction();
-      if (result.ok) setList(result.data);
-    },
-    { filter: `user_id=eq.${userId}` },
-  );
+  async function reload() {
+    const result = await loadNotificationsAction();
+    if (result.ok) setList(result.data);
+  }
+
+  // Aprendo una chat se ne leggono anche le notifiche: la campanella si aggiorna.
+  useEffect(() => {
+    const onChange = () => void reload();
+    window.addEventListener(CHAT_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(CHAT_CHANGED_EVENT, onChange);
+  }, []);
+
+  useRealtimeInserts("notifications", () => void reload(), { filter: `user_id=eq.${userId}` });
 
   function markRead(ids: string[] | null) {
     setList((current) => ({
@@ -106,7 +121,7 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
         {list.items.length ? (
           <div className="flex max-h-96 flex-col overflow-y-auto">
             {list.items.map((item) => {
-              const Icon = item.type === "mention" ? AtSign : MessageCircle;
+              const Icon = ICONS[item.type];
               return (
                 <DropdownMenuItem key={item.id} asChild className="min-h-11 items-start gap-3 py-2">
                   <Link href={item.href} onClick={() => !item.read && markRead([item.id])}>
@@ -121,7 +136,7 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className={cn("text-sm", !item.read && "font-semibold")}>
-                        {t(`type.${item.type === "mention" ? "mention" : "postComment"}`)}
+                        {t(`type.${enumKey(item.type)}`)}
                       </span>
                       <span className="text-sm text-muted-foreground">
                         <PostTime value={item.createdAt} />

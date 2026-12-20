@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { attachmentPath, isImageType, mergeMessages, relativeDay, romeDay } from "./chat";
+import {
+  attachmentPath,
+  excerptAround,
+  isImageType,
+  lastReadMessageId,
+  mergeMessages,
+  relativeDay,
+  romeDay,
+} from "./chat";
 
 describe("attachmentPath", () => {
   it("mette il file nella cartella della conversazione e di chi scrive", () => {
@@ -35,5 +43,35 @@ describe("mergeMessages", () => {
     const b = { id: "b", createdAt: "2026-12-20T10:01:00.000+00:00" };
     const c = { id: "c", createdAt: "2026-12-20T09:00:00Z" };
     expect(mergeMessages([a, b], [b, c]).map((m) => m.id)).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("excerptAround", () => {
+  it("mostra il testo intorno alla parola cercata", () => {
+    const body = `${"a".repeat(100)} listino ${"b".repeat(100)}`;
+    const excerpt = excerptAround(body, "LISTINO", 10);
+    expect(excerpt).toBe(`…${"a".repeat(9)} listino ${"b".repeat(9)}…`);
+  });
+
+  it("un messaggio corto resta intero", () => {
+    expect(excerptAround("Ciao,\n come va?", "va")).toBe("Ciao, come va?");
+  });
+});
+
+describe("lastReadMessageId", () => {
+  const messages = [
+    { id: "a", createdAt: "2026-12-20T10:00:00Z", mine: true },
+    { id: "b", createdAt: "2026-12-20T10:01:00Z", mine: false },
+    { id: "c", createdAt: "2026-12-20T10:02:00Z", mine: true },
+  ];
+
+  it("indica l'ultimo proprio messaggio già letto", () => {
+    expect(lastReadMessageId(messages, "2026-12-20T10:01:30Z")).toBe("a");
+    expect(lastReadMessageId(messages, "2026-12-20T10:05:00Z")).toBe("c");
+  });
+
+  it("null se l'altra persona non ha ancora letto", () => {
+    expect(lastReadMessageId(messages, "2026-12-20T09:00:00Z")).toBeNull();
+    expect(lastReadMessageId(messages, null)).toBeNull();
   });
 });

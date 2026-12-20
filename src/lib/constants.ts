@@ -105,7 +105,12 @@ export const COMMENT_MAX_LENGTH = 2000;
 export const MENTIONS_MAX = 10;
 /** Commenti visibili sotto ogni post nell'elenco: gli altri con "Mostra tutti i commenti". */
 export const COMMENTS_PREVIEW = 2;
-export const NOTIFICATION_TYPES = ["mention", "post_comment"] as const;
+export const NOTIFICATION_TYPES = [
+  "mention",
+  "post_comment",
+  "chat_message",
+  "chat_report",
+] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 export const NOTIFICATIONS_LIST_SIZE = 20;
 
@@ -125,6 +130,11 @@ export type ChatReadOnlyReason = (typeof CHAT_READ_ONLY_REASONS)[number];
 export const MESSAGE_MAX_LENGTH = 2000;
 export const CHAT_TITLE_MAX_LENGTH = 80;
 export const CHAT_PAGE_SIZE = 30;
+/** Motivo facoltativo della segnalazione di una chat (C-06). */
+export const CHAT_REPORT_REASON_MAX_LENGTH = 500;
+/** "Sta scrivendo": quanto resta visibile dopo l'ultimo tasto, e ogni quanto si ripete. */
+export const CHAT_TYPING_TIMEOUT_MS = 4000;
+export const CHAT_TYPING_THROTTLE_MS = 2000;
 export const CHAT_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
 export const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 export const CHAT_ATTACHMENT_TYPES = [...CHAT_IMAGE_TYPES, "application/pdf"] as const;

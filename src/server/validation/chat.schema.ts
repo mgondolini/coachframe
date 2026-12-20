@@ -5,6 +5,7 @@ import {
   CHAT_ATTACHMENT_MAX_BYTES,
   CHAT_ATTACHMENT_TYPES,
   CHAT_PAGE_SIZE,
+  CHAT_REPORT_REASON_MAX_LENGTH,
   CHAT_TITLE_MAX_LENGTH,
   GROUP_CONVERSATION_TYPES,
   MESSAGE_MAX_LENGTH,
@@ -82,3 +83,23 @@ export const askCoachSchema = z.object({
   coach: z.uuid().optional(),
   modulo: z.string().trim().max(120).optional(),
 });
+
+/** Silenzia o riattiva una chat (C-06). */
+export const muteSchema = z.object({ conversationId: z.uuid(), muted: z.boolean() });
+
+/** Segnalazione allo staff (C-06): motivo facoltativo. */
+export const reportSchema = z.object({
+  conversationId: z.uuid(),
+  reason: z
+    .string()
+    .trim()
+    .max(CHAT_REPORT_REASON_MAX_LENGTH, errorKey("validation.reportReasonTooLong"))
+    .default(""),
+});
+export type ReportInput = z.input<typeof reportSchema>;
+export type ReportOutput = z.output<typeof reportSchema>;
+
+export const reportIdSchema = z.uuid();
+
+/** Ricerca nel testo dei messaggi (C-05): almeno due caratteri. */
+export const messageSearchSchema = z.string().trim().min(2).max(100);

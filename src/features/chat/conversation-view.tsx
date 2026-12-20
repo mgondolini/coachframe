@@ -7,9 +7,13 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, useTransition }
 
 import { Button } from "@/components/ui/button";
 import { useErrorText } from "@/i18n/use-error-text";
-import { mergeMessages, relativeDay, romeDay } from "@/lib/chat";
-import { CHAT_PAGE_SIZE } from "@/lib/constants";
-import { useRealtimeInserts } from "@/lib/supabase/realtime";
+import { lastReadMessageId, mergeMessages, relativeDay, romeDay } from "@/lib/chat";
+import { CHAT_PAGE_SIZE, CHAT_TYPING_TIMEOUT_MS } from "@/lib/constants";
+import {
+  type ConversationSignal,
+  useConversationSignals,
+  useRealtimeInserts,
+} from "@/lib/supabase/realtime";
 import {
   loadMessageAction,
   loadOlderMessagesAction,
@@ -18,10 +22,12 @@ import {
 import type { ChatMessage, Conversation, MessageCursor } from "@/server/services/chat.service";
 
 import { ChatAvatar } from "./chat-avatar";
+import { ConversationMenu } from "./conversation-menu";
 import { notifyChatChanged } from "./chat-events";
 import { GroupDialog } from "./group-dialog";
 import { MessageComposer } from "./message-composer";
 import { MessageItem } from "./message-item";
+import { useIsOnline } from "./online-context";
 
 type ConversationViewProps = {
   conversation: Conversation;
@@ -37,7 +43,7 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
   const t = useTranslations("chat");
   const errorText = useErrorText();
   const format = useFormatter();
-  const { summary, members, canManage } = conversation;
+  const { summary, members, canManage, viewer } = conversation;
   const id = summary.id;
   const [messages, setMessages] = useState<ChatMessage[]>(conversation.page.messages);
   const [cursor, setCursor] = useState<MessageCursor | null>(conversation.page.cursor);
@@ -47,9 +53,39 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
   // Dopo aver caricato i precedenti si resta dove si era; con un messaggio nuovo si scende.
   const keepFrom = useRef<number | null>(null);
   const stickToBottom = useRef(true);
+  const [peerReadAt, setPeerReadAt] = useState(summary.peerLastReadAt);
+  const [typing, setTyping] = useState<string | null>(null);
+  const typingTimer = useRef<number | null>(null);
+  const peerOnline = useIsOnline(summary.peerId);
+
+  // "Sta scrivendo" e "Letto" (C-04): segnali sul canale privato della chat, senza scritture.
+  const send = useConversationSignals(id, (signal: ConversationSignal) => {
+    if (signal.userId === viewer.id) return;
+    if (signal.type === "typing") {
+      setTyping(signal.name);
+      if (typingTimer.current) window.clearTimeout(typingTimer.current);
+      typingTimer.current = window.setTimeout(() => setTyping(null), CHAT_TYPING_TIMEOUT_MS);
+      return;
+    }
+    if (signal.userId === summary.peerId) {
+      setPeerReadAt((current) =>
+        current && Date.parse(current) > Date.parse(signal.at) ? current : signal.at,
+      );
+    }
+  });
+
+  useEffect(
+    () => () => {
+      if (typingTimer.current) window.clearTimeout(typingTimer.current);
+    },
+    [],
+  );
 
   function markRead() {
-    void markConversationReadAction(id).then(() => notifyChatChanged());
+    void markConversationReadAction(id).then((result) => {
+      notifyChatChanged();
+      if (result.ok) send({ type: "read", userId: viewer.id, at: result.data });
+    });
   }
 
   useEffect(() => {
@@ -84,7 +120,10 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
       if (!result.ok || !result.data) return;
       const message = result.data;
       setMessages((current) => mergeMessages(current, [message]));
-      if (!message.mine) markRead();
+      if (!message.mine) {
+        setTyping(null);
+        markRead();
+      }
     },
     { filter: `conversation_id=eq.${id}` },
   );
@@ -132,6 +171,7 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
             ? t("conversation.roleStaff")
             : t("conversation.roleParticipant");
   const isGroup = summary.type === "group" || summary.type === "announcements";
+  const readId = isGroup ? null : lastReadMessageId(messages, peerReadAt);
 
   return (
     <section
@@ -144,10 +184,12 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
             <ArrowLeft aria-hidden className="size-5" />
           </Link>
         </Button>
-        <ChatAvatar chat={summary} />
+        <ChatAvatar chat={summary} online={peerOnline} />
         <div className="flex min-w-0 flex-1 flex-col">
           <h2 className="truncate text-base font-semibold text-foreground">{name}</h2>
-          <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
+          <p className="truncate text-sm text-muted-foreground">
+            {peerOnline ? t("conversation.online", { role: subtitle }) : subtitle}
+          </p>
         </div>
         {canManage && (summary.type === "group" || summary.type === "announcements") ? (
           <GroupDialog
@@ -166,6 +208,7 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
             }
           />
         ) : null}
+        <ConversationMenu conversationId={id} muted={summary.muted} canReport={viewer.isClient} />
       </header>
 
       <div
@@ -224,7 +267,11 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
                           : format.dateTime(new Date(message.createdAt), "weekday")}
                     </li>
                   ) : null}
-                  <MessageItem message={message} showSender={isGroup} />
+                  <MessageItem
+                    message={message}
+                    showSender={isGroup}
+                    read={message.id === readId}
+                  />
                 </Fragment>
               );
             })}
@@ -244,7 +291,20 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
                 : t("readOnly.noPeer")}
         </p>
       ) : (
-        <MessageComposer conversationId={id} initialDraft={draft} onSent={onSent} />
+        <>
+          <p
+            aria-live="polite"
+            className="min-h-5 px-4 text-xs font-semibold text-muted-foreground"
+          >
+            {typing ? t("conversation.typing", { name: typing }) : null}
+          </p>
+          <MessageComposer
+            conversationId={id}
+            initialDraft={draft}
+            onSent={onSent}
+            onTyping={() => send({ type: "typing", userId: viewer.id, name: viewer.firstName })}
+          />
+        </>
       )}
     </section>
   );

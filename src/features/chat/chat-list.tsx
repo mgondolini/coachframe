@@ -1,6 +1,6 @@
 "use client";
 
-import { History, MessageCircle, Paperclip, Plus, Search } from "lucide-react";
+import { BellOff, Flag, History, MessageCircle, Paperclip, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -10,18 +10,27 @@ import { Button } from "@/components/ui/button";
 import { relativeDay } from "@/lib/chat";
 import { useRealtimeInserts } from "@/lib/supabase/realtime";
 import { cn } from "@/lib/utils";
-import { loadChatListAction } from "@/server/actions/chat.actions";
-import type { ChatList as ChatListData, ChatSummary } from "@/server/services/chat.service";
+import { loadChatListAction, searchChatMessagesAction } from "@/server/actions/chat.actions";
+import type {
+  ChatList as ChatListData,
+  ChatSummary,
+  MessageMatch,
+} from "@/server/services/chat.service";
 
 import { ChatAvatar } from "./chat-avatar";
 import { CHAT_CHANGED_EVENT } from "./chat-events";
 import { GroupDialog } from "./group-dialog";
+import { useIsOnline } from "./online-context";
 import { useChatName } from "./use-chat-name";
 
 type ChatListProps = { initial: ChatListData; basePath: string };
 
+const SEARCH_DELAY_MS = 300;
+const SEARCH_MIN_LENGTH = 2;
+
 /**
- * Elenco delle chat (C-05): dalla più recente, con i messaggi da leggere e la ricerca per nome.
+ * Elenco delle chat (C-05): dalla più recente, con i messaggi da leggere, la ricerca per nome
+ * e nel testo dei messaggi.
  * Si ricarica quando arriva un messaggio o quando si legge una chat.
  */
 export function ChatList({ initial, basePath }: ChatListProps) {
@@ -31,6 +40,10 @@ export function ChatList({ initial, basePath }: ChatListProps) {
   const [query, setQuery] = useState("");
   const selected = useSelectedLayoutSegment();
   const timer = useRef<number | null>(null);
+  const [matches, setMatches] = useState<{ query: string; items: MessageMatch[] }>({
+    query: "",
+    items: [],
+  });
 
   function reload(delay = 0) {
     if (timer.current) window.clearTimeout(timer.current);
@@ -52,10 +65,31 @@ export function ChatList({ initial, basePath }: ChatListProps) {
     };
   }, []);
 
-  const needle = query.trim().toLocaleLowerCase("it");
+  const trimmed = query.trim();
+
+  // Ricerca nel testo dei messaggi, sul server, dopo una breve pausa di scrittura.
+  useEffect(() => {
+    if (trimmed.length < SEARCH_MIN_LENGTH) return;
+    let cancelled = false;
+    const id = window.setTimeout(async () => {
+      const result = await searchChatMessagesAction(trimmed);
+      if (!cancelled && result.ok) setMatches({ query: trimmed, items: result.data });
+    }, SEARCH_DELAY_MS);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [trimmed]);
+
+  const needle = trimmed.toLocaleLowerCase("it");
   const visible = needle
     ? list.conversations.filter((chat) => chatName(chat).toLocaleLowerCase("it").includes(needle))
     : list.conversations;
+  const byId = new Map(list.conversations.map((chat) => [chat.id, chat]));
+  const messageMatches =
+    trimmed.length >= SEARCH_MIN_LENGTH && matches.query === trimmed
+      ? matches.items.filter((match) => byId.has(match.conversationId))
+      : [];
 
   return (
     <nav aria-label={t("label")} className="flex min-h-0 flex-1 flex-col gap-2 p-3">
@@ -67,6 +101,21 @@ export function ChatList({ initial, basePath }: ChatListProps) {
               {t("new")}
             </Link>
           </Button>
+        ) : null}
+        {list.openReports !== null ? (
+          <Link
+            href={`${basePath}/segnalazioni`}
+            className="flex min-h-11 items-center gap-2 rounded-[14px] px-3 text-sm font-medium text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Flag aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <span className="flex-1">{t("reports")}</span>
+            {list.openReports > 0 ? (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">
+                <span aria-hidden>{list.openReports}</span>
+                <span className="sr-only">{t("openReports", { count: list.openReports })}</span>
+              </span>
+            ) : null}
+          </Link>
         ) : null}
         {list.canCreateGroups ? (
           <GroupDialog
@@ -116,9 +165,31 @@ export function ChatList({ initial, basePath }: ChatListProps) {
               />
             </li>
           ))}
-          {visible.length === 0 ? (
+          {visible.length === 0 && messageMatches.length === 0 ? (
             <li className="px-3 py-6 text-center text-sm text-muted-foreground">
-              {t("noResults", { query: query.trim() })}
+              {t("noResults", { query: trimmed })}
+            </li>
+          ) : null}
+          {messageMatches.length > 0 ? (
+            <li>
+              <p className="px-2.5 pt-3 pb-1 text-xs font-semibold text-muted-foreground">
+                {t("inMessages")}
+              </p>
+              <ul className="flex flex-col gap-1">
+                {messageMatches.map((match) => {
+                  const chat = byId.get(match.conversationId)!;
+                  return (
+                    <li key={match.messageId}>
+                      <MatchRow
+                        chat={chat}
+                        name={chatName(chat)}
+                        match={match}
+                        href={`${basePath}/${chat.id}`}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
             </li>
           ) : null}
         </ul>
@@ -162,6 +233,10 @@ function ChatRow({
         ? t("yesterday")
         : format.dateTime(date, "dayMonth");
 
+  const online = useIsOnline(
+    chat.type === "group" || chat.type === "announcements" ? null : chat.peerId,
+  );
+
   return (
     <Link
       href={href}
@@ -171,10 +246,18 @@ function ChatRow({
         active ? "bg-secondary" : "hover:bg-accent",
       )}
     >
-      <ChatAvatar chat={chat} />
+      <ChatAvatar chat={chat} online={online} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-baseline justify-between gap-2">
+        <span className="flex items-center gap-2">
           <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+          {online ? <span className="sr-only">{t("online")}</span> : null}
+          {chat.muted ? (
+            <>
+              <BellOff aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="sr-only">{t("muted")}</span>
+            </>
+          ) : null}
+          <span className="flex-1" />
           <time
             dateTime={chat.lastActivityAt}
             suppressHydrationWarning
@@ -207,6 +290,41 @@ function ChatRow({
             </span>
           ) : null}
         </span>
+      </span>
+    </Link>
+  );
+}
+
+function MatchRow({
+  chat,
+  name,
+  match,
+  href,
+}: {
+  chat: ChatSummary;
+  name: string;
+  match: MessageMatch;
+  href: string;
+}) {
+  const format = useFormatter();
+  return (
+    <Link
+      href={href}
+      className="flex min-h-14 items-center gap-3 rounded-[14px] p-2.5 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <ChatAvatar chat={chat} className="size-9" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+          <time
+            dateTime={match.createdAt}
+            suppressHydrationWarning
+            className="shrink-0 text-xs text-muted-foreground"
+          >
+            {format.dateTime(new Date(match.createdAt), "dayMonth")}
+          </time>
+        </span>
+        <span className="line-clamp-2 text-sm text-muted-foreground">{match.excerpt}</span>
       </span>
     </Link>
   );
