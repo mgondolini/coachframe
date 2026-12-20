@@ -103,6 +103,16 @@ export async function deleteUser(userId: string): Promise<void> {
   await supabase.auth.admin.deleteUser(userId);
 }
 
+/**
+ * Elimina l'utente da Supabase Auth; il profilo se ne va con lui. Falso se il database lo
+ * impedisce (es. è ancora coach di riferimento di un cliente).
+ */
+export async function deleteUserChecked(userId: string): Promise<boolean> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.auth.admin.deleteUser(userId);
+  return !error;
+}
+
 export type UpdateEmailResult =
   { ok: true } | { ok: false; reason: "email_exists" | "same_email" | "unknown" };
 

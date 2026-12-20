@@ -15,3 +15,5 @@ export type InviteCoachInput = z.input<typeof inviteCoachSchema>;
 export const staffInviteIdSchema = z.uuid();
 
 export const staffStatusSchema = z.object({ userId: z.uuid(), disabled: z.boolean() });
+
+export const staffMemberIdSchema = z.uuid();

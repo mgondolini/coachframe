@@ -16,6 +16,8 @@ export const E2E_USERS = {
   // Coach del Team (ST-06): una senza clienti da disattivare, una con un cliente di riferimento.
   freeCoach: { email: "coachlibera.e2e@coachframe.test", firstName: "Lia" },
   busyCoach: { email: "coachoccupata.e2e@coachframe.test", firstName: "Bice" },
+  // Coach senza clienti che il test del Team elimina: global-setup la ricrea a ogni giro.
+  deletableCoach: { email: "eliminabile.e2e@coachframe.test", firstName: "Elsa" },
   // Cliente attivo per i controlli di accesso ai video (S-02).
   viewer: { email: "spettatrice.e2e@coachframe.test", firstName: "Vera" },
   // Cliente attiva per l'area Video (V-01…V-08).
@@ -23,7 +25,7 @@ export const E2E_USERS = {
 } as const;
 
 /** Coach del Team creati da global-setup. */
-export const E2E_TEAM_COACHES = ["freeCoach", "busyCoach"] as const;
+export const E2E_TEAM_COACHES = ["freeCoach", "busyCoach", "deletableCoach"] as const;
 /** Cliente senza account seguito da busyCoach. */
 export const E2E_BUSY_COACH_CLIENT_PHONE = "+393990000005";
 

@@ -87,6 +87,7 @@ export function TeamTable({ members, invites }: { members: TeamMember[]; invites
                     name={member.fullName}
                     status={member.status}
                     clientsCount={member.clientsCount}
+                    canDelete={member.role === "coach"}
                   />
                 )}
               </td>

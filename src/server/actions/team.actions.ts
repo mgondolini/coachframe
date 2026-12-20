@@ -8,6 +8,7 @@ import * as teamService from "@/server/services/team.service";
 import {
   inviteCoachSchema,
   staffInviteIdSchema,
+  staffMemberIdSchema,
   staffStatusSchema,
 } from "@/server/validation/team.schema";
 
@@ -79,6 +80,32 @@ export async function setStaffStatusAction(input: unknown): Promise<ActionResult
         return fail("team.errors.hasClients");
       case "self":
         return fail("team.errors.self");
+      case "not_found":
+        return fail("team.errors.memberNotFound");
+      default:
+        return fail("team.errors.notAllowed");
+    }
+  }
+  refreshTeam();
+  revalidatePath("/admin/clienti");
+  return ok();
+}
+
+/** "Elimina" una coach senza clienti di riferimento (A-13, ST-06). */
+export async function deleteStaffMemberAction(userId: unknown): Promise<ActionResult> {
+  const user = await requireUser(ADMIN_ONLY);
+  const parsed = staffMemberIdSchema.safeParse(userId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+
+  const result = await teamService.deleteStaffMember(user, parsed.data);
+  if (!result.ok) {
+    switch (result.reason) {
+      case "has_clients":
+        return fail("team.errors.deleteHasClients");
+      case "self":
+        return fail("team.errors.deleteSelf");
+      case "not_coach":
+        return fail("team.errors.deleteNotCoach");
       case "not_found":
         return fail("team.errors.memberNotFound");
       default:

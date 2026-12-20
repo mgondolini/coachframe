@@ -107,3 +107,36 @@ test("una coach non apre Team e Impostazioni studio", async ({ page }) => {
   await page.goto("/admin/impostazioni");
   await expect(page).toHaveURL(/\/admin\/clienti$/);
 });
+
+test("una coach senza clienti si elimina; con clienti, admin e sé stessa no", async ({ page }) => {
+  await login(page, E2E_USERS.admin.email);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
+  await page.goto("/admin/team");
+
+  const busy = page.getByRole("row").filter({ hasText: E2E_USERS.busyCoach.email });
+  await expect(busy.getByRole("button", { name: "Elimina" })).toBeDisabled();
+  const self = page.getByRole("row").filter({ hasText: E2E_USERS.admin.email });
+  await expect(self.getByRole("button", { name: "Elimina" })).toHaveCount(0);
+
+  const row = page.getByRole("row").filter({ hasText: E2E_USERS.deletableCoach.email });
+  await row.getByRole("button", { name: "Elimina" }).click();
+  const confirm = page.getByRole("dialog", { name: /^Eliminare Elsa/ });
+  await expect(confirm).toContainText("Non si può annullare");
+  await confirm.getByRole("button", { name: "Elimina" }).click();
+  await expect(page.getByText("Account eliminato.")).toBeVisible();
+  await expect(row).toHaveCount(0);
+
+  // L'account non c'è più: non si entra.
+  await page
+    .getByRole("button", { name: /Account di/ })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Esci" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByLabel("Email").fill(E2E_USERS.deletableCoach.email);
+  await page.getByLabel("Password").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Accedi", exact: true }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Email o password non corretti." }),
+  ).toBeVisible();
+});

@@ -145,6 +145,23 @@ export async function setStaffDisabled(input: {
   throw new Error(`Cambio di stato della coach non riuscito: ${error.message}`);
 }
 
+/** Persona del team da eliminare: ruolo, avatar e numero di clienti di riferimento. */
+export async function getStaffMemberForDelete(userId: string): Promise<{
+  role: Tables<"profiles">["role"];
+  avatarPath: string | null;
+  clientsCount: number;
+} | null> {
+  const supabase = createSupabaseAdminClient();
+  const [{ data: profile, error }, { count, error: countError }] = await Promise.all([
+    supabase.from("profiles").select("role, avatar_path").eq("id", userId).maybeSingle(),
+    supabase.from("clients").select("id", { count: "exact", head: true }).eq("coach_id", userId),
+  ]);
+  if (error) throw new Error(`Lettura della persona del team non riuscita: ${error.message}`);
+  if (countError) throw new Error(`Conteggio dei clienti non riuscito: ${countError.message}`);
+  if (!profile) return null;
+  return { role: profile.role, avatarPath: profile.avatar_path, clientsCount: count ?? 0 };
+}
+
 // ---------------------------------------------------------------------------
 // Dal link di invito, senza account: secret key, ricerca solo per hash del token.
 // ---------------------------------------------------------------------------

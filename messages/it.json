@@ -534,11 +534,14 @@
       "inviteNotFound": "Questo invito non c'è più. Aggiorna la pagina.",
       "hasClients": "Prima riassegna i suoi clienti a un'altra coach: poi potrai disattivarla.",
       "self": "Non puoi disattivare il tuo account.",
-      "memberNotFound": "Persona del team non trovata."
+      "memberNotFound": "Persona del team non trovata.",
+      "deleteHasClients": "Prima riassegna i suoi clienti a un'altra coach: poi potrai eliminarla.",
+      "deleteSelf": "Non puoi eliminare il tuo account.",
+      "deleteNotCoach": "Si possono eliminare solo le coach, non gli account admin."
     },
     "title": "Team",
     "description": "Le coach che seguono i clienti. Ogni cliente ha una coach di riferimento, che scegli dalla sua scheda.",
-    "sharedNote": "I clienti sono condivisi: ogni coach li vede e li gestisce tutti. Il numero indica di quanti è coach di riferimento. Per disattivare una coach, prima riassegna i suoi clienti.",
+    "sharedNote": "I clienti sono condivisi: ogni coach li vede e li gestisce tutti. Il numero indica di quanti è coach di riferimento. Per disattivare o eliminare una coach, prima riassegna i suoi clienti.",
     "invite": {
       "open": "Invita una coach",
       "title": "Invita una coach",
@@ -587,7 +590,11 @@
       "revoke": "Annulla invito",
       "revokeConfirmTitle": "Annullare l'invito di {name}?",
       "revokeConfirmDescription": "Il link che ha ricevuto smette di funzionare.",
-      "revoked": "Invito annullato."
+      "revoked": "Invito annullato.",
+      "delete": "Elimina",
+      "deleteConfirmTitle": "Eliminare {name}?",
+      "deleteConfirmDescription": "L'account viene cancellato e non potrà più entrare. Moduli e video che ha creato restano. Non si può annullare: se vuoi solo sospenderla, usa Disattiva.",
+      "deleted": "Account eliminato."
     }
   },
   "whatsapp": {

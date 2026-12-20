@@ -1,4 +1,4 @@
-import { PlaySquare, Settings, UsersRound, Users } from "lucide-react";
+import { PlaySquare, Settings, UserCog, Users } from "lucide-react";
 
 import type { NavEntry } from "@/components/layout/nav-types";
 
@@ -13,6 +13,6 @@ export const ADMIN_NAV: NavEntry[] = [
 
 /** Voci solo per l'admin (A-13, A-15). */
 export const ADMIN_ONLY_NAV: NavEntry[] = [
-  { href: "/admin/team", labelKey: "team", icon: <UsersRound /> },
+  { href: "/admin/team", labelKey: "team", icon: <UserCog /> },
   { href: "/admin/impostazioni", labelKey: "settings", icon: <Settings /> },
 ];

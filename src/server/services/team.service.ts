@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { AccountStatus, StaffRole } from "@/lib/constants";
+import { staffDeleteBlock, type StaffDeleteBlock } from "@/lib/team";
 import { generateInviteToken, hashInviteToken, inviteExpiresAt } from "@/lib/invites";
 import * as authRepository from "@/server/repositories/auth.repository";
 import * as avatarsRepository from "@/server/repositories/avatars.repository";
@@ -136,5 +137,36 @@ export async function setStaffDisabled(
   const result = await teamRepository.setStaffDisabled({ userId, disabled, actorId: user.id });
   if (!result.ok) return result;
   await authRepository.setUserBanned(userId, disabled);
+  return { ok: true };
+}
+
+export type DeleteStaffResult =
+  { ok: true } | { ok: false; reason: StaffDeleteBlock | "not_found" };
+
+/**
+ * Elimina una coach (A-13): account e profilo spariscono, moduli e video che ha creato
+ * restano senza autrice. Le regole sono quelle di staffDeleteBlock; se nel frattempo le è
+ * stato assegnato un cliente, il database blocca l'eliminazione.
+ */
+export async function deleteStaffMember(
+  user: CurrentUser,
+  userId: string,
+): Promise<DeleteStaffResult> {
+  if (user.role !== "admin") return { ok: false, reason: "not_allowed" };
+  const member = await teamRepository.getStaffMemberForDelete(userId);
+  if (!member) return { ok: false, reason: "not_found" };
+  const block = staffDeleteBlock({
+    actor: { id: user.id, role: user.role },
+    target: { id: userId, role: member.role },
+    clientsCount: member.clientsCount,
+  });
+  if (block) return { ok: false, reason: block };
+
+  if (!(await authRepository.deleteUserChecked(userId))) {
+    const again = await teamRepository.getStaffMemberForDelete(userId);
+    if (again && again.clientsCount > 0) return { ok: false, reason: "has_clients" };
+    throw new Error("Eliminazione della coach non riuscita.");
+  }
+  if (member.avatarPath) await avatarsRepository.removeAvatarAsAdmin(member.avatarPath);
   return { ok: true };
 }
