@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RequestTimeMarker } from "@/components/request-time-marker";
 import { AuthHeading } from "@/features/auth/auth-heading";
 import { ResetPasswordForm } from "@/features/auth/reset-password-form";
 import { getTranslations } from "next-intl/server";
@@ -17,6 +18,7 @@ export default function ResetPasswordPage() {
     <>
       <AuthHeading title={t("title")} />
       <ResetPasswordForm />
+      <RequestTimeMarker />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { RequestTimeMarker } from "@/components/request-time-marker";
 import { AuthHeading } from "@/features/auth/auth-heading";
 import { PasswordRecoveryForm } from "@/features/auth/password-recovery-form";
 import { getTranslations } from "next-intl/server";
@@ -26,6 +27,7 @@ export default function PasswordRecoveryPage() {
           {t("backToLogin")}
         </Link>
       </p>
+      <RequestTimeMarker />
     </>
   );
 }
