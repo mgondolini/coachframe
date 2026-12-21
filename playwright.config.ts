@@ -1,12 +1,24 @@
 import { existsSync } from "node:fs";
 
 import { defineConfig, devices } from "@playwright/test";
+import { generateVAPIDKeys } from "web-push";
+
+import { ensurePushCertificate } from "./e2e/push-service";
 
 const PORT = 3000;
 
 // In locale URL e chiavi di Supabase arrivano da .env.local; in CI dall'ambiente del workflow.
 // loadEnvFile non sovrascrive le variabili già impostate.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
+/** Chiavi VAPID dei test: quelle dell'ambiente o, se mancano, una coppia nuova a ogni giro. */
+const vapid =
+  process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
+    ? {
+        publicKey: process.env.VAPID_PUBLIC_KEY,
+        privateKey: process.env.VAPID_PRIVATE_KEY,
+      }
+    : generateVAPIDKeys();
 
 /** Variabili per il server dei test. I test di login usano Supabase locale (vedi global-setup). */
 const TEST_ENV = {
@@ -17,6 +29,11 @@ const TEST_ENV = {
   SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? "",
   // oEmbed finto di YouTube, avviato da global-setup (porta E2E_OEMBED_PORT).
   YOUTUBE_OEMBED_URL: process.env.YOUTUBE_OEMBED_URL ?? "http://127.0.0.1:55398/oembed",
+  // Notifiche push verso il servizio finto di global-setup, con il suo certificato di prova.
+  VAPID_PUBLIC_KEY: vapid.publicKey,
+  VAPID_PRIVATE_KEY: vapid.privateKey,
+  VAPID_SUBJECT: process.env.VAPID_SUBJECT || "mailto:e2e@coachframe.test",
+  NODE_EXTRA_CA_CERTS: ensurePushCertificate(),
 };
 
 export default defineConfig({

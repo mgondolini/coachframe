@@ -50,6 +50,7 @@
     },
     "account": {
       "label": "Account di {name}",
+      "prefix": "Account di",
       "profile": "Profilo",
       "logout": "Esci",
       "loggingOut": "Uscita in corso…"
@@ -84,7 +85,9 @@
       "emailDescription": "La nuova email vale dopo che l'hai confermata dal link che ti mandiamo.",
       "password": "Password",
       "phone": "Cellulare",
-      "phoneDescription": "I tuoi clienti lo usano per scriverti su WhatsApp, per esempio per chiedere come sbloccare un modulo."
+      "phoneDescription": "I tuoi clienti lo usano per scriverti su WhatsApp, per esempio per chiedere come sbloccare un modulo.",
+      "notifications": "Notifiche e app",
+      "notificationsDescription": "Ricevi un avviso per messaggi, menzioni, commenti, nuovi video e moduli sbloccati, anche ad app chiusa. L'avviso dice solo cosa è successo, mai il testo dei messaggi."
     },
     "avatarForm": {
       "label": "Foto del profilo",
@@ -115,6 +118,20 @@
       "submit": "Salva il cellulare",
       "submitting": "Salvataggio…",
       "saved": "Cellulare aggiornato."
+    },
+    "push": {
+      "checking": "Controllo le notifiche su questo dispositivo…",
+      "notConfigured": "Le notifiche push non sono ancora disponibili.",
+      "on": "Notifiche attive su questo dispositivo.",
+      "off": "Notifiche spente su questo dispositivo.",
+      "denied": "Hai bloccato le notifiche per questo sito. Per riceverle, consentile dalle impostazioni del browser e torna qui.",
+      "install": "Su iPhone e iPad le notifiche arrivano solo con l'app installata sulla schermata Home. Installala, aprila dall'icona e attiva le notifiche da qui.",
+      "unsupported": "Questo browser non riceve notifiche push. Prova con Chrome, Edge, Firefox o Safari aggiornati.",
+      "enable": "Attiva le notifiche",
+      "disable": "Disattiva le notifiche",
+      "working": "Un momento…",
+      "installLink": "Installa l'app",
+      "error": "Non siamo riusciti a cambiare le notifiche. Riprova tra qualche istante."
     }
   },
   "validation": {
@@ -165,7 +182,8 @@
     "attachmentTooLarge": "L'allegato può pesare al massimo {attachmentMaxMb} MB.",
     "chatTitleRequired": "Scrivi il nome.",
     "chatTitleTooLong": "Il nome può avere al massimo {chatTitleMax} caratteri.",
-    "reportReasonTooLong": "Il motivo può avere al massimo {reportReasonMax} caratteri."
+    "reportReasonTooLong": "Il motivo può avere al massimo {reportReasonMax} caratteri.",
+    "privacyRequired": "Per registrarti serve il consenso all'informativa privacy."
   },
   "auth": {
     "errors": {
@@ -222,7 +240,9 @@
       "submitting": "Attivazione in corso…",
       "staffDescription": "Completa il tuo profilo e scegli email e password: le userai per entrare nell'area del team.",
       "staffPhoneHint": "Inserito dall'admin: per cambiarlo, chiedi all'admin.",
-      "staffEmailHint": "La userai per entrare e per recuperare la password."
+      "staffEmailHint": "La userai per entrare e per recuperare la password.",
+      "privacy": "Ho letto l''<link>informativa privacy</link> e acconsento al trattamento dei miei dati per il percorso.",
+      "privacyNewTab": "(si apre in una nuova scheda)"
     },
     "invalidTitle": "Link non valido"
   },
@@ -551,7 +571,9 @@
     "chat": "Chat",
     "chatNew": "Nuova chat",
     "chatAskCoach": "Chiedi come sbloccarlo",
-    "chatReports": "Segnalazioni delle chat"
+    "chatReports": "Segnalazioni delle chat",
+    "install": "Installa l'app",
+    "privacy": "Informativa privacy"
   },
   "home": {
     "client": {
@@ -885,6 +907,9 @@
       "moduleOption": "{parent} › {title}",
       "note": "Nota per i clienti (facoltativa)",
       "noteHint": "La vedono i clienti sotto il video. I link si aprono in una nuova scheda.",
+      "notify": "Avvisa i clienti",
+      "notifyHint": "Invia una notifica {count, plural, =0 {ai clienti che vedono questo modulo (per ora nessuno)} one {al cliente che vede questo modulo} other {ai # clienti che vedono questo modulo}}. Il messaggio contiene solo il nome dell'app e “Nuovo video disponibile in” seguito dal nome del modulo. Usala per i video importanti. Parte solo quando il video è pubblicato.",
+      "notifyHintPending": "Invia una notifica ai clienti che vedono questo modulo. Il messaggio contiene solo il nome dell'app e “Nuovo video disponibile in” seguito dal nome del modulo. Usala per i video importanti. Parte solo quando il video è pubblicato.",
       "editor": {
         "toolbar": "Formattazione della nota",
         "style": "Stile del paragrafo",
@@ -1119,7 +1144,13 @@
       "mention": "Nuova menzione in bacheca",
       "postComment": "Nuovo commento a un tuo post",
       "chatMessage": "Nuovo messaggio in chat",
-      "chatReport": "Nuova segnalazione di una chat"
+      "chatReport": "Nuova segnalazione di una chat",
+      "newVideo": "Nuovo video disponibile",
+      "moduleUnlocked": "Nuovo modulo sbloccato"
+    },
+    "typeWithModule": {
+      "newVideo": "Nuovo video disponibile in {module}",
+      "moduleUnlocked": "Nuovo modulo sbloccato: {module}"
     }
   },
   "chat": {
@@ -1278,6 +1309,71 @@
       "resolvedAt": "Gestita il {date}",
       "emptyTitle": "Nessuna segnalazione",
       "emptyDescription": "Quando un cliente segnala una chat, la trovi qui."
+    }
+  },
+  "install": {
+    "title": "Installa {appName}",
+    "description": "Con l'app sulla schermata Home la apri con un tocco, a schermo intero, e ricevi le notifiche.",
+    "installed": "{appName} è già installata su questo dispositivo.",
+    "installButton": "Installa l'app",
+    "iphone": {
+      "title": "iPhone e iPad",
+      "step1": "Apri questa pagina con Safari.",
+      "step2": "Tocca Condividi <icon></icon> nella barra in basso (su iPad, in alto).",
+      "step3": "Scorri e tocca Aggiungi alla schermata Home <icon></icon>.",
+      "step4": "Tocca Aggiungi: l'icona di {appName} compare sulla schermata Home.",
+      "note": "Su iPhone e iPad le notifiche funzionano solo aprendo l'app dall'icona. Poi attivale dal Profilo."
+    },
+    "android": {
+      "title": "Android",
+      "step1": "Apri questa pagina con Chrome.",
+      "step2": "Tocca il menu ⋮ in alto a destra.",
+      "step3": "Tocca Installa app (o Aggiungi a schermata Home).",
+      "step4": "Conferma: l'icona di {appName} compare tra le app.",
+      "note": "Se compare il pulsante Installa l'app in questa pagina, basta toccarlo. Poi attiva le notifiche dal Profilo."
+    }
+  },
+  "privacy": {
+    "title": "Informativa privacy",
+    "intro": "Come trattiamo i tuoi dati quando usi {appName}, l'app del percorso di coaching (articolo 13 del Regolamento UE 2016/679, GDPR).",
+    "updated": "Ultimo aggiornamento: [data dell'ultimo aggiornamento].",
+    "back": "Torna all'app",
+    "link": "Informativa privacy",
+    "sections": {
+      "titolare": {
+        "title": "Chi è il titolare del trattamento",
+        "p1": "Il titolare è [nome e cognome o ragione sociale del titolare], [indirizzo], partita IVA [partita IVA]. Per qualsiasi domanda sui tuoi dati scrivi a [email per la privacy]."
+      },
+      "dati": {
+        "title": "Quali dati trattiamo",
+        "p1": "I dati che ci dai o che inserisci nell'app: nome, cognome, cellulare, email, foto del profilo, post, commenti, messaggi in chat e allegati.",
+        "p2": "I dati che nascono dall'uso dell'app: moduli sbloccati, video aperti e avanzamento, date di accesso, notifiche e, se le attivi, l'indirizzo tecnico del dispositivo per le notifiche push."
+      },
+      "finalita": {
+        "title": "Perché li trattiamo",
+        "p1": "Per seguirti nel percorso di coaching: darti accesso ai video, alla bacheca e alla chat con il team. La base giuridica è il contratto di coaching (articolo 6.1.b del GDPR).",
+        "p2": "Per proteggere l'app e gli account, per esempio contro accessi non autorizzati. La base giuridica è il nostro legittimo interesse (articolo 6.1.f).",
+        "p3": "Per mandarti le notifiche push, solo se le attivi. La base giuridica è il tuo consenso, che puoi ritirare quando vuoi dal Profilo."
+      },
+      "chi": {
+        "title": "Chi vede i tuoi dati",
+        "p1": "Tutto il team di coaching vede i dati dei clienti e il tuo percorso. Gli altri clienti vedono solo nome, foto, post e commenti in bacheca e i messaggi nelle chat di cui fanno parte.",
+        "p2": "Le notifiche dicono solo cosa è successo, mai il testo dei messaggi privati. Non vendiamo i tuoi dati e non li usiamo per pubblicità."
+      },
+      "dove": {
+        "title": "Dove sono conservati",
+        "p1": "Database e file sono su Supabase, con server nell'Unione Europea (Francoforte). L'app è pubblicata su Netlify. Entrambi trattano i dati per nostro conto come responsabili del trattamento.",
+        "p2": "I video sono ospitati su YouTube e si guardano nella modalità con privacy avanzata: YouTube riceve i dati tecnici della riproduzione secondo la propria informativa."
+      },
+      "durata": {
+        "title": "Per quanto tempo",
+        "p1": "Conserviamo i dati per tutta la durata del percorso e per [periodo di conservazione] dalla sua conclusione, poi li cancelliamo. Se chiedi la cancellazione dell'account, i dati si cancellano prima, salvo quelli che la legge ci obbliga a tenere."
+      },
+      "diritti": {
+        "title": "I tuoi diritti",
+        "p1": "Puoi chiedere di vedere, correggere, cancellare o ricevere in un file i tuoi dati, limitarne il trattamento o opporti, e ritirare un consenso dato. Scrivi a [email per la privacy]: rispondiamo entro 30 giorni.",
+        "p2": "Se pensi che i tuoi dati siano trattati in modo scorretto puoi fare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it)."
+      }
     }
   }
 }

@@ -53,6 +53,8 @@ export const videoSchema = z.object({
   moduleId: z.uuid(errorKey("validation.moduleRequired")),
   note: videoNoteField,
   status: z.enum(VIDEO_STATUS_VALUES),
+  /** "Avvisa i clienti" (A-10, punto 9): vale solo per un video pubblicato. */
+  notifyClients: z.boolean().default(false),
 });
 export type VideoInput = z.input<typeof videoSchema>;
 export type VideoOutput = z.output<typeof videoSchema>;

@@ -7,6 +7,7 @@ import { ROLES, STAFF_ROLES } from "@/lib/constants";
 import type { PostWriteResult } from "@/server/repositories/posts.repository";
 import { requireUser } from "@/server/services/auth.service";
 import * as postsService from "@/server/services/posts.service";
+import * as notificationsService from "@/server/services/notifications.service";
 import {
   commentIdSchema,
   commentSchema,
@@ -60,6 +61,7 @@ export async function createPostAction(input: unknown): Promise<ActionResult> {
   const { body, topicIds, mentionIds } = parsed.data;
   const result = await postsService.createPost(body, topicIds, mentionIds);
   if (!result.ok) return postFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   revalidateBoard();
   return ok();
 }
@@ -72,6 +74,7 @@ export async function updatePostAction(input: unknown): Promise<ActionResult> {
   const { postId, body, topicIds, mentionIds } = parsed.data;
   const result = await postsService.updatePost(postId, body, topicIds, mentionIds);
   if (!result.ok) return postFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   revalidateBoard();
   return ok();
 }
@@ -151,6 +154,7 @@ export async function createCommentAction(
   if (!parsed.success) return fail("common.errors.invalidInput");
   const result = await postsService.createComment(parsed.data);
   if (!result.ok) return postFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   const comment = await postsService.loadComment(user, result.id);
   if (!comment) return fail("board.errors.notFound");
   return ok(comment);
@@ -164,6 +168,7 @@ export async function updateCommentAction(input: unknown): Promise<ActionResult>
   const { commentId, body, mentionIds } = parsed.data;
   const result = await postsService.updateComment(commentId, body, mentionIds);
   if (!result.ok) return postFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   return ok();
 }
 

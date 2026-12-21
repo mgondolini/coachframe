@@ -174,15 +174,28 @@ function verifyFailure(outcome: VerifyOutcome & { ok: false }): SaveVideoOutcome
 export async function createVideo(input: VideoOutput): Promise<SaveVideoOutcome> {
   const checked = await withYouTube(input);
   if (!checked.ok) return verifyFailure(checked);
-  return videosRepository.createVideo(checked.video);
+  const result = await videosRepository.createVideo(checked.video);
+  if (result.ok) await notifyIfAsked(result.id, input);
+  return result;
 }
 
 export async function updateVideo(input: UpdateVideoOutput): Promise<SaveVideoOutcome> {
   const checked = await withYouTube(input);
   if (!checked.ok) return verifyFailure(checked);
   const result = await videosRepository.updateVideo(input.videoId, checked.video);
-  return result.ok ? { ok: true, id: input.videoId } : result;
+  if (!result.ok) return result;
+  await notifyIfAsked(input.videoId, input);
+  return { ok: true, id: input.videoId };
 }
+
+/** "Avvisa i clienti" spuntata su un video pubblicato: notifica a chi vede il modulo. */
+async function notifyIfAsked(videoId: string, input: VideoOutput): Promise<void> {
+  if (input.notifyClients && input.status === "published") {
+    await videosRepository.notifyNewVideo(videoId);
+  }
+}
+
+export const moduleAudienceCount = videosRepository.moduleAudienceCount;
 
 export async function deleteVideo(videoId: string) {
   return videosRepository.deleteVideo(videoId);

@@ -22,16 +22,23 @@ export const DISABLED_ERROR = "account-disattivato";
 const GUEST_PATHS = ["/login", "/recupera-password"];
 
 /**
- * Percorsi che il proxy non tocca: callback di auth, invito (lo protegge il token), API e
- * catalogo dei componenti.
+ * Percorsi che il proxy non tocca: callback di auth, invito (lo protegge il token), API,
+ * catalogo dei componenti e icone dell'app.
  */
-const OPEN_PREFIXES = ["/auth/", "/invito/", "/api/", "/dev/", "/_next/"];
+const OPEN_PREFIXES = ["/auth/", "/invito/", "/api/", "/dev/", "/_next/", "/icona/"];
+
+/**
+ * Pagine e file uguali per tutti, anche senza login: informativa privacy (NF-05), manifest
+ * e service worker dell'app installabile (il browser li chiede senza cookie).
+ */
+const OPEN_PATHS = new Set(["/privacy", "/manifest.webmanifest", "/sw.js"]);
 
 function matches(pathname: string, base: string): boolean {
   return pathname === base || pathname.startsWith(`${base}/`);
 }
 
 function isOpen(pathname: string): boolean {
+  if (OPEN_PATHS.has(pathname)) return true;
   return OPEN_PREFIXES.some(
     (prefix) => pathname.startsWith(prefix) || pathname === prefix.slice(0, -1),
   );

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
+import * as notificationsService from "@/server/services/notifications.service";
 import * as videosService from "@/server/services/videos.service";
 import {
   reorderVideosSchema,
@@ -14,6 +15,7 @@ import {
   videoSchema,
   youtubeUrlField,
 } from "@/server/validation/videos.schema";
+import { moduleIdSchema } from "@/server/validation/modules.schema";
 
 type VerifyFailure = Exclude<
   Awaited<ReturnType<typeof videosService.verifyYouTubeLink>>,
@@ -74,6 +76,7 @@ export async function createVideoAction(
   if (!parsed.success) return fail("common.errors.invalidInput");
   const result = await videosService.createVideo(parsed.data);
   if (!result.ok) return saveFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   revalidatePath("/admin/video");
   return ok({ id: result.id, title: parsed.data.title });
 }
@@ -85,9 +88,18 @@ export async function updateVideoAction(input: unknown): Promise<ActionResult<{ 
   if (!parsed.success) return fail("common.errors.invalidInput");
   const result = await videosService.updateVideo(parsed.data);
   if (!result.ok) return saveFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   revalidatePath("/admin/video");
   revalidatePath("/app", "layout");
   return ok({ title: parsed.data.title });
+}
+
+/** "Avvisa i clienti": quanti clienti vedono il modulo scelto nella modale. */
+export async function moduleAudienceCountAction(moduleId: unknown): Promise<ActionResult<number>> {
+  await requireUser(STAFF_ROLES);
+  const parsed = moduleIdSchema.safeParse(moduleId);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  return ok(await videosService.moduleAudienceCount(parsed.data));
 }
 
 /** "Elimina video", dopo la conferma. */

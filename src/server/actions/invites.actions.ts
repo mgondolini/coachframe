@@ -25,6 +25,7 @@ export async function acceptInviteAction(formData: FormData): Promise<ActionResu
     email: formData.get("email"),
     password: formData.get("password"),
     confirm: formData.get("confirm"),
+    privacy: formData.get("privacy") === "true",
   });
   if (!parsed.success) return fail("common.errors.invalidInput");
 
@@ -39,6 +40,7 @@ export async function acceptInviteAction(formData: FormData): Promise<ActionResu
     lastName: parsed.data.lastName,
     email: parsed.data.email,
     password: parsed.data.password,
+    privacyAccepted: parsed.data.privacy,
     avatar: avatar.data,
     avatarType: avatar.data.type,
   });

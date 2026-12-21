@@ -25,6 +25,8 @@ export const E2E_USERS = {
   // Bacheca (B-01…B-07, S-04): una cliente che scrive e una In pausa che legge soltanto.
   poster: { email: "bacheca.e2e@coachframe.test", firstName: "Gaia" },
   pausedReader: { email: "pausa.e2e@coachframe.test", firstName: "Ilaria" },
+  // Notifiche push (NT-02): una cliente con le push attive.
+  pusher: { email: "push.e2e@coachframe.test", firstName: "Pia" },
 } as const;
 
 /** Coach del Team creati da global-setup. */
@@ -42,6 +44,7 @@ export const E2E_ACTIVE_CLIENTS = {
   watcher: "+393990000007",
   poster: "+393990000008",
   pausedReader: "+393990000009",
+  pusher: "+393990000010",
 } as const;
 
 /** Mailpit di Supabase locale: raccoglie le email inviate in sviluppo e in CI. */

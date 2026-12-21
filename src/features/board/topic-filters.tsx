@@ -66,7 +66,7 @@ export function TopicFilterChips({ topics, selectedId, basePath }: TopicFiltersP
   const t = useTranslations("board.filters");
   const items: (BoardTopic | null)[] = [null, ...topics];
   return (
-    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 lg:hidden">
+    <nav aria-label={t("label")} className="relative -mx-4 overflow-x-auto px-4 lg:hidden">
       <ul className="flex w-max gap-2 pb-1">
         {items.map((topic) => {
           const active = (topic?.id ?? null) === selectedId;

@@ -48,6 +48,15 @@ test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) 
       /\/storage\/v1\/object\/public\/branding\/logo-/,
     );
 
+    // L'app installabile prende nome e icone dalle impostazioni, senza deploy (A-17, NF-02).
+    const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+    expect(manifest.name).toBe("Studio Prova E2E");
+    const icon = manifest.icons.find((item: { sizes: string }) => item.sizes === "512x512");
+    expect(icon.src).toMatch(/^\/icona\/512\?v=logo-/);
+    const iconResponse = await page.request.get(icon.src);
+    expect(iconResponse.headers()["content-type"]).toBe("image/png");
+    expect((await iconResponse.body()).length).toBeGreaterThan(1000);
+
     // Senza logo resta solo il nome.
     await page.goto("/admin/impostazioni");
     await page.getByRole("button", { name: "Rimuovi logo" }).click();
@@ -58,6 +67,12 @@ test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) 
     await expect(
       page.getByRole("link", { name: "Studio Prova E2E" }).first().locator("img"),
     ).toHaveCount(0);
+    // Senza logo l'icona usa l'iniziale del nome.
+    const plain = await (await page.request.get("/manifest.webmanifest")).json();
+    expect(plain.icons[0].src).toMatch(/\?v=nome-S$/);
+    expect((await page.request.get(plain.icons[0].src)).headers()["content-type"]).toBe(
+      "image/png",
+    );
   } finally {
     // Anche se il test si ferma a metà: nome e logo tornano quelli di prima.
     await db

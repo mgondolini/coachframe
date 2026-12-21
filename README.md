@@ -207,19 +207,24 @@ prefisso negli indirizzi con il routing di next-intl).
 Sono tutte in [`.env.example`](.env.example), con un commento ciascuna. In locale le crea
 `npm run env:local`. `.env.local` non va mai committato.
 
-| Variabile                              | Dove si usa      | Note                                                  |
-| -------------------------------------- | ---------------- | ----------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | browser e server | In locale `http://127.0.0.1:55321`                    |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser e server | Chiave pubblica: i permessi li decide la RLS          |
-| `SUPABASE_SECRET_KEY`                  | **solo server**  | Ignora la RLS. Mai con il prefisso `NEXT_PUBLIC_`     |
-| `SUPABASE_INTERNAL_URL`                | solo server      | Facoltativa: la imposta docker-compose                |
-| `NEXT_PUBLIC_SITE_URL`                 | browser e server | URL dell'app, per link nelle email e redirect         |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | browser          | Notifiche push, vuota per ora                         |
-| `VAPID_PRIVATE_KEY`                    | **solo server**  | Notifiche push, vuota per ora                         |
-| `VAPID_SUBJECT`                        | solo server      | `mailto:` del mittente delle notifiche, vuota per ora |
+| Variabile                              | Dove si usa      | Note                                              |
+| -------------------------------------- | ---------------- | ------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | browser e server | In locale `http://127.0.0.1:55321`                |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser e server | Chiave pubblica: i permessi li decide la RLS      |
+| `SUPABASE_SECRET_KEY`                  | **solo server**  | Ignora la RLS. Mai con il prefisso `NEXT_PUBLIC_` |
+| `SUPABASE_INTERNAL_URL`                | solo server      | Facoltativa: la imposta docker-compose            |
+| `NEXT_PUBLIC_SITE_URL`                 | browser e server | URL dell'app, per link nelle email e redirect     |
+| `VAPID_PUBLIC_KEY`                     | server           | Notifiche push: il server la passa al browser     |
+| `VAPID_PRIVATE_KEY`                    | **solo server**  | Notifiche push                                    |
+| `VAPID_SUBJECT`                        | solo server      | `mailto:` del mittente delle notifiche            |
 
 Le variabili `NEXT_PUBLIC_` vengono scritte nel codice al momento della build: se le cambi, devi
 rifare la build.
+
+Le tre chiavi delle notifiche push si generano una volta con `npx web-push generate-vapid-keys`
+(`VAPID_SUBJECT` è `mailto:` seguito da un indirizzo dello studio). Senza, la campanella funziona
+e le push restano spente. Se cambi le chiavi, ogni dispositivo deve riattivare le notifiche dal
+Profilo.
 
 ## Creare una migrazione
 

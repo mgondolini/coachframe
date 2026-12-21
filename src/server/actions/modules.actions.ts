@@ -6,6 +6,7 @@ import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
 import * as modulesService from "@/server/services/modules.service";
+import * as notificationsService from "@/server/services/notifications.service";
 import { clientIdSchema } from "@/server/validation/clients.schema";
 import {
   createModuleSchema,
@@ -106,6 +107,7 @@ export async function setModuleAccessAction(input: unknown): Promise<ActionResul
   if (!parsed.success) return fail("common.errors.invalidRequest");
   const result = await modulesService.setModuleAccess(parsed.data);
   if (!result.ok) return accessFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   revalidateClient(parsed.data.clientId);
   return ok();
 }
@@ -119,6 +121,7 @@ export async function unlockAllModulesAction(
   if (!parsed.success) return fail("common.errors.invalidRequest");
   const result = await modulesService.unlockAllModules(parsed.data);
   if (!result.ok) return accessFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   revalidateClient(parsed.data);
   return ok({ changed: result.changed });
 }

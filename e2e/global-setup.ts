@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 
 import { createClient } from "@supabase/supabase-js";
 
+import { startFakePushService } from "./push-service";
 import {
   E2E_ACTIVE_CLIENTS,
   E2E_BUSY_COACH_CLIENT_PHONE,
@@ -63,7 +64,12 @@ export default async function globalSetup() {
     .from("profiles")
     .select("id")
     .like("email", `%@${E2E_INVITE_EMAIL_DOMAIN}`);
-  for (const { id } of [...(fixed ?? []), ...(invited ?? [])]) {
+  const testUserIds = [...(fixed ?? []), ...(invited ?? [])].map(({ id }) => id);
+  // Segnalazioni delle chat fatte dai test: restano anche senza autore e falserebbero i conteggi.
+  if (testUserIds.length > 0) {
+    await supabase.from("chat_reports").delete().in("reporter_id", testUserIds);
+  }
+  for (const id of testUserIds) {
     await supabase.auth.admin.deleteUser(id);
   }
   // Temi dei test: i loro post sono già spariti con gli autori.
@@ -97,6 +103,7 @@ export default async function globalSetup() {
     "watcher",
     "poster",
     "pausedReader",
+    "pusher",
     ...E2E_TEAM_COACHES,
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};
@@ -173,7 +180,11 @@ export default async function globalSetup() {
   if (busyError) throw new Error(`Cliente di busyCoach: ${busyError.message}`);
   await assignCoach(busy.id, ids.busyCoach!);
 
-  return startFakeOEmbed();
+  const stopOEmbed = await startFakeOEmbed();
+  const stopPush = await startFakePushService();
+  return async () => {
+    await Promise.all([stopOEmbed(), stopPush()]);
+  };
 }
 
 /**

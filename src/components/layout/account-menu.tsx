@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/user-avatar";
 import { cn } from "@/lib/utils";
+import { forgetPushDevice } from "@/lib/push-device";
 import { logoutAction } from "@/server/actions/auth.actions";
 import { useTranslations } from "next-intl";
 
@@ -44,15 +45,20 @@ export function AccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t("label", { name: displayName })}
+        // Solo avatar: serve un nome. Altrimenti il nome è il testo visibile, con "Account di"
+        // davanti per chi usa un lettore di schermo (WCAG 2.5.3).
+        aria-label={compact ? t("label", { name: displayName }) : undefined}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-lg text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50",
           compact ? "min-w-11 justify-center" : "w-full px-2 py-2",
         )}
       >
-        <UserAvatar name={fullName} imageUrl={avatarUrl} fallback={email} />
+        <span aria-hidden className="contents">
+          <UserAvatar name={fullName} imageUrl={avatarUrl} fallback={email} />
+        </span>
         {compact ? null : (
           <span className="flex min-w-0 flex-col">
+            <span className="sr-only">{t("prefix")}</span>
             <span className="truncate font-medium text-foreground">{displayName}</span>
             <span className="truncate text-sm text-muted-foreground">{roleLabel}</span>
           </span>
@@ -75,7 +81,12 @@ export function AccountMenu({
         <DropdownMenuItem
           disabled={pending}
           className="min-h-11"
-          onSelect={() => startTransition(() => logoutAction())}
+          onSelect={() =>
+            startTransition(async () => {
+              await forgetPushDevice();
+              await logoutAction();
+            })
+          }
         >
           <LogOut aria-hidden />
           {pending ? t("loggingOut") : t("logout")}

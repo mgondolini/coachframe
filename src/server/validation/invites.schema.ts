@@ -20,6 +20,8 @@ export const acceptInviteSchema = z
     email: emailField,
     password: newPasswordField,
     confirm: confirmPasswordField,
+    /** Consenso all'informativa privacy (NF-05): obbligatorio. */
+    privacy: z.boolean().refine((value) => value, errorKey("validation.privacyRequired")),
   })
   .refine(...passwordsMatch);
 export type AcceptInviteInput = z.input<typeof acceptInviteSchema>;

@@ -50,6 +50,14 @@ export async function uploadLogo(file: Blob, contentType: string): Promise<strin
   return path;
 }
 
+/** File del logo, per le icone dell'app (A-16). Null se non si trova. */
+export async function downloadLogo(path: string): Promise<ArrayBuffer | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage.from(LOGO_BUCKET).download(path);
+  if (error || !data) return null;
+  return data.arrayBuffer();
+}
+
 export async function removeLogo(path: string): Promise<void> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.storage.from(LOGO_BUCKET).remove([path]);

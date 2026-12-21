@@ -256,3 +256,19 @@ export async function saveVideoProgress(input: {
   if (error.code === "P0002" || error.code === "42501") return false;
   throw new Error(`Salvataggio dell'avanzamento non riuscito: ${error.message}`);
 }
+
+/** Clienti che vedono il modulo: la N di "Avvisa i clienti". Solo staff. */
+export async function moduleAudienceCount(moduleId: string): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("module_audience_count", { p_module_id: moduleId });
+  if (error) throw new Error(`Conteggio dei clienti del modulo non riuscito: ${error.message}`);
+  return data ?? 0;
+}
+
+/** "Avvisa i clienti": una notifica a ogni cliente che vede il modulo del video pubblicato. */
+export async function notifyNewVideo(videoId: string): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("notify_new_video", { p_video_id: videoId });
+  if (error) throw new Error(`Avviso del nuovo video non riuscito: ${error.message}`);
+  return data ?? 0;
+}

@@ -29,6 +29,7 @@ export function CoachAvatars({ coaches }: { coaches: ClientCoachView[] }) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span
+                    role="img"
                     tabIndex={0}
                     aria-label={label}
                     className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
