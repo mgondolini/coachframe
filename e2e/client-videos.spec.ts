@@ -149,20 +149,20 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
   await expect(ask).toHaveAttribute("href", new RegExp(`^/app/chat/coach\\?.*coach=${ids.admin}`));
   await expect(page.getByRole("region", { name: "Ultimo aggiunto" })).toBeVisible();
 
-  // Modulo con sottomoduli come card, poi il sottomodulo con i video e il filtro (V-02).
+  // Modulo con il sottomodulo come sezione aperta, i filtri e l'indirizzo del sottomodulo (V-02).
   await openCard.click();
   await expect(page.getByRole("heading", { level: 1, name: names.open })).toBeVisible();
   await expect(page.getByText(`Descrizione di ${names.open}`)).toBeVisible();
-  await page
-    .getByRole("region", { name: "Sottomoduli" })
-    .getByRole("link", { name: new RegExp(names.sub) })
-    .click();
-  await expect(page.getByRole("heading", { level: 1, name: names.sub })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: new RegExp(names.sub) }).getByRole("button"),
+  ).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("link", { name: "Tutti · 2" })).toHaveAttribute(
     "aria-current",
     "page",
   );
   await expect(page.getByRole("link", { name: "Da guardare · 2" })).toBeVisible();
+  await page.goto(`/app/video/${ids.sub}`);
+  await expect(page).toHaveURL(new RegExp(`/app/video/${ids.open}#sottomodulo-`));
 
   // Ricerca solo tra i video sbloccati (V-08).
   await page.goto(`/app/video?q=${encodeURIComponent("overnight")}`);
@@ -237,18 +237,16 @@ test("avanzamento: Continua a guardare, Riprendi, spunta sui visti", async ({ pa
   await watcher
     .rpc("save_video_progress", { p_video_id: ids.first, p_position: 560, p_duration: 600 })
     .throwOnError();
-  await page.goto(`/app/video/${ids.sub}?filtro=da-guardare`);
+  await page.goto(`/app/video/${ids.open}?filtro=da-guardare`);
   await expect(page.getByRole("link", { name: "Da guardare · 1" })).toHaveAttribute(
     "aria-current",
     "page",
   );
   await expect(page.getByRole("link", { name: new RegExp(names.first) })).toHaveCount(0);
   await page.getByRole("link", { name: "Tutti · 2" }).click();
-  await expect(
-    page
-      .getByRole("link", { name: new RegExp(names.first) })
-      .getByRole("img", { name: "Già visto" }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(names.first) })).toContainText(
+    "Visto · 10:00",
+  );
 });
 
 test("la coach salva il suo cellulare dal Profilo", async ({ page }) => {

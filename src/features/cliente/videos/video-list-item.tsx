@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import type { VideoItem } from "@/lib/client-videos";
 import { cn } from "@/lib/utils";
 
-import { VideoThumbnail } from "./video-thumbnail";
+import { VideoThumbnail } from "@/components/video/video-thumbnail";
 
-type VideoRowProps = {
+type VideoListItemProps = {
   video: VideoItem;
   /** Mostra il sottomodulo prima della data (pagina del modulo principale, ricerca). */
   showPlace?: "submodule" | "path";
@@ -18,7 +18,12 @@ type VideoRowProps = {
 };
 
 /** Video in un elenco: anteprima, titolo, data, "Nuovo" e la spunta se l'ha già visto. */
-export function VideoRow({ video, showPlace, current = false, compact = false }: VideoRowProps) {
+export function VideoListItem({
+  video,
+  showPlace,
+  current = false,
+  compact = false,
+}: VideoListItemProps) {
   const t = useTranslations("videos.client");
   const format = useFormatter();
   const date = format.dateTime(new Date(video.publishedAt), "dayMonth");

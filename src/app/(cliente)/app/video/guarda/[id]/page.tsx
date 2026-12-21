@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CoachNote } from "@/features/cliente/videos/coach-note";
 import { VideoBreadcrumb } from "@/features/cliente/videos/video-breadcrumb";
-import { VideoRow } from "@/features/cliente/videos/video-row";
+import { VideoListItem } from "@/features/cliente/videos/video-list-item";
 import { YouTubePlayer } from "@/features/cliente/videos/youtube-player";
 import { requireUser } from "@/server/services/auth.service";
 import { getClientVideo } from "@/server/services/videos.service";
@@ -43,8 +43,13 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
       <VideoBreadcrumb
         items={[
           { href: `/app/video/${page.root.id}`, label: page.root.title },
-          ...(page.module.id !== page.root.id
-            ? [{ href: `/app/video/${page.module.id}`, label: page.module.title }]
+          ...(page.submodule
+            ? [
+                {
+                  href: `/app/video/${page.root.id}#${page.submodule.anchor}`,
+                  label: page.submodule.title,
+                },
+              ]
             : []),
           { label: video.title },
         ]}
@@ -94,7 +99,7 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
           <ul className="flex flex-col gap-1">
             {page.list.map((item) => (
               <li key={item.id}>
-                <VideoRow video={item} current={item.id === video.id} compact />
+                <VideoListItem video={item} current={item.id === video.id} compact />
               </li>
             ))}
           </ul>

@@ -104,6 +104,7 @@ export default async function globalSetup() {
     "poster",
     "pausedReader",
     "pusher",
+    "learner",
     ...E2E_TEAM_COACHES,
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};

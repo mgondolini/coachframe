@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { VideoItem } from "@/lib/client-videos";
 
-import { VideoThumbnail } from "./video-thumbnail";
+import { VideoThumbnail } from "@/components/video/video-thumbnail";
 
 type HomeVideosProps = {
   continueWatching: VideoItem | null;

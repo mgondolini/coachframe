@@ -6,12 +6,11 @@ import {
   buildLibrary,
   continueWatching,
   type Library,
-  type LibrarySubmodule,
-  type LibraryTopic,
   newVideos,
   nextVideo,
   resumeFrom,
   searchVideos,
+  submoduleAnchors,
   type VideoItem,
   videosOfModule,
   type VideoView,
@@ -227,56 +226,11 @@ export const getClientLibrary = cache(async (): Promise<ClientLibrary> => {
   return { ...buildLibrary({ tree, unlocked, videos, views, now: new Date() }), tree, views };
 });
 
-export type ClientModulePage =
-  | { kind: "locked"; id: string; title: string; description: string; topic: LibraryTopic | null }
-  | {
-      kind: "open";
-      id: string;
-      title: string;
-      description: string;
-      /** Tema del modulo principale: un sottomodulo lo prende dal genitore. */
-      topic: LibraryTopic | null;
-      /** Modulo principale, per un sottomodulo. */
-      parent: { id: string; title: string } | null;
-      children: LibrarySubmodule[];
-      videos: VideoItem[];
-    };
-
-/** Pagina di un modulo o sottomodulo (V-02). Un modulo bloccato mostra solo il lucchetto. */
-export async function getClientModule(moduleId: string): Promise<ClientModulePage | null> {
-  const library = await getClientLibrary();
-  for (const root of library.modules) {
-    const node = library.tree.find((item) => item.id === root.id);
-    const child = node?.children.find((item) => item.id === moduleId);
-    if (root.id !== moduleId && !child) continue;
-    if (!root.open) {
-      return {
-        kind: "locked",
-        id: root.id,
-        title: root.title,
-        description: root.description,
-        topic: root.topic,
-      };
-    }
-    return {
-      kind: "open",
-      id: moduleId,
-      title: child?.title ?? root.title,
-      description: child?.description ?? root.description,
-      topic: root.topic,
-      parent: child ? { id: root.id, title: root.title } : null,
-      children: child ? [] : root.children,
-      videos: videosOfModule(library.videos, moduleId, library.tree),
-    };
-  }
-  return null;
-}
-
 export type ClientVideoPage = {
   video: VideoItem;
   note: RichDoc | null;
-  /** Modulo da cui si arriva: il sottomodulo, se il video è in un sottomodulo. */
-  module: { id: string; title: string };
+  /** Sottomodulo del video, con l'ancora della sua sezione nella pagina del modulo. */
+  submodule: { title: string; anchor: string } | null;
   root: { id: string; title: string };
   list: VideoItem[];
   next: VideoItem | null;
@@ -300,7 +254,9 @@ export async function getClientVideo(videoId: string): Promise<ClientVideoPage |
   return {
     video,
     note,
-    module: sub ? { id: sub.id, title: sub.title } : { id: root.id, title: root.title },
+    submodule: sub
+      ? { title: sub.title, anchor: submoduleAnchors(root.children).get(sub.id) ?? "" }
+      : null,
     root: { id: root.id, title: root.title },
     list,
     next: nextVideo(list, video.id),

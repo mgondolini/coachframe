@@ -11,9 +11,9 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { askCoachLinks } from "@/features/cliente/videos/ask-coach";
 import { LockedModuleCard, OpenModuleCard } from "@/features/cliente/videos/module-card";
-import { VideoRow } from "@/features/cliente/videos/video-row";
+import { VideoListItem } from "@/features/cliente/videos/video-list-item";
 import { VideoSearch } from "@/features/cliente/videos/video-search";
-import { VideoThumbnail } from "@/features/cliente/videos/video-thumbnail";
+import { VideoThumbnail } from "@/components/video/video-thumbnail";
 import { requireUser } from "@/server/services/auth.service";
 import { getClientLibrary, searchClientVideos } from "@/server/services/videos.service";
 
@@ -47,7 +47,7 @@ async function Library({ searchParams }: Pick<PageProps<"/app/video">, "searchPa
             <ul className="flex flex-col gap-1">
               {results.map((video) => (
                 <li key={video.id}>
-                  <VideoRow video={video} showPlace="path" />
+                  <VideoListItem video={video} showPlace="path" />
                 </li>
               ))}
             </ul>

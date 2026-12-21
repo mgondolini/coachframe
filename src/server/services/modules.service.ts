@@ -3,10 +3,17 @@ import "server-only";
 import { cache } from "react";
 
 import { buildClientModules, type ClientModulesOverview } from "@/lib/client-progress";
+import {
+  buildModuleContents,
+  type LibraryTopic,
+  type ModuleContents,
+  submoduleAnchors,
+} from "@/lib/client-videos";
 import { buildModuleTree, type ModuleNode } from "@/lib/modules";
 import * as modulesRepository from "@/server/repositories/modules.repository";
 import * as topicsRepository from "@/server/repositories/topics.repository";
 import * as videosRepository from "@/server/repositories/videos.repository";
+import { getClientLibrary } from "@/server/services/videos.service";
 import type { ModuleOutput } from "@/server/validation/modules.schema";
 
 /** Albero dei moduli con il numero di video di ciascuno (A-08). */
@@ -92,3 +99,56 @@ export async function unlockAllModules(clientId: string): Promise<ModuleAccessOu
 }
 
 export const listClientProgress = modulesRepository.listClientProgress;
+
+// ---------------------------------------------------------------------------
+// Area cliente: pagina di un modulo (V-02, V-03).
+// ---------------------------------------------------------------------------
+
+export type ClientModulePage =
+  | { kind: "locked"; id: string; title: string; description: string; topic: LibraryTopic | null }
+  /** Indirizzo di un sottomodulo: si apre la sua sezione nella pagina del modulo. */
+  | { kind: "submodule"; rootId: string; anchor: string }
+  | ({
+      kind: "open";
+      id: string;
+      title: string;
+      description: string;
+      topic: LibraryTopic | null;
+    } & ModuleContents);
+
+/**
+ * Modulo principale con video diretti, sottomoduli e video in ordine, più l'avanzamento
+ * del cliente: un solo caricamento, già filtrato dalla RLS. null se il modulo non c'è.
+ */
+export async function getClientModulePage(moduleId: string): Promise<ClientModulePage | null> {
+  const library = await getClientLibrary();
+  const root = library.tree.find(
+    (node) => node.id === moduleId || node.children.some((child) => child.id === moduleId),
+  );
+  const entry = root && library.modules.find((item) => item.id === root.id);
+  if (!root || !entry) return null;
+  if (!entry.open) {
+    return {
+      kind: "locked",
+      id: entry.id,
+      title: entry.title,
+      description: entry.description,
+      topic: entry.topic,
+    };
+  }
+  if (root.id !== moduleId) {
+    return {
+      kind: "submodule",
+      rootId: root.id,
+      anchor: submoduleAnchors(root.children).get(moduleId) ?? "",
+    };
+  }
+  return {
+    kind: "open",
+    id: entry.id,
+    title: entry.title,
+    description: entry.description,
+    topic: entry.topic,
+    ...buildModuleContents(root, root.children, library.videos),
+  };
+}
