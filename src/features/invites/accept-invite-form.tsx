@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
@@ -49,7 +50,15 @@ export function AcceptInviteForm({
     formState: { errors },
   } = useForm<AcceptInviteInput>({
     resolver: zodResolver(acceptInviteSchema),
-    defaultValues: { token, firstName, lastName, email, password: "", confirm: "" },
+    defaultValues: {
+      token,
+      firstName,
+      lastName,
+      email,
+      password: "",
+      confirm: "",
+      privacy: false,
+    },
   });
 
   const onSubmit = handleSubmit(
@@ -60,7 +69,7 @@ export function AcceptInviteForm({
         return;
       }
       const formData = new FormData();
-      for (const [key, value] of Object.entries(values)) formData.set(key, value);
+      for (const [key, value] of Object.entries(values)) formData.set(key, String(value));
       formData.set("avatar", new File([avatar], "avatar", { type: avatar.type }));
       startTransition(async () => {
         const result = await acceptInviteAction(formData);
@@ -133,6 +142,40 @@ export function AcceptInviteForm({
         error={errors.confirm?.message}
         {...register("confirm")}
       />
+      <div className="flex flex-col gap-1">
+        <div className="flex items-start gap-3">
+          <input
+            id="privacy"
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 accent-brand"
+            aria-invalid={errors.privacy ? true : undefined}
+            aria-describedby={errors.privacy ? "privacy-errore" : undefined}
+            {...register("privacy")}
+          />
+          <Label htmlFor="privacy" className="min-h-6 leading-snug font-normal">
+            <span>
+              {t.rich("privacy", {
+                link: (chunks) => (
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener"
+                    className="font-medium text-brand underline underline-offset-4"
+                  >
+                    {chunks}
+                    <span className="sr-only"> {t("privacyNewTab")}</span>
+                  </Link>
+                ),
+              })}
+            </span>
+          </Label>
+        </div>
+        {errors.privacy?.message ? (
+          <p id="privacy-errore" className="text-sm font-medium text-destructive">
+            {errorText(errors.privacy.message)}
+          </p>
+        ) : null}
+      </div>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? t("submitting") : t("submit")}
       </Button>

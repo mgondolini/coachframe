@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { login } from "./helpers";
+import { login, secretDb } from "./helpers";
 import { E2E_INVITE_EMAIL_DOMAIN, E2E_PASSWORD, E2E_PHONE_PREFIX, E2E_USERS } from "./users";
 
 const AVATAR = path.join(__dirname, "fixtures", "avatar.png");
@@ -68,6 +68,15 @@ test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, co
   await expect(clientPage.getByAltText("Anteprima dell'immagine del profilo")).toBeVisible();
   await clientPage.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD);
   await clientPage.getByLabel("Ripeti la password").fill(E2E_PASSWORD);
+  // Senza il consenso all'informativa privacy non si registra (NF-05).
+  await clientPage.getByRole("button", { name: "Attiva il mio account" }).click();
+  await expect(
+    clientPage.getByText("Per registrarti serve il consenso all'informativa privacy."),
+  ).toBeVisible();
+  const privacyLink = clientPage.getByRole("link", { name: /informativa privacy/ });
+  await expect(privacyLink).toHaveAttribute("href", "/privacy");
+  await expect(privacyLink).toHaveAttribute("target", "_blank");
+  await clientPage.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
   await clientPage.getByRole("button", { name: "Attiva il mio account" }).click();
 
   // 4. Entra subito nella Home, con nome e foto.
@@ -75,6 +84,12 @@ test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, co
   await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText("Ciao, Giulia!");
   const avatar = clientPage.locator("main img").first();
   await expect(avatar).toHaveAttribute("src", /\/storage\/v1\/object\/sign\/avatars\//);
+  const { data: consent } = await secretDb()
+    .from("profiles")
+    .select("privacy_accepted_at")
+    .eq("email", email)
+    .single();
+  expect(consent?.privacy_accepted_at).toBeTruthy();
 
   // 5. Il link non vale una seconda volta (N-03).
   await clientPage.goto(inviteLink.pathname);

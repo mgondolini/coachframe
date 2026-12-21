@@ -8,6 +8,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { ProfileContent } from "@/features/profile/profile-content";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
+import { getPushPublicKey } from "@/server/services/notifications.service";
 import { getProfileView } from "@/server/services/profile.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Profile({ searchParams }: Pick<PageProps<"/admin/profilo">, "searchParams">) {
   const user = await requireUser(STAFF_ROLES);
   const [profile, { email }] = await Promise.all([getProfileView(user), searchParams]);
-  return <ProfileContent profile={profile} emailConfirmed={email === "confermata"} staff />;
+  return (
+    <ProfileContent
+      profile={profile}
+      emailConfirmed={email === "confermata"}
+      staff
+      pushPublicKey={getPushPublicKey()}
+      installHref="/admin/installa"
+    />
+  );
 }
 
 /** Profilo dello staff: come quello dei clienti, con il cellulare modificabile. */

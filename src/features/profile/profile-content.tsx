@@ -1,14 +1,13 @@
-import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { FormAlert } from "@/components/form-alert";
-import { Button } from "@/components/ui/button";
+import { PushSettings } from "@/features/pwa/push-settings";
 import { formatPhone } from "@/lib/phone";
-import { logoutAction } from "@/server/actions/auth.actions";
 import type { ProfileView } from "@/server/services/profile.service";
 
 import { AvatarForm } from "./avatar-form";
 import { EmailForm } from "./email-form";
+import { LogoutButton } from "./logout-button";
 import { NamesForm } from "./names-form";
 import { PasswordForm } from "./password-form";
 import { PhoneForm } from "./phone-form";
@@ -19,10 +18,20 @@ type ProfileContentProps = {
   emailConfirmed: boolean;
   /** Lo staff modifica il proprio cellulare; il cliente lo vede e basta. */
   staff: boolean;
+  /** Chiave pubblica per le notifiche push; null se non sono configurate. */
+  pushPublicKey: string | null;
+  /** Pagina "Installa l'app" dell'area. */
+  installHref: string;
 };
 
 /** Sezioni del Profilo (P-01), uguali per clienti e staff. */
-export function ProfileContent({ profile, emailConfirmed, staff }: ProfileContentProps) {
+export function ProfileContent({
+  profile,
+  emailConfirmed,
+  staff,
+  pushPublicKey,
+  installHref,
+}: ProfileContentProps) {
   const t = useTranslations("profile");
   return (
     <div className="flex flex-col gap-6">
@@ -62,12 +71,14 @@ export function ProfileContent({ profile, emailConfirmed, staff }: ProfileConten
       <ProfileSection id="sezione-password" title={t("sections.password")}>
         <PasswordForm />
       </ProfileSection>
-      <form action={logoutAction}>
-        <Button type="submit" variant="outline">
-          <LogOut aria-hidden data-icon="inline-start" />
-          {t("logout")}
-        </Button>
-      </form>
+      <ProfileSection
+        id="sezione-notifiche"
+        title={t("sections.notifications")}
+        description={t("sections.notificationsDescription")}
+      >
+        <PushSettings publicKey={pushPublicKey} installHref={installHref} />
+      </ProfileSection>
+      <LogoutButton />
     </div>
   );
 }

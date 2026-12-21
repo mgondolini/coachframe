@@ -50,7 +50,7 @@ export function VideosTable({
   }
 
   return (
-    <div className="@container overflow-x-auto border-t">
+    <div className="@container relative overflow-x-auto border-t">
       <DndContext
         sensors={list.sensors}
         collisionDetection={closestCenter}

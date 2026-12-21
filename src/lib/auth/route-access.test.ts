@@ -50,6 +50,17 @@ describe("decideRoute: chi non è loggato", () => {
     expect(decideRoute("/api/health", "", anonymous)).toEqual({ type: "next" });
     expect(decideRoute("/dev/ui", "", anonymous)).toEqual({ type: "next" });
   });
+
+  it("apre a tutti privacy, manifest, service worker e icone dell'app", () => {
+    for (const path of ["/privacy", "/manifest.webmanifest", "/sw.js", "/icona/192"]) {
+      expect(decideRoute(path, "", anonymous)).toEqual({ type: "next" });
+      expect(decideRoute(path, "", client)).toEqual({ type: "next" });
+    }
+    expect(decideRoute("/privacy/altro", "", anonymous)).toEqual({
+      type: "redirect",
+      to: "/login?next=%2Fprivacy%2Faltro",
+    });
+  });
 });
 
 describe("decideRoute: admin e coach", () => {

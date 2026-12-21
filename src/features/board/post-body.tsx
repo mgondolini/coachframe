@@ -6,7 +6,7 @@ type PostBodyProps = { body: string; mentions: Mention[]; className?: string };
 /** Testo di un post o di un commento con le menzioni evidenziate (B-05). */
 export function PostBody({ body, mentions, className }: PostBodyProps) {
   return (
-    <p className={cn("break-words whitespace-pre-wrap", className)}>
+    <p className={cn("wrap-anywhere whitespace-pre-wrap", className)}>
       {splitMentions(body, mentions).map((segment, index) =>
         "mention" in segment ? (
           <span

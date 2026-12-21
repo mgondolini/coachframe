@@ -40,7 +40,7 @@ export function MessageItem({ message, showSender, read = false }: MessageItemPr
         ) : null}
         <div
           className={cn(
-            "flex flex-col gap-2 px-3.5 py-2.5 text-base break-words whitespace-pre-wrap",
+            "flex flex-col gap-2 px-3.5 py-2.5 text-base wrap-anywhere whitespace-pre-wrap",
             message.mine
               ? "rounded-[18px_18px_4px_18px] bg-chat-mine"
               : "rounded-[18px_18px_18px_4px] border bg-card",

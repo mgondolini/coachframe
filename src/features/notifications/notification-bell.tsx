@@ -1,6 +1,14 @@
 "use client";
 
-import { AtSign, Bell, Flag, MessageCircle, MessagesSquare } from "lucide-react";
+import {
+  AtSign,
+  Bell,
+  Flag,
+  LockOpen,
+  MessageCircle,
+  MessagesSquare,
+  PlaySquare,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
@@ -33,6 +41,8 @@ const ICONS: Record<NotificationType, typeof Bell> = {
   post_comment: MessageCircle,
   chat_message: MessagesSquare,
   chat_report: Flag,
+  new_video: PlaySquare,
+  module_unlocked: LockOpen,
 };
 
 /**
@@ -136,7 +146,10 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className={cn("text-sm", !item.read && "font-semibold")}>
-                        {t(`type.${enumKey(item.type)}`)}
+                        {item.subject &&
+                        (item.type === "new_video" || item.type === "module_unlocked")
+                          ? t(`typeWithModule.${enumKey(item.type)}`, { module: item.subject })
+                          : t(`type.${enumKey(item.type)}`)}
                       </span>
                       <span className="text-sm text-muted-foreground">
                         <PostTime value={item.createdAt} />

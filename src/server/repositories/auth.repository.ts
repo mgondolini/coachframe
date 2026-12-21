@@ -82,13 +82,19 @@ export async function createConfirmedUser(input: {
   password: string;
   firstName: string;
   lastName: string;
+  /** Consenso all'informativa privacy: il database ne salva la data nel profilo (NF-05). */
+  privacyAccepted?: boolean;
 }): Promise<CreateUserResult> {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.auth.admin.createUser({
     email: input.email,
     password: input.password,
     email_confirm: true,
-    user_metadata: { first_name: input.firstName, last_name: input.lastName },
+    user_metadata: {
+      first_name: input.firstName,
+      last_name: input.lastName,
+      ...(input.privacyAccepted ? { privacy_accepted: "true" } : {}),
+    },
   });
   if (error || !data.user) {
     if (error?.code === "email_exists") return { ok: false, reason: "email_exists" };

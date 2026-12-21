@@ -6,7 +6,7 @@ import { CircleAlert, CircleCheck, Info, Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { FormAlert } from "@/components/form-alert";
@@ -29,6 +29,7 @@ import { youtubeWatchUrl } from "@/lib/youtube";
 import {
   createVideoAction,
   deleteVideoAction,
+  moduleAudienceCountAction,
   updateVideoAction,
   verifyYoutubeLinkAction,
 } from "@/server/actions/videos.actions";
@@ -68,6 +69,7 @@ function initialValues(video: AdminVideo | undefined, defaultModuleId: string): 
     moduleId: video?.moduleId ?? defaultModuleId,
     note: video?.note ?? null,
     status: video?.status ?? "published",
+    notifyClients: false,
   };
 }
 
@@ -139,6 +141,20 @@ function VideoDialogSession({
     resolver: zodResolver(videoSchema),
     defaultValues: initialValues(video, defaultModuleId),
   });
+
+  // "Avvisa i clienti": quanti clienti vedono il modulo scelto (A-10, punto 9).
+  const moduleId = useWatch({ control, name: "moduleId" });
+  const [audience, setAudience] = useState<{ moduleId: string; count: number } | null>(null);
+  useEffect(() => {
+    let active = true;
+    void moduleAudienceCountAction(moduleId).then((result) => {
+      if (active && result.ok) setAudience({ moduleId, count: result.data });
+    });
+    return () => {
+      active = false;
+    };
+  }, [moduleId]);
+  const audienceCount = audience?.moduleId === moduleId ? audience.count : null;
 
   /** Chiede a YouTube; lo stato "checking" lo imposta chi chiama. */
   function verify(value: string) {
@@ -411,6 +427,26 @@ function VideoDialogSession({
                   {errorText(errors.moduleId.message)}
                 </p>
               ) : null}
+            </div>
+
+            <div className="flex items-start gap-3">
+              <input
+                id="video-notify"
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0 accent-brand"
+                aria-describedby="video-notify-nota"
+                {...register("notifyClients")}
+              />
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="video-notify" className="min-h-6">
+                  {t("notify")}
+                </Label>
+                <p id="video-notify-nota" className="text-sm text-muted-foreground">
+                  {audienceCount === null
+                    ? t("notifyHintPending")
+                    : t("notifyHint", { count: audienceCount })}
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">

@@ -7,6 +7,7 @@ import { ROLES, STAFF_ROLES } from "@/lib/constants";
 import type { ChatWriteResult } from "@/server/repositories/chat.repository";
 import { requireUser } from "@/server/services/auth.service";
 import * as chatService from "@/server/services/chat.service";
+import * as notificationsService from "@/server/services/notifications.service";
 import {
   attachmentRequestSchema,
   chatSearchSchema,
@@ -104,6 +105,7 @@ export async function sendMessageAction(
   if (!parsed.success) return fail("common.errors.invalidInput");
   const result = await chatService.sendMessage(user, parsed.data);
   if (!result.ok) return chatFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   return ok(result.data);
 }
 
@@ -169,6 +171,7 @@ export async function reportConversationAction(input: unknown): Promise<ActionRe
     parsed.data.reason,
   );
   if (!result.ok) return chatFailure(result.reason);
+  notificationsService.schedulePushDelivery();
   revalidatePath("/admin/chat/segnalazioni");
   return ok();
 }

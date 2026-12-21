@@ -187,6 +187,7 @@ export async function acceptInvite(input: {
   lastName: string;
   email: string;
   password: string;
+  privacyAccepted: boolean;
   avatar: Blob;
   avatarType: string;
 }): Promise<AcceptInviteOutcome> {
@@ -199,6 +200,7 @@ export async function acceptInvite(input: {
     password: input.password,
     firstName: input.firstName,
     lastName: input.lastName,
+    privacyAccepted: input.privacyAccepted,
   });
   if (!created.ok) {
     if (created.reason === "unknown") throw new Error("Creazione dell'utente non riuscita.");

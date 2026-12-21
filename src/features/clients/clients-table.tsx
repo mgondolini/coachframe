@@ -26,7 +26,7 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="relative overflow-x-auto rounded-xl border bg-card">
       <table className="w-full min-w-[1000px] text-left text-base">
         <caption className="sr-only">{t("caption")}</caption>
         <thead className="border-b bg-muted text-sm text-muted-foreground">

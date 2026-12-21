@@ -110,6 +110,8 @@ export const NOTIFICATION_TYPES = [
   "post_comment",
   "chat_message",
   "chat_report",
+  "new_video",
+  "module_unlocked",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 export const NOTIFICATIONS_LIST_SIZE = 20;

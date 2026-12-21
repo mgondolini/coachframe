@@ -55,6 +55,7 @@ test("l'admin invita una coach, che si registra ed entra nell'area staff", async
   await coachPage.locator('input[type="file"]').setInputFiles(AVATAR);
   await coachPage.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD);
   await coachPage.getByLabel("Ripeti la password").fill(E2E_PASSWORD);
+  await coachPage.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
   await coachPage.getByRole("button", { name: "Attiva il mio account" }).click();
   await expect(coachPage).toHaveURL(/\/admin\/clienti$/, { timeout: 15_000 });
   // Una coach non vede Team e Impostazioni studio.

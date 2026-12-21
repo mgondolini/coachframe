@@ -1,7 +1,10 @@
 import "server-only";
 
-import { cache } from "react";
+import { ImageResponse } from "next/og";
+import { cache, createElement } from "react";
+import sharp from "sharp";
 
+import { PWA_COLORS, PWA_ICONS, type PwaIconVariant, appInitial } from "@/lib/pwa";
 import * as settingsRepository from "@/server/repositories/settings.repository";
 
 /** Nome mostrato se la riga delle impostazioni non c'è (non dovrebbe succedere). */
@@ -54,4 +57,64 @@ export async function updateBranding(input: {
     await settingsRepository.removeLogo(current.logoPath);
   }
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Icone dell'app installabile (NF-02, A-16): dal logo, o dall'iniziale del nome.
+// ---------------------------------------------------------------------------
+
+/** Versione delle icone: cambia con il logo o con il nome. */
+export async function getPwaIconVersion(): Promise<string> {
+  const branding = await getBranding();
+  return branding.logoPath ?? `nome-${appInitial(branding.appName)}`;
+}
+
+/**
+ * Icona PNG quadrata. Il logo si ridimensiona su fondo bianco (con margine per l'icona
+ * "maskable", che il telefono può ritagliare a cerchio); senza logo, l'iniziale del nome
+ * in bianco sul viola del tema.
+ */
+export async function renderPwaIcon(
+  variant: PwaIconVariant,
+): Promise<Uint8Array<ArrayBuffer> | Response> {
+  const size = PWA_ICONS[variant];
+  const branding = await getBranding();
+  const logo = branding.logoPath ? await settingsRepository.downloadLogo(branding.logoPath) : null;
+  if (logo) {
+    const padding = variant === "maskable" ? Math.round(size * 0.1) : 0;
+    const inner = size - padding * 2;
+    const png = await sharp(Buffer.from(logo))
+      .resize(inner, inner, { fit: "contain", background: PWA_COLORS.logoBackground })
+      .extend({
+        top: padding,
+        bottom: padding,
+        left: padding,
+        right: padding,
+        background: PWA_COLORS.logoBackground,
+      })
+      .flatten({ background: PWA_COLORS.logoBackground })
+      .png()
+      .toBuffer();
+    return Uint8Array.from(png);
+  }
+  return new ImageResponse(
+    createElement(
+      "div",
+      {
+        style: {
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: PWA_COLORS.theme,
+          color: PWA_COLORS.onTheme,
+          fontSize: Math.round(size * (variant === "maskable" ? 0.45 : 0.6)),
+          fontWeight: 700,
+        },
+      },
+      appInitial(branding.appName),
+    ),
+    { width: size, height: size },
+  );
 }

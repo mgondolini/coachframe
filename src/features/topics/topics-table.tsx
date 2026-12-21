@@ -39,7 +39,7 @@ export function TopicsTable({ topics }: { topics: AdminTopic[] }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <DndContext
         sensors={list.sensors}
         collisionDetection={closestCenter}

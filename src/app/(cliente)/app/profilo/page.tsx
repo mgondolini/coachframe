@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { ProfileContent } from "@/features/profile/profile-content";
 import { requireUser } from "@/server/services/auth.service";
+import { getPushPublicKey } from "@/server/services/notifications.service";
 import { getProfileView } from "@/server/services/profile.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +18,15 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Profile({ searchParams }: Pick<PageProps<"/app/profilo">, "searchParams">) {
   const user = await requireUser(["client"]);
   const [profile, { email }] = await Promise.all([getProfileView(user), searchParams]);
-  return <ProfileContent profile={profile} emailConfirmed={email === "confermata"} staff={false} />;
+  return (
+    <ProfileContent
+      profile={profile}
+      emailConfirmed={email === "confermata"}
+      staff={false}
+      pushPublicKey={getPushPublicKey()}
+      installHref="/app/installa"
+    />
+  );
 }
 
 export default function ProfilePage({ searchParams }: PageProps<"/app/profilo">) {

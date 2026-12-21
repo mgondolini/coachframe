@@ -97,7 +97,7 @@ export function HomeCoachMessage({ initial }: { initial: HomeCoachMessageData | 
               </time>
             </p>
             {message.body ? (
-              <p className="line-clamp-4 text-base leading-6 break-words whitespace-pre-line">
+              <p className="line-clamp-4 text-base leading-6 wrap-anywhere whitespace-pre-line">
                 {message.body}
               </p>
             ) : null}
