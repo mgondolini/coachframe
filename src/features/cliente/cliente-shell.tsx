@@ -14,6 +14,8 @@ type ClienteShellProps = {
   account?: ReactNode;
   /** Menu dell'account compatto, nella barra in alto su schermi piccoli. */
   accountCompact?: ReactNode;
+  /** Campanella delle notifiche: accanto al nome dell'app e nella barra in alto. */
+  notifications?: ReactNode;
   children: ReactNode;
 };
 
@@ -21,7 +23,13 @@ type ClienteShellProps = {
  * Layout dell'area cliente: menu laterale da 1024 px in su, sotto una barra fissa in basso
  * con icone ed etichette.
  */
-export function ClienteShell({ items, account, accountCompact, children }: ClienteShellProps) {
+export function ClienteShell({
+  items,
+  account,
+  accountCompact,
+  notifications,
+  children,
+}: ClienteShellProps) {
   const t = useTranslations("nav");
   const hasNav = items.length > 0;
 
@@ -29,9 +37,12 @@ export function ClienteShell({ items, account, accountCompact, children }: Clien
     <div className="flex min-h-dvh flex-1">
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 lg:flex">
-        <Suspense fallback={<BrandSkeleton />}>
-          <Brand href="/app" />
-        </Suspense>
+        <div className="flex items-center justify-between gap-2">
+          <Suspense fallback={<BrandSkeleton />}>
+            <Brand href="/app" />
+          </Suspense>
+          {notifications}
+        </div>
         <SidebarNav items={items} label={t("mainMenu")} />
         {account ? <div className="mt-auto border-t pt-4">{account}</div> : null}
       </aside>
@@ -41,7 +52,10 @@ export function ClienteShell({ items, account, accountCompact, children }: Clien
           <Suspense fallback={<BrandSkeleton />}>
             <Brand href="/app" />
           </Suspense>
-          {accountCompact}
+          <div className="flex items-center gap-2">
+            {notifications}
+            {accountCompact}
+          </div>
         </header>
         <main
           id="contenuto"

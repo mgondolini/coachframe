@@ -23,6 +23,7 @@ import * as clientsRepository from "@/server/repositories/clients.repository";
 import * as modulesRepository from "@/server/repositories/modules.repository";
 import * as profilesRepository from "@/server/repositories/profiles.repository";
 import type { CurrentUser } from "@/server/services/auth.service";
+import { referenceCoaches } from "@/server/services/coaches.service";
 import type { AddClientOutput } from "@/server/validation/clients.schema";
 
 function fullName(first: string, last: string): string {
@@ -41,9 +42,10 @@ export type ClientListItem = {
   phone: string;
   status: ClientAccountStatus;
   journey: ClientJourney;
-  coachId: string;
-  coachName: string;
-  coachAvatarUrl: string | null;
+  /** Coach di riferimento, uno per tema (A-01): avatar affiancati con nome e tema. */
+  coaches: ClientCoachView[];
+  /** Persone che sono di riferimento per almeno un tema: per il filtro per coach. */
+  coachIds: string[];
   createdAt: string;
   activatedAt: string | null;
   /** Cliente non ancora attivo: l'invito su WhatsApp è l'azione principale della riga. */
@@ -51,6 +53,34 @@ export type ClientListItem = {
   /** Moduli aperti ("3 di 4") e video visti nei moduli aperti (A-01, A-06). */
   progress: { openModules: number; totalModules: number; seenPercent: number | null };
 };
+
+export type ClientCoachView = {
+  topicId: string;
+  topicName: string;
+  topicColor: string;
+  coachId: string;
+  coachName: string;
+  coachRole: Role;
+  avatarUrl: string | null;
+  /** Da quando è di riferimento per questo tema. */
+  since: string;
+};
+
+function coachViews(
+  rows: clientsRepository.ClientCoachRow[],
+  urlFor: (path: string | null | undefined) => string | null,
+): ClientCoachView[] {
+  return referenceCoaches(rows).map((coach) => ({
+    topicId: coach.topic.id,
+    topicName: coach.topic.name,
+    topicColor: coach.topic.color,
+    coachId: coach.coachId,
+    coachName: coach.coachName,
+    coachRole: coach.coachRole,
+    avatarUrl: urlFor(coach.avatarPath),
+    since: coach.since,
+  }));
+}
 
 export type ClientList = {
   rows: ClientListItem[];
@@ -76,7 +106,9 @@ export async function listClients(filters: ClientFilters): Promise<ClientList> {
     modulesRepository.listClientProgress(),
   ]);
   const avatarPaths = rows.flatMap((row) =>
-    [row.profile?.avatar_path, row.coach?.avatar_path].filter((path): path is string => !!path),
+    [row.profile?.avatar_path, ...row.coaches.map((entry) => entry.coach?.avatar_path)].filter(
+      (path): path is string => !!path,
+    ),
   );
   const avatarUrls = await avatarsRepository.createSignedAvatarUrls([...new Set(avatarPaths)]);
   const urlFor = (path: string | null | undefined) =>
@@ -85,6 +117,7 @@ export async function listClients(filters: ClientFilters): Promise<ClientList> {
 
   const items: ClientListItem[] = rows.map((row) => {
     const lastInvite = row.invites[0] ?? null;
+    const coaches = coachViews(row.coaches, urlFor);
     return {
       id: row.id,
       fullName: fullName(row.first_name, row.last_name),
@@ -93,9 +126,8 @@ export async function listClients(filters: ClientFilters): Promise<ClientList> {
       phone: row.phone,
       status: displayClientStatus(row.account_status, lastInvite?.expires_at ?? null, now),
       journey: clientJourney(row.phase),
-      coachId: row.coach_id,
-      coachName: row.coach ? fullName(row.coach.first_name, row.coach.last_name) : "—",
-      coachAvatarUrl: urlFor(row.coach?.avatar_path),
+      coaches,
+      coachIds: [...new Set(coaches.map((coach) => coach.coachId))],
       createdAt: row.created_at,
       activatedAt: row.activated_at,
       awaitingActivation: isAwaitingActivation(row.account_status),
@@ -121,8 +153,8 @@ export type CreateClientOutcome =
   { ok: true; id: string } | { ok: false; reason: "phone_taken" | "email_taken" | "not_allowed" };
 
 /**
- * "Aggiungi" (A-02): cliente "Da invitare", con chi lo crea come coach di riferimento
- * (l'admin la cambia dalla scheda). L'evento "created" va nello storico nella stessa transazione.
+ * "Aggiungi" (A-02): cliente "Da invitare". Chi lo crea diventa coach di riferimento per i
+ * temi che segue (l'admin li cambia dalla scheda). L'evento "created" va nello storico nella stessa transazione.
  */
 export async function createClient(input: AddClientOutput): Promise<CreateClientOutcome> {
   return clientsRepository.createClient({ ...input, invite: null });
@@ -150,7 +182,8 @@ export type ClientHistoryEvent =
   | { type: "module_unlocked" | "module_locked"; moduleTitle: string | null }
   | { type: "invite_sent"; purpose: "password" | "activation" }
   | { type: "phase_changed"; from: ClientPhase | null; to: ClientPhase | null }
-  | { type: "coach_changed"; coachName: string | null }
+  /** topic null: cambio registrato prima dei temi. coachName null con removed: tolto. */
+  | { type: "coach_changed"; topic: string | null; coachName: string | null; removed: boolean }
   | { type: "details_updated"; fields: ClientField[] };
 
 /** Chi ha agito: una persona, oppure il sistema (anche al primo accesso). */
@@ -181,7 +214,7 @@ export type ClientDetail = {
   activatedAt: string | null;
   createdAt: string;
   lastSeenAt: string | null;
-  coach: { id: string; name: string; role: Role; avatarUrl: string | null; since: string } | null;
+  coaches: ClientCoachView[];
   invite: {
     lastSentAt: string | null;
     expiresAt: string | null;
@@ -211,7 +244,12 @@ function historyEvent(
     case "phase_changed":
       return { type: "phase_changed", from: asPhase(details.from), to: asPhase(details.to) };
     case "coach_changed":
-      return { type: "coach_changed", coachName: names.get(String(details.to)) ?? null };
+      return {
+        type: "coach_changed",
+        topic: typeof details.topic === "string" ? details.topic : null,
+        coachName: typeof details.to === "string" ? (names.get(details.to) ?? null) : null,
+        removed: details.to === null,
+      };
     case "details_updated": {
       const fields = Array.isArray(details.fields) ? details.fields : [];
       return {
@@ -245,10 +283,9 @@ export async function getClientDetail(id: string): Promise<ClientDetail | null> 
   const row = await clientsRepository.getClientDetail(id);
   if (!row) return null;
 
-  const [note, events, lastCoachChange] = await Promise.all([
+  const [note, events] = await Promise.all([
     clientsRepository.getClientNote(id),
     clientsRepository.listClientEvents(id),
-    clientsRepository.getLastCoachChange(id),
   ]);
 
   const coachIds = events.flatMap((event) =>
@@ -261,9 +298,10 @@ export async function getClientDetail(id: string): Promise<ClientDetail | null> 
     people.map((person) => [person.id, fullName(person.first_name, person.last_name)]),
   );
 
-  const avatarPaths = [row.profile?.avatar_path, row.coach?.avatar_path].filter(
-    (path): path is string => !!path,
-  );
+  const avatarPaths = [
+    row.profile?.avatar_path,
+    ...row.coaches.map((entry) => entry.coach?.avatar_path),
+  ].filter((path): path is string => !!path);
   const avatarUrls = await avatarsRepository.createSignedAvatarUrls(avatarPaths);
   const urlFor = (path: string | null | undefined) =>
     path ? (avatarUrls.get(path) ?? null) : null;
@@ -294,15 +332,7 @@ export async function getClientDetail(id: string): Promise<ClientDetail | null> 
     activatedAt: row.activated_at,
     createdAt: row.created_at,
     lastSeenAt: row.profile?.last_seen_at ?? null,
-    coach: row.coach
-      ? {
-          id: row.coach.id,
-          name: fullName(row.coach.first_name, row.coach.last_name),
-          role: row.coach.role,
-          avatarUrl: urlFor(row.coach.avatar_path),
-          since: lastCoachChange ?? row.created_at,
-        }
-      : null,
+    coaches: coachViews(row.coaches, urlFor),
     invite: {
       lastSentAt: lastInvite?.sent_at ?? null,
       expiresAt: openInvite?.expires_at ?? null,
@@ -348,18 +378,6 @@ export async function updateClientDetails(input: {
 export const updateClientNote = clientsRepository.updateClientNote;
 export const setClientPhase = clientsRepository.setClientPhase;
 
-/** Cambio della coach di riferimento: solo l'admin (ST-05), verso una persona dello staff attiva. */
-export async function changeClientCoach(
-  user: CurrentUser,
-  clientId: string,
-  coachId: string,
-): Promise<clientsRepository.ClientUpdateResult> {
-  if (user.role !== "admin") return { ok: false, reason: "not_allowed" };
-  const options = await listCoachOptions();
-  if (!options.some((option) => option.id === coachId)) return { ok: false, reason: "invalid" };
-  return clientsRepository.changeClientCoach(clientId, coachId);
-}
-
 /**
  * Disattiva o riattiva l'account (A-05, S-07): stato di cliente e profilo nello stesso
  * passaggio, poi il blocco in Supabase Auth, che chiude anche le sessioni già aperte.
@@ -377,19 +395,4 @@ export async function setClientAccountDisabled(
   if (!result.ok) return result;
   await authRepository.setUserBanned(result.userId, disabled);
   return { ok: true };
-}
-
-/** Coach di riferimento del cliente che chiede, per "Chiedi alla coach" (V-03). */
-export async function getMyCoachContact(): Promise<{
-  firstName: string;
-  name: string;
-  phone: string | null;
-} | null> {
-  const coach = await clientsRepository.getMyCoachContact();
-  if (!coach) return null;
-  return {
-    firstName: coach.firstName,
-    name: fullName(coach.firstName, coach.lastName),
-    phone: coach.phone,
-  };
 }

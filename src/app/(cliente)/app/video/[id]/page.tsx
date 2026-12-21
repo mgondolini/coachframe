@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { EmptyState } from "@/components/empty-state";
+import { TopicBadge } from "@/components/topic-badge";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { askCoachLinks } from "@/features/cliente/videos/ask-coach";
 import { AskCoachLink, OpenModuleCard } from "@/features/cliente/videos/module-card";
@@ -25,25 +26,26 @@ export async function generateMetadata(): Promise<Metadata> {
 const TO_WATCH = "da-guardare";
 
 async function ModuleView({ params, searchParams }: PageProps<"/app/video/[id]">) {
-  await requireUser(["client"]);
+  const user = await requireUser(["client"]);
   const [{ id }, { filtro }] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
   const [page, t] = await Promise.all([getClientModule(id), getTranslations("videos.client")]);
   if (!page) notFound();
 
   if (page.kind === "locked") {
-    const askHref = await askCoachLinks();
+    const askHref = await askCoachLinks(user);
     return (
       <div className="flex flex-col gap-6">
         <VideoBreadcrumb items={[{ label: page.title }]} />
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {page.title}
         </h1>
+        {page.topic ? <TopicBadge name={page.topic.name} color={page.topic.color} /> : null}
         <EmptyState
           icon={Lock}
           title={t("notIncluded")}
           description={page.description || undefined}
-          action={<AskCoachLink href={askHref(page.title)} />}
+          action={<AskCoachLink href={askHref(page.title, page.topic?.id ?? null)} />}
         />
       </div>
     );
@@ -81,6 +83,7 @@ async function ModuleView({ params, searchParams }: PageProps<"/app/video/[id]">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {page.title}
         </h1>
+        {page.topic ? <TopicBadge name={page.topic.name} color={page.topic.color} /> : null}
         {page.description ? (
           <p className="max-w-2xl text-base text-muted-foreground">{page.description}</p>
         ) : null}

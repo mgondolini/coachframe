@@ -53,8 +53,14 @@ function NavLinkView({ item, variant = "sidebar", active }: NavLinkProps & { act
           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
       )}
     >
-      {item.icon}
+      <span className="relative flex">
+        {item.icon}
+        {item.badge && variant === "bottom" ? (
+          <span className="absolute -top-2 left-3">{item.badge}</span>
+        ) : null}
+      </span>
       <span className={cn(variant === "bottom" && "truncate")}>{item.label}</span>
+      {item.badge && variant === "sidebar" ? <span className="ml-auto">{item.badge}</span> : null}
     </Link>
   );
 }

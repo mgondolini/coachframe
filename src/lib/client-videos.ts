@@ -37,15 +37,19 @@ export type Counts = { videos: number; newVideos: number; seen: number };
 
 export type LibrarySubmodule = { id: string; title: string; description: string } & Counts;
 
+/** Tema del modulo principale, che vale anche per i suoi sottomoduli e video. */
+export type LibraryTopic = { id: string; name: string; color: string };
+
 export type LibraryModule =
   | ({
       open: true;
       id: string;
       title: string;
       description: string;
+      topic: LibraryTopic | null;
       children: LibrarySubmodule[];
     } & Counts)
-  | { open: false; id: string; title: string; description: string };
+  | { open: false; id: string; title: string; description: string; topic: LibraryTopic | null };
 
 export type Library = {
   modules: LibraryModule[];
@@ -88,8 +92,11 @@ export function buildLibrary(input: {
   const all: VideoItem[] = [];
   const modules = tree.map((root): LibraryModule => {
     const open = root.alwaysIncluded || unlocked.has(root.id);
+    const topic = root.topic
+      ? { id: root.topic.id, name: root.topic.name, color: root.topic.color }
+      : null;
     if (!open) {
-      return { open: false, id: root.id, title: root.title, description: root.description };
+      return { open: false, id: root.id, title: root.title, description: root.description, topic };
     }
     const item = (video: LibraryVideo, sub: { title: string } | null): VideoItem => {
       const view = views.get(video.id);
@@ -123,6 +130,7 @@ export function buildLibrary(input: {
       id: root.id,
       title: root.title,
       description: root.description,
+      topic,
       children: children.map((child) => child.submodule),
       ...countOf(moduleVideos),
     };

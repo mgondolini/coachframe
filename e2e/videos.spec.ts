@@ -134,14 +134,25 @@ test("una coach crea due moduli con un sottomodulo, aggiunge tre video e ne modi
   // Il sottomodulo ha due video: uno pubblicato, uno in bozza.
   await openModule(page, names.recipes);
   const rows = page.getByRole("row");
-  await expect(rows.filter({ hasText: "Colazione proteica" })).toContainText("Pubblicato");
+  // Solo le bozze hanno l'etichetta; ogni riga porta al video su YouTube.
+  await expect(rows.filter({ hasText: "Colazione proteica" })).not.toContainText("Bozza");
   await expect(rows.filter({ hasText: "Overnight oats" })).toContainText("Bozza");
+  const youtube = rows
+    .filter({ hasText: "Colazione proteica" })
+    .getByRole("link", { name: "youtu.be/dQw4w9WgXcQ (apre YouTube in una nuova scheda)" });
+  await expect(youtube).toHaveAttribute("href", "https://youtu.be/dQw4w9WgXcQ");
+  await expect(youtube).toHaveAttribute("target", "_blank");
+  await expect(page.getByText("Visibile a: chi ha sbloccato")).toBeVisible();
   await expect(rows.filter({ hasText: "Colazione proteica" }).locator("img")).toHaveAttribute(
     "src",
     "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
   );
-  await expect(page.getByRole("link", { name: new RegExp(names.recipes) })).toContainText("2");
-  await expect(page.getByRole("link", { name: new RegExp(names.training) })).toContainText("1");
+  await expect(page.getByRole("link", { name: new RegExp(names.recipes) })).toContainText(
+    "2 video",
+  );
+  await expect(page.getByRole("link", { name: new RegExp(names.training) })).toContainText(
+    "1 video",
+  );
 
   // Un clic sul titolo apre la stessa modale, già verificata: si cambiano titolo e nota.
   await page.getByRole("button", { name: "Colazione proteica", exact: true }).click();
@@ -163,7 +174,7 @@ test("una coach crea due moduli con un sottomodulo, aggiunge tre video e ne modi
   await edit.getByRole("button", { name: "Salva modifiche" }).click();
   await expect(edit).toBeHidden();
   await expect(page.getByText("Modifiche a «Colazione proteica veloce» salvate.")).toBeVisible();
-  await expect(rows.filter({ hasText: "Colazione proteica veloce" })).toContainText("Pubblicato");
+  await expect(rows.filter({ hasText: "Colazione proteica veloce" })).not.toContainText("Bozza");
 
   // Riaperta da "Modifica": la nota formattata è stata salvata.
   await page.getByRole("button", { name: "Modifica Colazione proteica veloce" }).click();
@@ -213,7 +224,7 @@ test("la modale spiega i link non validi, privati o rimossi e chiede conferma pr
   await expect(dialog).toBeHidden();
 });
 
-test("un video si elimina dalla modale, dopo una conferma", async ({ page }) => {
+test("un video si elimina dalla modale o dalla riga, dopo una conferma", async ({ page }) => {
   await login(page, E2E_USERS.coach.email);
   await expect(page).toHaveURL(/\/admin\/clienti$/);
   await page.goto("/admin/video");
@@ -227,6 +238,15 @@ test("un video si elimina dalla modale, dopo una conferma", async ({ page }) => 
   await expect(edit).toBeHidden();
   await expect(page.getByText("«Riscaldamento» eliminato.")).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "Riscaldamento" })).toHaveCount(0);
+
+  // Dal cestino della riga: stessa conferma, senza aprire la modale.
+  await openModule(page, names.recipes);
+  await page.getByRole("button", { name: "Elimina Overnight oats" }).click();
+  const rowConfirm = page.getByRole("dialog", { name: "Eliminare il video?" });
+  await expect(rowConfirm).toContainText("«Overnight oats»");
+  await rowConfirm.getByRole("button", { name: "Elimina video" }).click();
+  await expect(page.getByText("«Overnight oats» eliminato.")).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "Overnight oats" })).toHaveCount(0);
 });
 
 test("un modulo con contenuti non si elimina; uno vuoto sì; l'ordine si cambia da tastiera", async ({
@@ -243,7 +263,7 @@ test("un modulo con contenuti non si elimina; uno vuoto sì; l'ordine si cambia 
   // Trascinamento da tastiera: il modulo Allenamento sale di una posizione.
   const tree = page.getByRole("navigation", { name: "Moduli" });
   const rootTitles = async () =>
-    (await tree.locator(":scope > ul > li > div a > span:first-child").allInnerTexts()).map(
+    (await tree.locator(':scope > ul > li > div a [data-slot="module-title"]').allInnerTexts()).map(
       (text) => text.trim(),
     );
   const before = await rootTitles();

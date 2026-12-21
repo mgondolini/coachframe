@@ -27,6 +27,8 @@ function moduleFailure(reason: Failure["reason"]) {
       return fail("videos.errors.tooDeep");
     case "stale":
       return fail("videos.errors.reorderStale");
+    case "topic_unavailable":
+      return fail("videos.errors.topicUnavailable");
     default:
       return fail("videos.errors.notAllowed");
   }

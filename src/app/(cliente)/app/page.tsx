@@ -3,11 +3,15 @@ import { Suspense } from "react";
 
 import { PageSkeleton } from "@/components/page-skeleton";
 import { UserAvatar } from "@/components/user-avatar";
+import { HomeCoachMessage } from "@/features/chat/home-coach-message";
+import { HomeBoard } from "@/features/cliente/home-board";
 import { HomeVideos } from "@/features/cliente/videos/home-videos";
 import { requireUser } from "@/server/services/auth.service";
+import { getHomeCoachMessage } from "@/server/services/chat.service";
 import { getAvatarUrl } from "@/server/services/profile.service";
 import { getAppName } from "@/server/services/settings.service";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { getHomePosts } from "@/server/services/posts.service";
 import { getClientHomeVideos } from "@/server/services/videos.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,10 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Welcome() {
   const user = await requireUser(["client"]);
-  const [appName, avatarUrl, videos, t, format] = await Promise.all([
+  const [appName, avatarUrl, coachMessage, videos, posts, t, format] = await Promise.all([
     getAppName(),
     getAvatarUrl(user),
+    getHomeCoachMessage(user),
     getClientHomeVideos(),
+    getHomePosts(user),
     getTranslations("home.client"),
     getFormatter(),
   ]);
@@ -47,7 +53,9 @@ async function Welcome() {
           </p>
         </div>
       </header>
+      <HomeCoachMessage initial={coachMessage} />
       <HomeVideos {...videos} />
+      <HomeBoard posts={posts} />
     </div>
   );
 }

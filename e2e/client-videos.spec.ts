@@ -19,7 +19,6 @@ const names = {
   secret: `Segreto ${run} riservato`,
 };
 const SECRET_YOUTUBE_ID = `S3cr${run}xy`.slice(0, 11);
-const COACH_PHONE = "+393471234567";
 const ids = { open: "", sub: "", locked: "", first: "", second: "", secret: "", admin: "" };
 
 const url = () => process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:55321";
@@ -98,21 +97,15 @@ test.beforeAll(async () => {
 
   const { data: client } = await supabase
     .from("clients")
-    .select("id, coach_id")
+    .select("id, coaches:client_coaches (coach_id)")
     .eq("phone", E2E_ACTIVE_CLIENTS.watcher)
     .single()
     .throwOnError();
-  ids.admin = client.coach_id;
+  ids.admin = client.coaches[0]!.coach_id;
   await supabase
     .from("module_access")
     .insert({ client_id: client.id, module_id: ids.open })
     .throwOnError();
-  // La coach di riferimento ha un cellulare: "Chiedi alla coach" apre WhatsApp.
-  await supabase.from("profiles").update({ phone: COACH_PHONE }).eq("id", ids.admin).throwOnError();
-});
-
-test.afterAll(async () => {
-  await db().from("profiles").update({ phone: null }).eq("id", ids.admin);
 });
 
 /** Raccoglie il testo di tutte le risposte del server mentre si naviga. */
@@ -151,8 +144,9 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
   await expect(openCard).toContainText("0 di 2 visti");
   const lockedCard = modules.getByRole("listitem").filter({ hasText: names.locked });
   await expect(lockedCard).toContainText("Non incluso nel tuo percorso");
-  const ask = lockedCard.getByRole("link", { name: /Chiedi alla coach come sbloccarlo/ });
-  await expect(ask).toHaveAttribute("href", /^https:\/\/wa\.me\/393471234567\?text=/);
+  const ask = lockedCard.getByRole("link", { name: /Chiedi come sbloccarlo/ });
+  // Un solo coach di riferimento: il link apre la sua chat (V-03).
+  await expect(ask).toHaveAttribute("href", new RegExp(`^/app/chat/coach\\?.*coach=${ids.admin}`));
   await expect(page.getByRole("region", { name: "Ultimo aggiunto" })).toBeVisible();
 
   // Modulo con sottomoduli come card, poi il sottomodulo con i video e il filtro (V-02).

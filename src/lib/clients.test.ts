@@ -17,15 +17,16 @@ const clients = [
   {
     fullName: "Giulia Rossi",
     email: "giulia@esempio.it",
-    coachId: COACH_A,
+    // Due coach: uno per Marketing, uno per Vendite.
+    coachIds: [COACH_A, COACH_B],
     journey: "in_progress",
   },
-  { fullName: "Èlena Galli", email: "elena@esempio.it", coachId: COACH_B, journey: "paused" },
-  { fullName: "Paolo Neri", email: null, coachId: COACH_A, journey: "awaiting" },
+  { fullName: "Èlena Galli", email: "elena@esempio.it", coachIds: [COACH_B], journey: "paused" },
+  { fullName: "Paolo Neri", email: null, coachIds: [COACH_A], journey: "awaiting" },
   {
     fullName: "Chiara Moretti",
     email: "chiara@esempio.it",
-    coachId: COACH_B,
+    coachIds: [],
     journey: "completed",
   },
 ] as const;
@@ -35,13 +36,25 @@ describe("filtri dell'elenco clienti", () => {
     expect(parseClientFilters({ stato: "in-pausa", coach: COACH_A, q: "  giulia " })).toEqual({
       journey: "paused",
       coachId: COACH_A,
+      mine: false,
       query: "giulia",
     });
     expect(parseClientFilters({ stato: "boh", coach: "admin", q: undefined })).toEqual({
       journey: null,
       coachId: null,
+      mine: false,
       query: "",
     });
+    expect(parseClientFilters({ coach: "miei" })).toMatchObject({ coachId: null, mine: true });
+  });
+
+  it("il filtro per coach trova i clienti in cui è di riferimento per almeno un tema", () => {
+    const names = (coachId: string) =>
+      filterClients([...clients], { journey: null, coachId, query: "" }).rows.map(
+        (client) => client.fullName,
+      );
+    expect(names(COACH_A)).toEqual(["Giulia Rossi", "Paolo Neri"]);
+    expect(names(COACH_B)).toEqual(["Giulia Rossi", "Èlena Galli"]);
   });
 
   it("conta per stato dopo coach e ricerca, poi filtra per stato", () => {

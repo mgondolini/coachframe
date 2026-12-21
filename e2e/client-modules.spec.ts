@@ -30,14 +30,6 @@ function db() {
 
 test.beforeAll(async () => {
   const supabase = db();
-  const admin = (
-    await supabase
-      .from("profiles")
-      .select("id")
-      .eq("email", E2E_USERS.admin.email)
-      .single()
-      .throwOnError()
-  ).data;
   const client = (
     await supabase
       .from("clients")
@@ -45,7 +37,6 @@ test.beforeAll(async () => {
         first_name: names.client.first,
         last_name: names.client.last,
         phone: `${E2E_PHONE_PREFIX}${randomInt(1_000_000, 9_999_999)}`,
-        coach_id: admin.id,
       })
       .select("id")
       .single()

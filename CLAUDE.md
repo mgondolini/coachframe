@@ -2,7 +2,7 @@
 
 ## Prodotto
 Web app in italiano, usata soprattutto da desktop, per seguire online i clienti di un percorso di coaching di marketing e vendite.
-Ruoli: admin (titolare, fa anche la coach), coach, cliente. All’inizio 2 coach con clienti condivisi: tutte le coach vedono e gestiscono tutti i clienti; ogni cliente ha una coach di riferimento scelta dall’admin.
+Ruoli: admin (titolare, fa anche da coach), coach, cliente. I clienti sono condivisi: tutto il team vede e gestisce tutti i clienti; ogni cliente ha uno o più coach di riferimento, uno per tema (i temi della bacheca), scelti dall’admin.
 Documento dei requisiti: https://claude.ai/artifact/4T8sMotMDXPSri9ZJb4BDv
 Mockup: https://claude.ai/artifact/ADnJj8ez9vETXCBcxJ2S8w
 In caso di dubbio vale il documento dei requisiti; i codici (ST-01, A-05, B-03…) si riferiscono a quello.
@@ -40,6 +40,7 @@ Un middleware rinnova la sessione e manda ogni utente all’area del suo ruolo.
 - Nuova chiave: aggiungila in messages/it.json. Il typecheck blocca le chiavi inesistenti, src/i18n/messages.test.ts quelle inutilizzate.
 - Email di Supabase: testi nell'area emails, poi npm run emails:build.
 - Nuova lingua: copia di it.json in messages/<lingua>.json, lingua in LOCALES (src/i18n/config.ts) e scelta della lingua in src/i18n/request.ts.
+- I coach possono essere uomini o donne. Nei testi niente articoli, aggettivi o participi che diano un genere a un coach; preferisci forme senza articolo (Coach di riferimento, Scrivi a Sara, Chiedi come sbloccarlo, Invita coach). Gli stati si riferiscono all’account (Account attivo, Account disattivato).
 - Non si traducono i contenuti scritti dagli utenti o salvati nel database (titoli dei moduli, post, messaggi).
 
 ## Design system “Feed”

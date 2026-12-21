@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MY_CLIENTS_PARAM } from "@/lib/clients";
 import type { StaffOption } from "@/server/services/clients.service";
 import { useTranslations } from "next-intl";
 
@@ -67,6 +68,7 @@ export function ClientFilters({ coaches }: { coaches: StaffOption[] }) {
           onChange={(event) => update("coach", event.target.value)}
         >
           <option value="">{t("allCoaches")}</option>
+          <option value={MY_CLIENTS_PARAM}>{t("myClients")}</option>
           {coaches.map((coach) => (
             <option key={coach.id} value={coach.id}>
               {coach.name || tc("unnamed")}

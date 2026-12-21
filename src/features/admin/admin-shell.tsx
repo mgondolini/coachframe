@@ -15,6 +15,8 @@ type AdminShellProps = {
   account?: ReactNode;
   /** Menu dell'account compatto, nella barra in alto su schermi piccoli. */
   accountCompact?: ReactNode;
+  /** Campanella delle notifiche: accanto al nome dell'app e nella barra in alto. */
+  notifications?: ReactNode;
   children: ReactNode;
 };
 
@@ -27,6 +29,7 @@ export function AdminShell({
   adminItems,
   account,
   accountCompact,
+  notifications,
   children,
 }: AdminShellProps) {
   const t = useTranslations("nav");
@@ -34,9 +37,12 @@ export function AdminShell({
     <div className="flex min-h-dvh flex-1">
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 md:flex">
-        <Suspense fallback={<BrandSkeleton />}>
-          <Brand href={ROLE_HOME.admin} />
-        </Suspense>
+        <div className="flex items-center justify-between gap-2">
+          <Suspense fallback={<BrandSkeleton />}>
+            <Brand href={ROLE_HOME.admin} />
+          </Suspense>
+          {notifications}
+        </div>
         <RoleNav items={items} adminItems={adminItems} variant="sidebar" label={t("mainMenu")} />
         {account ? <div className="mt-auto border-t pt-4">{account}</div> : null}
       </aside>
@@ -47,6 +53,7 @@ export function AdminShell({
             <Brand href={ROLE_HOME.admin} />
           </Suspense>
           <div className="flex items-center gap-2">
+            {notifications}
             <RoleNav items={items} adminItems={adminItems} variant="mobile" label={t("mainMenu")} />
             {accountCompact}
           </div>

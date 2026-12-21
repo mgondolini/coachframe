@@ -15,6 +15,8 @@ export const moduleSchema = z.object({
     .trim()
     .max(MODULE_DESCRIPTION_MAX_LENGTH, errorKey("validation.moduleDescriptionTooLong")),
   alwaysIncluded: z.boolean(),
+  /** Tema del modulo principale, facoltativo. */
+  topicId: z.uuid().nullable(),
 });
 export type ModuleInput = z.input<typeof moduleSchema>;
 export type ModuleOutput = z.output<typeof moduleSchema>;

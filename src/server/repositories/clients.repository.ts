@@ -6,6 +6,27 @@ import type { Database } from "@/types/database";
 
 type StoredStatus = Database["public"]["Enums"]["client_account_status"];
 
+/** Coach di riferimento per tema, come arriva dal database (ST-05). */
+export type ClientCoachRow = {
+  created_at: string;
+  topic: { id: string; name: string; color: string; position: number } | null;
+  coach: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    role: Database["public"]["Enums"]["user_role"];
+    avatar_path: string | null;
+  } | null;
+};
+
+const COACH_COLUMNS = `
+  coaches:client_coaches (
+    created_at,
+    topic:topics (id, name, color, position),
+    coach:profiles!client_coaches_coach_id_fkey (id, first_name, last_name, role, avatar_path)
+  )
+`;
+
 /** Riga dell'elenco clienti, letta con i permessi dello staff (RLS). */
 export type ClientListRow = {
   id: string;
@@ -17,8 +38,7 @@ export type ClientListRow = {
   phase: Database["public"]["Enums"]["client_phase"] | null;
   activated_at: string | null;
   created_at: string;
-  coach_id: string;
-  coach: { id: string; first_name: string; last_name: string; avatar_path: string | null } | null;
+  coaches: ClientCoachRow[];
   profile: { email: string; avatar_path: string | null } | null;
   invites: { sent_at: string; expires_at: string; used_at: string | null }[];
 };
@@ -26,8 +46,7 @@ export type ClientListRow = {
 // Colonne esplicite: internal_note non è leggibile dalla tabella (si legge da clients_staff).
 const LIST_COLUMNS = `
   id, first_name, last_name, phone, email, account_status, phase, activated_at, created_at,
-  coach_id,
-  coach:profiles!clients_coach_id_fkey (id, first_name, last_name, avatar_path),
+  ${COACH_COLUMNS},
   profile:profiles!clients_user_id_fkey (email, avatar_path),
   invites:client_invites (sent_at, expires_at, used_at)
 `;
@@ -66,7 +85,7 @@ export type CreateClientResult =
   { ok: true; id: string } | { ok: false; reason: "phone_taken" | "email_taken" | "not_allowed" };
 
 /**
- * Crea il cliente con chi lo crea come coach di riferimento, l'evento "created" e, se c'è il
+ * Crea il cliente con chi lo crea come coach di riferimento per i temi che segue, l'evento "created" e, se c'è il
  * token, l'invito con l'evento "invite_sent": tutto nella stessa transazione (create_client).
  */
 export async function createClient(input: {
@@ -151,14 +170,7 @@ export type ClientDetailRow = {
   phase_stopped_at: string | null;
   activated_at: string | null;
   created_at: string;
-  coach_id: string;
-  coach: {
-    id: string;
-    first_name: string;
-    last_name: string;
-    role: Database["public"]["Enums"]["user_role"];
-    avatar_path: string | null;
-  } | null;
+  coaches: ClientCoachRow[];
   profile: { email: string; avatar_path: string | null; last_seen_at: string | null } | null;
   invites: {
     sent_at: string;
@@ -170,8 +182,8 @@ export type ClientDetailRow = {
 
 const DETAIL_COLUMNS = `
   id, user_id, first_name, last_name, phone, email, birth_date, account_status, phase,
-  phase_stopped_at, activated_at, created_at, coach_id,
-  coach:profiles!clients_coach_id_fkey (id, first_name, last_name, role, avatar_path),
+  phase_stopped_at, activated_at, created_at,
+  ${COACH_COLUMNS},
   profile:profiles!clients_user_id_fkey (email, avatar_path, last_seen_at),
   invites:client_invites (sent_at, expires_at, used_at, revoked_at)
 `;
@@ -221,21 +233,6 @@ export async function listClientEvents(clientId: string): Promise<ClientEventRow
     .limit(100);
   if (error) throw new Error(`Lettura dello storico non riuscita: ${error.message}`);
   return data as unknown as ClientEventRow[];
-}
-
-/** Ultimo cambio di coach: da quando la coach attuale è quella di riferimento. */
-export async function getLastCoachChange(clientId: string): Promise<string | null> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("client_events")
-    .select("created_at")
-    .eq("client_id", clientId)
-    .eq("type", "coach_changed")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error(`Lettura dello storico non riuscita: ${error.message}`);
-  return data?.created_at ?? null;
 }
 
 export type ClientUpdateFailure = {
@@ -298,18 +295,6 @@ export async function updateClientNote(
   return error ? updateError(error, "Salvataggio della nota") : { ok: true };
 }
 
-export async function changeClientCoach(
-  clientId: string,
-  coachId: string,
-): Promise<ClientUpdateResult> {
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("change_client_coach", {
-    p_client_id: clientId,
-    p_coach_id: coachId,
-  });
-  return error ? updateError(error, "Cambio della coach") : { ok: true };
-}
-
 export async function setClientPhase(
   clientId: string,
   phase: Database["public"]["Enums"]["client_phase"],
@@ -350,17 +335,4 @@ export async function restoreClientEmail(clientId: string, email: string | null)
   const supabase = createSupabaseAdminClient();
   const { error } = await supabase.from("clients").update({ email }).eq("id", clientId);
   if (error) throw new Error(`Ripristino dell'email non riuscito: ${error.message}`);
-}
-
-/** Coach di riferimento del cliente che chiede: nome e cellulare (V-03). */
-export async function getMyCoachContact(): Promise<{
-  firstName: string;
-  lastName: string;
-  phone: string | null;
-} | null> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("my_coach_contact");
-  if (error) throw new Error(`Lettura della coach non riuscita: ${error.message}`);
-  const row = data?.[0];
-  return row ? { firstName: row.first_name, lastName: row.last_name, phone: row.phone } : null;
 }

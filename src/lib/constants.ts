@@ -29,6 +29,13 @@ export const ROLE_HOME: Record<Role, string> = {
   client: "/app",
 };
 
+/** Inizio degli indirizzi di ogni area: i link delle notifiche si completano da qui. */
+export const ROLE_AREA: Record<Role, string> = {
+  admin: "/admin",
+  coach: "/admin",
+  client: "/app",
+};
+
 export const ACCOUNT_STATUSES = ["active", "disabled"] as const;
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
@@ -82,3 +89,53 @@ export const VIDEO_STATUS_VALUES = ["published", "draft"] as const;
 export type VideoStatus = (typeof VIDEO_STATUS_VALUES)[number];
 export const VIDEO_TITLE_MAX_LENGTH = 120;
 export const VIDEO_NOTE_MAX_LENGTH = 1000;
+
+/** Palette dei temi (A-12): sei colori chiari, tutti con testo scuro sopra. */
+export const TOPIC_COLORS = ["wisteria", "peach", "aqua", "butter", "sky", "rose"] as const;
+export type TopicColor = (typeof TOPIC_COLORS)[number];
+export const TOPIC_NAME_MAX_LENGTH = 30;
+
+/** Bacheca (B-01, B-03): lunghezza del post, temi per post e post caricati alla volta. */
+export const POST_MAX_LENGTH = 2000;
+export const POST_TOPICS_MAX = 3;
+export const FEED_PAGE_SIZE = 10;
+
+/** Commenti, menzioni e notifiche (B-04, B-05, NT-03). */
+export const COMMENT_MAX_LENGTH = 2000;
+export const MENTIONS_MAX = 10;
+/** Commenti visibili sotto ogni post nell'elenco: gli altri con "Mostra tutti i commenti". */
+export const COMMENTS_PREVIEW = 2;
+export const NOTIFICATION_TYPES = [
+  "mention",
+  "post_comment",
+  "chat_message",
+  "chat_report",
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+export const NOTIFICATIONS_LIST_SIZE = 20;
+
+/** Chat (C-01…C-05): tipi di conversazione, messaggi, allegati e blocchi caricati. */
+export const CONVERSATION_TYPES = ["coach", "direct", "group", "announcements"] as const;
+export type ConversationType = (typeof CONVERSATION_TYPES)[number];
+export const GROUP_CONVERSATION_TYPES = ["group", "announcements"] as const;
+export type GroupConversationType = (typeof GROUP_CONVERSATION_TYPES)[number];
+/** Perché una chat è in sola lettura: lo calcola il database. */
+export const CHAT_READ_ONLY_REASONS = [
+  "announcements",
+  "former_coach",
+  "stopped",
+  "no_peer",
+] as const;
+export type ChatReadOnlyReason = (typeof CHAT_READ_ONLY_REASONS)[number];
+export const MESSAGE_MAX_LENGTH = 2000;
+export const CHAT_TITLE_MAX_LENGTH = 80;
+export const CHAT_PAGE_SIZE = 30;
+/** Motivo facoltativo della segnalazione di una chat (C-06). */
+export const CHAT_REPORT_REASON_MAX_LENGTH = 500;
+/** "Sta scrivendo": quanto resta visibile dopo l'ultimo tasto, e ogni quanto si ripete. */
+export const CHAT_TYPING_TIMEOUT_MS = 4000;
+export const CHAT_TYPING_THROTTLE_MS = 2000;
+export const CHAT_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+export const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+export const CHAT_ATTACHMENT_TYPES = [...CHAT_IMAGE_TYPES, "application/pdf"] as const;
+export type ChatAttachmentType = (typeof CHAT_ATTACHMENT_TYPES)[number];

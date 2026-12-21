@@ -1,7 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 
 import { login } from "./helpers";
 import { E2E_INVITE_EMAIL_DOMAIN, E2E_PASSWORD, E2E_USERS } from "./users";
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:55321";
+const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 async function loginAsAdmin(page: Page) {
   await login(page, E2E_USERS.admin.email);
@@ -37,8 +41,8 @@ test("elenco: filtri per stato con conteggio e per coach", async ({ page }) => {
   await expect(page.getByRole("row").filter({ hasText: E2E_USERS.detail.email })).toBeVisible();
   await expect(page.getByRole("cell", { name: "In attesa di attivazione" })).toHaveCount(0);
 
-  // La coach dei test non segue nessun cliente.
-  await page.getByLabel("Coach", { exact: true }).selectOption({ label: "Cora Test" });
+  // Bice è di riferimento solo per un cliente in attesa: nessuno "In percorso".
+  await page.getByLabel("Coach", { exact: true }).selectOption({ label: "Bice Test" });
   await expect(page).toHaveURL(/coach=/);
   await expect(page.getByRole("heading", { name: "Nessun cliente trovato" })).toBeVisible();
   await page.getByRole("link", { name: "Azzera i filtri" }).click();
@@ -132,35 +136,79 @@ test("disattiva account: il cliente non entra più, poi si riattiva", async ({ p
   await clientContext.close();
 });
 
-test("solo l'admin cambia la coach di riferimento", async ({ page, browser }) => {
+test("coach di riferimento per tema: solo l'admin li cambia, il filtro li trova tutti", async ({
+  page,
+  browser,
+}) => {
   const { email, firstName } = E2E_USERS.toggle;
+  const fullName = `${firstName} Test`;
 
-  // La coach vede la scheda ma non il cambio coach.
+  // Un coach non admin vede le righe per tema ma non le cambia, nemmeno dal database.
   const coachContext = await browser.newContext();
   const coachPage = await coachContext.newPage();
   await login(coachPage, E2E_USERS.coach.email);
   await expect(coachPage).toHaveURL(/\/admin\/clienti$/);
-  await openClient(coachPage, email, `${firstName} Test`);
+  await openClient(coachPage, email, fullName);
   const coachCard = coachPage.getByRole("region", { name: "Coach di riferimento" });
-  await expect(coachCard.getByText("Ada Test")).toBeVisible();
-  await expect(coachCard.getByLabel("Cambia coach")).toHaveCount(0);
+  await expect(coachCard.getByRole("listitem")).toHaveCount(2);
+  await expect(coachCard.getByRole("button", { name: /Cambia|Togli|Aggiungi tema/ })).toHaveCount(
+    0,
+  );
   await expect(
-    coachCard.getByText("La coach di riferimento la cambia solo l'admin."),
+    coachCard.getByText("Solo l'admin sceglie coach di riferimento per ogni tema."),
   ).toBeVisible();
   await coachContext.close();
 
-  // L'admin la cambia, e il cambio va nello storico.
+  const anon = createClient(SUPABASE_URL, PUBLISHABLE_KEY, { auth: { persistSession: false } });
+  await anon.auth.signInWithPassword({ email: E2E_USERS.coach.email, password: E2E_PASSWORD });
+  const { data: target } = await anon.from("clients").select("id").eq("email", email).single();
+  const { data: topic } = await anon.from("topics").select("id").eq("name", "Vendite").single();
+  const { data: me } = await anon.auth.getUser();
+  const { error } = await anon.rpc("set_client_coach", {
+    p_client_id: target!.id,
+    p_topic_id: topic!.id,
+    p_coach_id: me.user!.id,
+  });
+  expect(error?.code).toBe("42501");
+
+  // L'admin: Marketing resta ad Ada, Vendite passa a Cora. Due righe e due voci nello storico.
   await loginAsAdmin(page);
-  await openClient(page, email, `${firstName} Test`);
+  await openClient(page, email, fullName);
   const card = page.getByRole("region", { name: "Coach di riferimento" });
-  await card.getByLabel("Cambia coach").selectOption({ label: "Cora Test" });
+  await card.getByRole("button", { name: "Cambia coach per Vendite" }).click();
+  await card.getByLabel("Coach di riferimento per Vendite").selectOption({ label: "Cora Test" });
   await card.getByRole("button", { name: "Salva" }).click();
-  await expect(card.getByText(/^Coach · dal /)).toBeVisible();
-  await expect(
-    page
-      .getByRole("region", { name: "Storico del percorso" })
-      .getByText("Coach di riferimento: Cora Test"),
-  ).toBeVisible();
+  await expect(page.getByText("Coach di riferimento per Vendite: Cora Test.")).toBeVisible();
+  const rows = card.getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "Marketing" })).toContainText("Ada Test");
+  await expect(rows.filter({ hasText: "Vendite" })).toContainText("Cora Test");
+  const history = page.getByRole("region", { name: "Storico del percorso" });
+  await expect(history.getByText("Coach di riferimento per Vendite: Cora Test")).toBeVisible();
+
+  // Tolto Marketing, "Aggiungi tema" lo propone di nuovo con chi lo segue (Ada).
+  await card.getByRole("button", { name: "Togli coach per Marketing" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Togli" }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(history.getByText("Coach di riferimento per Marketing: nessuno")).toBeVisible();
+  await card.getByRole("button", { name: "Aggiungi tema" }).click();
+  await expect(card.getByLabel("Tema").locator("option:checked")).toHaveText("Marketing");
+  // Proposto chi segue Marketing; si può scegliere chiunque del team.
+  const coachSelect = card.getByLabel("Coach", { exact: true });
+  await expect(coachSelect.locator("option:checked")).toHaveText(/ · segue Marketing$/);
+  await coachSelect.selectOption({ label: "Ada Test · segue Marketing" });
+  await card.getByRole("button", { name: "Assegna" }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "Marketing" })).toContainText("Ada Test");
+
+  // Il filtro per coach trova il cliente sia con Ada sia con Cora; "I miei clienti" con Ada.
+  for (const coach of ["Cora Test", "Ada Test", "I miei clienti"]) {
+    await page.goto("/admin/clienti");
+    await page.getByLabel("Coach", { exact: true }).selectOption({ label: coach });
+    await expect(page.getByRole("row").filter({ hasText: fullName })).toBeVisible();
+  }
+  await page.getByLabel("Coach", { exact: true }).selectOption({ label: "Cora Test" });
+  await expect(page.getByRole("row").filter({ hasText: E2E_USERS.detail.email })).toHaveCount(0);
 });
 
 test("nuovo link a un cliente attivo: sceglie una nuova password ed entra", async ({

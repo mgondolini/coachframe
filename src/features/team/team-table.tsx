@@ -1,27 +1,38 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { TopicBadge } from "@/components/topic-badge";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/user-avatar";
+import type { Topic } from "@/server/services/coaches.service";
 import type { TeamInvite, TeamMember } from "@/server/services/team.service";
 
+import { CoachTopicsDialog } from "./coach-topics-dialog";
 import { StaffInviteActions } from "./staff-invite-actions";
 import { StaffStatusAction } from "./staff-status-action";
 
 const CELL = "px-4 py-3";
 
 /**
- * Elenco del team (A-13): persona, ruolo, clienti di cui è coach di riferimento, stato e
- * azioni. In fondo gli inviti ancora aperti.
+ * Elenco del team (A-13): persona, ruolo, clienti di cui è coach di riferimento, temi
+ * seguiti, stato dell'account e azioni. In fondo gli inviti ancora aperti.
  */
-export function TeamTable({ members, invites }: { members: TeamMember[]; invites: TeamInvite[] }) {
+export function TeamTable({
+  members,
+  invites,
+  topics,
+}: {
+  members: TeamMember[];
+  invites: TeamInvite[];
+  topics: Topic[];
+}) {
   const t = useTranslations("team.table");
   const tRoles = useTranslations("team.invite.roleOptions");
   const format = useFormatter();
 
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
-      <table className="w-full min-w-[820px] text-left text-base">
+      <table className="w-full min-w-[1000px] text-left text-base">
         <caption className="sr-only">{t("caption")}</caption>
         <thead className="border-b bg-muted text-sm text-muted-foreground">
           <tr>
@@ -33,6 +44,9 @@ export function TeamTable({ members, invites }: { members: TeamMember[]; invites
             </th>
             <th scope="col" className={`${CELL} font-medium`}>
               {t("clients")}
+            </th>
+            <th scope="col" className={`${CELL} font-medium`}>
+              {t("topics")}
             </th>
             <th scope="col" className={`${CELL} font-medium`}>
               {t("status")}
@@ -74,6 +88,29 @@ export function TeamTable({ members, invites }: { members: TeamMember[]; invites
                 )}
               </td>
               <td className={CELL}>
+                <div className="flex flex-col items-start gap-2">
+                  {member.topics.length > 0 ? (
+                    <ul className="flex flex-wrap gap-1.5" aria-label={t("topics")}>
+                      {member.topics.map((topic) => (
+                        <li key={topic.id}>
+                          <TopicBadge name={topic.name} color={topic.color} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span className="text-muted-foreground">{t("noTopics")}</span>
+                  )}
+                  {member.status === "active" ? (
+                    <CoachTopicsDialog
+                      coachId={member.id}
+                      name={member.fullName}
+                      topics={topics}
+                      selected={member.topics.map((topic) => topic.id)}
+                    />
+                  ) : null}
+                </div>
+              </td>
+              <td className={CELL}>
                 {member.status === "disabled" ? (
                   <Badge variant="destructive">{t("statusDisabled")}</Badge>
                 ) : (
@@ -86,7 +123,8 @@ export function TeamTable({ members, invites }: { members: TeamMember[]; invites
                     userId={member.id}
                     name={member.fullName}
                     status={member.status}
-                    clientsCount={member.clientsCount}
+                    referenceClients={member.referenceClients}
+                    canDelete={member.role === "coach"}
                   />
                 )}
               </td>
@@ -110,6 +148,9 @@ export function TeamTable({ members, invites }: { members: TeamMember[]; invites
               <td className={CELL}>{tRoles(invite.role)}</td>
               <td className={CELL}>
                 <span className="text-muted-foreground">{t("noClients")}</span>
+              </td>
+              <td className={CELL}>
+                <span className="text-muted-foreground">{t("noTopics")}</span>
               </td>
               <td className={CELL}>
                 {invite.expired ? (

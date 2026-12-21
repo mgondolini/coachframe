@@ -25,7 +25,7 @@ export default function DevAdminLayoutPage() {
       <EmptyState
         icon={Users}
         title="Nessun cliente ancora"
-        description="Quando inviti il primo cliente, lo trovi qui con la sua fase e la coach di riferimento."
+        description="Quando inviti il primo cliente, lo trovi qui con la sua fase e chi è coach di riferimento."
         action={
           <Button asChild variant="outline">
             <Link href="/dev/ui">Torna al catalogo</Link>

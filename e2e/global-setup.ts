@@ -66,6 +66,8 @@ export default async function globalSetup() {
   for (const { id } of [...(fixed ?? []), ...(invited ?? [])]) {
     await supabase.auth.admin.deleteUser(id);
   }
+  // Temi dei test: i loro post sono già spariti con gli autori.
+  await supabase.from("topics").delete().like("name", `${E2E_MODULE_PREFIX}%`);
 
   execFileSync(
     process.execPath,
@@ -93,6 +95,8 @@ export default async function globalSetup() {
     "emailChange",
     "viewer",
     "watcher",
+    "poster",
+    "pausedReader",
     ...E2E_TEAM_COACHES,
   ] as const;
   const ids: Partial<Record<(typeof keys)[number], string>> = {};
@@ -121,29 +125,53 @@ export default async function globalSetup() {
     .eq("email", E2E_USERS.admin.email)
     .single();
   if (!admin) throw new Error("Admin dei test non trovato.");
+
+  // Coach di riferimento per ogni tema attivo, come dopo la migrazione dei dati.
+  const { data: topics } = await supabase.from("topics").select("id").eq("archived", false);
+  const assignCoach = async (clientId: string, coachId: string) => {
+    const { error } = await supabase.from("client_coaches").insert(
+      (topics ?? []).map((topic) => ({
+        client_id: clientId,
+        topic_id: topic.id,
+        coach_id: coachId,
+      })),
+    );
+    if (error) throw new Error(`Coach di riferimento: ${error.message}`);
+  };
+
   for (const key of Object.keys(E2E_ACTIVE_CLIENTS) as (keyof typeof E2E_ACTIVE_CLIENTS)[]) {
-    const { error } = await supabase.from("clients").insert({
-      user_id: ids[key],
-      first_name: E2E_USERS[key].firstName,
-      last_name: "Test",
-      phone: E2E_ACTIVE_CLIENTS[key],
-      email: E2E_USERS[key].email,
-      account_status: "active",
-      phase: "in_progress",
-      activated_at: new Date().toISOString(),
-      coach_id: admin.id,
-    });
+    const { data: created, error } = await supabase
+      .from("clients")
+      .insert({
+        user_id: ids[key],
+        first_name: E2E_USERS[key].firstName,
+        last_name: "Test",
+        phone: E2E_ACTIVE_CLIENTS[key],
+        email: E2E_USERS[key].email,
+        account_status: "active",
+        phase: "in_progress",
+        activated_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
     if (error) throw new Error(`Cliente ${E2E_USERS[key].email}: ${error.message}`);
+    await assignCoach(created.id, admin.id);
   }
 
+  // Una cliente In pausa da ieri: legge la bacheca solo fino a quella data (S-04).
+  await supabase
+    .from("clients")
+    .update({ phase: "paused", phase_stopped_at: new Date(Date.now() - 86_400_000).toISOString() })
+    .eq("phone", E2E_ACTIVE_CLIENTS.pausedReader);
+
   // Un cliente senza account seguito da busyCoach: non si può disattivare (ST-06).
-  const { error: busyError } = await supabase.from("clients").insert({
-    first_name: "Bruno",
-    last_name: "Test",
-    phone: E2E_BUSY_COACH_CLIENT_PHONE,
-    coach_id: ids.busyCoach,
-  });
+  const { data: busy, error: busyError } = await supabase
+    .from("clients")
+    .insert({ first_name: "Bruno", last_name: "Test", phone: E2E_BUSY_COACH_CLIENT_PHONE })
+    .select("id")
+    .single();
   if (busyError) throw new Error(`Cliente di busyCoach: ${busyError.message}`);
+  await assignCoach(busy.id, ids.busyCoach!);
 
   return startFakeOEmbed();
 }

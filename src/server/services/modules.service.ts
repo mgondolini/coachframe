@@ -5,6 +5,7 @@ import { cache } from "react";
 import { buildClientModules, type ClientModulesOverview } from "@/lib/client-progress";
 import { buildModuleTree, type ModuleNode } from "@/lib/modules";
 import * as modulesRepository from "@/server/repositories/modules.repository";
+import * as topicsRepository from "@/server/repositories/topics.repository";
 import * as videosRepository from "@/server/repositories/videos.repository";
 import type { ModuleOutput } from "@/server/validation/modules.schema";
 
@@ -16,6 +17,16 @@ export const getModuleTree = cache(async (): Promise<ModuleNode[]> => {
   ]);
   return buildModuleTree(rows, counts);
 });
+
+/** Temi attivi, da scegliere per un modulo principale. */
+export async function getModuleTopicChoices(): Promise<
+  { id: string; name: string; color: string }[]
+> {
+  const topics = await topicsRepository.listAllTopics();
+  return topics
+    .filter((topic) => !topic.archived)
+    .map(({ id, name, color }) => ({ id, name, color }));
+}
 
 export type ModuleOutcome<T extends object = object> = modulesRepository.ModuleWriteResult<T>;
 

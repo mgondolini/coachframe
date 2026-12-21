@@ -5,6 +5,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import type { ClientListItem } from "@/server/services/clients.service";
 
 import { ClientJourneyBadge } from "./client-journey-badge";
+import { CoachAvatars } from "./coach-avatars";
 import { ClientStatusBadge } from "./client-status-badge";
 import { SendInviteButton } from "./send-invite-button";
 import { useFormatter, useTranslations } from "next-intl";
@@ -16,7 +17,6 @@ import { isSameRomeDay } from "@/lib/dates";
  */
 export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
   const t = useTranslations("clients.table");
-  const tc = useTranslations("common");
   const format = useFormatter();
 
   function activationNote(client: ClientListItem): string {
@@ -75,14 +75,7 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
                 </div>
               </td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <UserAvatar
-                    name={client.coachName}
-                    imageUrl={client.coachAvatarUrl}
-                    className="size-8"
-                  />
-                  <span>{client.coachName || tc("unnamed")}</span>
-                </div>
+                <CoachAvatars coaches={client.coaches} />
               </td>
               <td className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-1.5">
