@@ -106,7 +106,9 @@ test("tempo reale: notifica senza testo, online, sta scrivendo e Letto", async (
   await expect(coachConversation.getByText(/· online$/)).toBeVisible({ timeout: 15_000 });
 
   // "Sta scrivendo" mentre il coach scrive; poi il messaggio, e la spunta Letto dall'altra parte.
-  await coachConversation.getByLabel("Messaggio").pressSequentially("Perfetto");
+  // Il segnale parte al massimo ogni 2 s (CHAT_TYPING_THROTTLE_MS): scrivendo piano almeno uno
+  // cade fuori dalla finestra aperta dal messaggio precedente.
+  await coachConversation.getByLabel("Messaggio").pressSequentially("Perfetto", { delay: 350 });
   await expect(clientConversation.getByText("Ada sta scrivendo…")).toBeVisible({
     timeout: 15_000,
   });
