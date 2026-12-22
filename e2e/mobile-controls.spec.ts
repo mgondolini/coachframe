@@ -14,15 +14,7 @@ async function box(locator: Locator) {
 
 test.beforeEach(async ({ page }) => {
   await login(page, E2E_USERS.learner.email);
-  await expect(page).toHaveURL(/\/app$/);
-});
-
-test("in Home la card dell'ultimo messaggio non ha campi di testo", async ({ page }) => {
-  await expect(page.getByRole("region", { name: "Ultimo messaggio dai coach" })).toBeVisible();
-  await expect(page.locator("main").getByRole("textbox")).toHaveCount(0);
-  await expect(
-    page.locator('main textarea, main input:not([type="hidden"])').filter({ visible: true }),
-  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
 });
 
 test("in Chat Nuova chat e la ricerca hanno lo stesso riquadro", async ({ page }) => {
@@ -67,7 +59,6 @@ test("la pillola attiva della barra in basso ha la stessa misura in ogni pagina"
   const bar = page.getByRole("navigation", { name: "Menu principale" }).last();
   const pills: { path: string; width: number; height: number; top: number; left: number }[] = [];
   for (const [path, name] of [
-    ["/app", "Home"],
     ["/app/video", "Video"],
     ["/app/bacheca", "Bacheca"],
     ["/app/chat", "Chat"],
@@ -92,5 +83,4 @@ test("la pillola attiva della barra in basso ha la stessa misura in ogni pagina"
   const lefts = pills.map((pill) => pill.left);
   const step = lefts[1]! - lefts[0]!;
   expect(Math.abs(lefts[2]! - lefts[1]! - step)).toBeLessThanOrEqual(1);
-  expect(Math.abs(lefts[3]! - lefts[2]! - step)).toBeLessThanOrEqual(1);
 });

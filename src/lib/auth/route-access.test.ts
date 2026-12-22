@@ -85,9 +85,9 @@ describe("decideRoute: admin e coach", () => {
 });
 
 describe("decideRoute: cliente", () => {
-  it("dalla radice e dal login va in /app", () => {
-    expect(decideRoute("/", "", client)).toEqual({ type: "redirect", to: "/app" });
-    expect(decideRoute("/login", "", client)).toEqual({ type: "redirect", to: "/app" });
+  it("dalla radice e dal login va nella bacheca", () => {
+    expect(decideRoute("/", "", client)).toEqual({ type: "redirect", to: "/app/bacheca" });
+    expect(decideRoute("/login", "", client)).toEqual({ type: "redirect", to: "/app/bacheca" });
   });
 
   it("apre l'area cliente", () => {
@@ -97,7 +97,7 @@ describe("decideRoute: cliente", () => {
   it.each(["/admin", "/admin/", "/admin/clienti", "/admin/team?x=1"])(
     "non apre l'area admin scrivendo l'indirizzo %s",
     (path) => {
-      expect(decideRoute(path, "", client)).toEqual({ type: "redirect", to: "/app" });
+      expect(decideRoute(path, "", client)).toEqual({ type: "redirect", to: "/app/bacheca" });
     },
   );
 
@@ -137,7 +137,7 @@ describe("resolvePostLoginPath", () => {
   it("senza next porta alla home del ruolo", () => {
     expect(resolvePostLoginPath("admin", null)).toBe("/admin/clienti");
     expect(resolvePostLoginPath("coach", undefined)).toBe("/admin/clienti");
-    expect(resolvePostLoginPath("client", "")).toBe("/app");
+    expect(resolvePostLoginPath("client", "")).toBe("/app/bacheca");
   });
 
   it("rispetta next se il ruolo può aprirlo", () => {
@@ -150,7 +150,7 @@ describe("resolvePostLoginPath", () => {
   });
 
   it("ignora next se il ruolo non può aprirlo", () => {
-    expect(resolvePostLoginPath("client", "/admin")).toBe("/app");
+    expect(resolvePostLoginPath("client", "/admin")).toBe("/app/bacheca");
     expect(resolvePostLoginPath("coach", "/app")).toBe("/admin/clienti");
   });
 

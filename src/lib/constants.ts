@@ -26,7 +26,7 @@ export const LOGO_MAX_BYTES = 10 * 1024 * 1024;
 export const ROLE_HOME: Record<Role, string> = {
   admin: "/admin/clienti",
   coach: "/admin/clienti",
-  client: "/app",
+  client: "/app/bacheca",
 };
 
 /** Inizio degli indirizzi di ogni area: i link delle notifiche si completano da qui. */

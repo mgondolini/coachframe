@@ -132,7 +132,7 @@ test("disattiva account: il cliente non entra più, poi si riattiva", async ({ p
   await expect(account.getByText("Attivo", { exact: true })).toBeVisible();
 
   await login(clientPage, email, E2E_PASSWORD);
-  await expect(clientPage).toHaveURL(/\/app$/);
+  await expect(clientPage).toHaveURL(/\/app\/bacheca$/);
   await clientContext.close();
 });
 
@@ -241,8 +241,8 @@ test("nuovo link a un cliente attivo: sceglie una nuova password ed entra", asyn
   await clientPage.getByLabel("Nuova password").fill(newPassword);
   await clientPage.getByLabel("Ripeti la password").fill(newPassword);
   await clientPage.getByRole("button", { name: "Salva ed entra" }).click();
-  await expect(clientPage).toHaveURL(/\/app$/);
-  await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText(`Ciao, ${firstName}!`);
+  await expect(clientPage).toHaveURL(/\/app\/bacheca$/);
+  await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText("Bacheca");
 
   // Il link vale una volta sola.
   await clientPage.goto(link.pathname);
@@ -286,6 +286,6 @@ test("lo staff cambia l'email di un cliente con account: entra con quella nuova"
   await login(clientPage, email);
   await expect(clientPage).toHaveURL(/\/login/);
   await login(clientPage, newEmail);
-  await expect(clientPage).toHaveURL(/\/app$/);
+  await expect(clientPage).toHaveURL(/\/app\/bacheca$/);
   await clientContext.close();
 });

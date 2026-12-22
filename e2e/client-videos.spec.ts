@@ -106,6 +106,16 @@ test.beforeAll(async () => {
     .from("module_access")
     .insert({ client_id: client.id, module_id: ids.open })
     .throwOnError();
+  // Video di benvenuto: uno solo in tutta l'app, lo vede chi non ha ancora aperto nessun video.
+  // Anche ripetendo il test la cliente riparte senza video aperti.
+  await supabase.from("video_views").delete().eq("client_id", client.id).throwOnError();
+  await supabase.from("videos").update({ is_welcome: true }).eq("id", ids.first).throwOnError();
+});
+
+test.afterAll(async () => {
+  if (ids.first) {
+    await db().from("videos").update({ is_welcome: false }).eq("id", ids.first).throwOnError();
+  }
 });
 
 /** Raccoglie il testo di tutte le risposte del server mentre si naviga. */
@@ -125,9 +135,11 @@ function recordResponses(page: Page): string[] {
 test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano mai al browser", async ({
   page,
 }) => {
+  // Il percorso più lungo della suite: moduli, ricerca, indirizzi diretti e player.
+  test.slow();
   const bodies = recordResponses(page);
   await login(page, E2E_USERS.watcher.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
 
   await page
     .getByRole("navigation", { name: "Menu principale" })
@@ -147,7 +159,13 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
   const ask = lockedCard.getByRole("link", { name: /Chiedi come sbloccarlo/ });
   // Un solo coach di riferimento: il link apre la sua chat (V-03).
   await expect(ask).toHaveAttribute("href", new RegExp(`^/app/chat/coach\\?.*coach=${ids.admin}`));
-  await expect(page.getByRole("region", { name: "Ultimo aggiunto" })).toBeVisible();
+  // Nessun video aperto: in cima c'è il video di benvenuto.
+  const welcome = page.getByRole("region", { name: "Inizia da qui" });
+  await expect(welcome.getByRole("link", { name: new RegExp(names.first) })).toHaveAttribute(
+    "href",
+    `/app/video/guarda/${ids.first}`,
+  );
+  await expect(page.getByRole("region", { name: "Ultimo aggiunto" })).toHaveCount(0);
 
   // Modulo con il sottomodulo come sezione aperta, i filtri e l'indirizzo del sottomodulo (V-02).
   await openCard.click();
@@ -194,9 +212,6 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
       .or(page.getByText("Non riusciamo a caricare il video")),
   ).toBeVisible({ timeout: 15_000 });
 
-  await page.goto("/app");
-  await expect(page.getByRole("heading", { name: "Nuovi video" })).toBeVisible();
-
   // Nessuna risposta contiene id o titolo del video del modulo bloccato (V-07).
   expect(bodies.length).toBeGreaterThan(10);
   for (const body of bodies) {
@@ -205,7 +220,7 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
   }
 });
 
-test("avanzamento: Continua a guardare, Riprendi, spunta sui visti", async ({ page }) => {
+test("avanzamento: Riprendi nel player, spunta sui visti", async ({ page }) => {
   // Il player salva con la stessa funzione: qui la chiamiamo come farebbe lui.
   const watcher = createClient<Database>(
     url(),
@@ -227,10 +242,15 @@ test("avanzamento: Continua a guardare, Riprendi, spunta sui visti", async ({ pa
   expect(error?.code).toBe("P0002");
 
   await login(page, E2E_USERS.watcher.email);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
+  // "Continua a guardare" in cima alla pagina Video, al posto del benvenuto.
+  await page.goto("/app/video");
+  await expect(page.getByRole("region", { name: "Inizia da qui" })).toHaveCount(0);
   const resume = page.getByRole("region", { name: "Continua a guardare" });
   await expect(resume).toContainText(names.first);
   await expect(resume).toContainText("5 min rimasti");
-  await resume.getByRole("link", { name: /Riprendi/ }).click();
+  await expect(resume.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
+  await resume.getByRole("link", { name: new RegExp(names.first) }).click();
   await expect(page).toHaveURL(new RegExp(`/app/video/guarda/${ids.first}$`));
   await expect(page.getByText("Riprendi da 5:00")).toBeVisible();
 

@@ -100,7 +100,7 @@ test("un modulo con video diretti e due sottomoduli mostra tre sezioni, ogni vid
   page,
 }) => {
   await login(page, E2E_USERS.learner.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto(`/app/video/${modules.root}`);
   await expect(page.getByRole("heading", { level: 1, name: names.root })).toBeVisible();
 
@@ -158,7 +158,7 @@ test("un modulo con video diretti e due sottomoduli mostra tre sezioni, ogni vid
 
 test("Da guardare nasconde la sezione completata e i video visti", async ({ page }) => {
   await login(page, E2E_USERS.learner.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto(`/app/video/${modules.root}`);
   await page.getByRole("link", { name: "Da guardare · 2" }).click();
   await expect(page.getByRole("link", { name: "Da guardare · 2" })).toHaveAttribute(
@@ -178,7 +178,7 @@ test("Continua da qui apre il primo video non visto e l'ancora apre il sottomodu
   page,
 }) => {
   await login(page, E2E_USERS.learner.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto(`/app/video/${modules.root}`);
   const resume = page.getByRole("link", { name: /Continua da qui/ });
   await expect(resume).toContainText(VIDEOS[1].title);

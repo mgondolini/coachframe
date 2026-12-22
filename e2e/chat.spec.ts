@@ -32,7 +32,7 @@ function chatList(page: Page) {
 test("chat coach e cliente: i messaggi arrivano nell'altro browser senza ricaricare", async ({
   browser,
 }) => {
-  const client = await openAs(browser, E2E_USERS.poster.email, /\/app$/);
+  const client = await openAs(browser, E2E_USERS.poster.email, /\/app\/bacheca$/);
   const coach = await openAs(browser, E2E_USERS.admin.email, /\/admin\/clienti$/);
 
   // La voce Chat è nel menu; l'elenco mostra il coach di riferimento con i temi.
@@ -77,7 +77,7 @@ test("chat coach e cliente: i messaggi arrivano nell'altro browser senza ricaric
 
 test("nuova chat diretta: si riapre la stessa, con un allegato PDF", async ({ page }) => {
   await login(page, E2E_USERS.poster.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto("/app/chat");
   await chatList(page).getByRole("link", { name: "Nuova chat" }).click();
   await expect(page.getByRole("heading", { name: "Nuova chat" })).toBeVisible();
@@ -153,7 +153,7 @@ test("annunci: li crea lo staff, i clienti li leggono soltanto", async ({ browse
   await conversation.getByLabel("Messaggio").press("Enter");
   await expect(conversation.getByText(texts.welcome)).toBeVisible();
 
-  const client = await openAs(browser, E2E_USERS.poster.email, /\/app$/);
+  const client = await openAs(browser, E2E_USERS.poster.email, /\/app\/bacheca$/);
   await client.goto("/app/chat");
   await chatList(client)
     .getByRole("link", { name: new RegExp(texts.announcements) })
@@ -169,7 +169,7 @@ test("annunci: li crea lo staff, i clienti li leggono soltanto", async ({ browse
 
 test("cliente In pausa: scrive al coach di riferimento, non apre nuove chat", async ({ page }) => {
   await login(page, E2E_USERS.pausedReader.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto("/app/chat/nuova");
   await expect(
     page.getByText("Con il percorso in pausa o concluso non puoi aprire nuove chat."),

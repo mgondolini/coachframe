@@ -32,7 +32,7 @@ Un middleware rinnova la sessione e manda ogni utente all’area del suo ruolo.
 
 ## Testi e localizzazione
 - Tutti i testi dell'interfaccia sono in messages/it.json (next-intl, senza prefisso della lingua negli indirizzi): etichette, placeholder, titoli, aria-label, alt, toast, title e description delle pagine, messaggio WhatsApp, oggetto e testo delle email.
-- Aree: common, nav, auth, invite, profile, clients, team, settings, videos, home, validation, emails, whatsapp, meta. Chiavi in inglese e in camelCase, testi in italiano.
+- Aree: common, nav, auth, invite, profile, clients, team, settings, videos, validation, emails, whatsapp, meta. Chiavi in inglese e in camelCase, testi in italiano.
 - getTranslations nei Server Component asincroni e lato server, useTranslations negli altri componenti. Mai testi scritti a mano nel JSX: ESLint (i18next/no-literal-string) blocca lint e CI.
 - Errori: schemi Zod e Server Actions restituiscono codici (errorKey("validation.phoneRequired")), mai frasi; li traduce il componente con useErrorText (FormField lo fa da solo).
 - Valori di dominio in snake_case → chiave con enumKey: t(`phase.${enumKey(phase)}`).

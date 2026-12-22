@@ -80,5 +80,5 @@ export async function resetPasswordFromInviteAction(input: unknown): Promise<Act
   }
 
   const login = await authService.login(result.email, parsed.data.password);
-  redirect(login.ok ? "/app" : "/login");
+  redirect(login.ok ? ROLE_HOME.client : "/login");
 }

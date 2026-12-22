@@ -55,6 +55,8 @@ export const videoSchema = z.object({
   status: z.enum(VIDEO_STATUS_VALUES),
   /** "Avvisa i clienti" (A-10, punto 9): vale solo per un video pubblicato. */
   notifyClients: z.boolean().default(false),
+  /** Video di benvenuto: uno solo, segnarne un altro toglie il segno a questo. */
+  isWelcome: z.boolean().default(false),
 });
 export type VideoInput = z.input<typeof videoSchema>;
 export type VideoOutput = z.output<typeof videoSchema>;

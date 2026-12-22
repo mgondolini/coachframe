@@ -31,18 +31,20 @@ test("l'admin creato dallo script entra e vede l'area admin", async ({ page }) =
   await expect(page).toHaveURL(/\/login/);
 });
 
-test("il cliente entra nella sua Home e non può aprire /admin", async ({ page }) => {
+test("il cliente entra nella bacheca e non può aprire /admin", async ({ page }) => {
   await login(page, E2E_USERS.client.email);
 
-  await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    `Ciao, ${E2E_USERS.client.firstName}!`,
-  );
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bacheca");
+  // Niente Home nel menu; /app porta alla bacheca.
+  await expect(page.getByRole("link", { name: "Home" })).toHaveCount(0);
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
 
   // Scrivendo l'indirizzo a mano torna nella sua area.
   for (const path of ["/admin", "/admin/clienti"]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/app$/);
+    await expect(page).toHaveURL(/\/app\/bacheca$/);
   }
 });
 

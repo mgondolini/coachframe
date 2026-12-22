@@ -155,6 +155,11 @@ function VideoRow({
                   {t("draft")}
                 </Badge>
               ) : null}
+              {video.isWelcome ? (
+                <Badge variant="aqua" className="h-auto px-2.5 py-1 text-sm">
+                  {t("welcome")}
+                </Badge>
+              ) : null}
             </div>
             <a
               href={`https://${shortUrl}`}

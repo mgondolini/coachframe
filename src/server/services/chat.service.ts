@@ -412,16 +412,3 @@ export async function searchChatMessages(query: string): Promise<MessageMatch[]>
     createdAt: row.createdAt,
   }));
 }
-
-export type HomeCoachMessage = { chat: ChatSummary; message: ChatMessage };
-
-/** Home del cliente (H-01): l'ultimo messaggio scritto da un coach di riferimento. */
-export async function getHomeCoachMessage(user: CurrentUser): Promise<HomeCoachMessage | null> {
-  const latest = await chatRepository.latestCoachMessage();
-  if (!latest) return null;
-  const [chat, message] = await Promise.all([
-    getChatSummary(user, latest.conversationId),
-    loadMessage(user, latest.conversationId, latest.messageId),
-  ]);
-  return chat && message ? { chat, message } : null;
-}

@@ -427,15 +427,3 @@ export async function searchMessages(query: string): Promise<MessageMatchRow[]> 
     createdAt: row.created_at,
   }));
 }
-
-/** Home (H-01): l'ultimo messaggio di un coach di riferimento, o null. */
-export async function latestCoachMessage(): Promise<{
-  conversationId: string;
-  messageId: string;
-} | null> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("latest_coach_message");
-  if (error) throw new Error(`Lettura dell'ultimo messaggio non riuscita: ${error.message}`);
-  const [row] = data ?? [];
-  return row ? { conversationId: row.conversation_id, messageId: row.message_id } : null;
-}

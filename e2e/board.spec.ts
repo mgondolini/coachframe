@@ -129,7 +129,7 @@ test("la cliente pubblica, filtra per tema, modifica ed elimina il proprio post"
 
 test("scroll infinito: 10 post alla volta, poi la fine dell'elenco", async ({ page }) => {
   await login(page, E2E_USERS.poster.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto(`/app/bacheca?tema=${slug(names.scroll)}`);
   const posts = page.getByRole("article").filter({ hasText: run });
   await expect(posts).toHaveCount(10);
@@ -178,7 +178,7 @@ test("lo staff scrive come Coach, fissa in cima e nasconde un post", async ({ pa
 
 test("la cliente In pausa legge solo i post fino alla pausa e non scrive", async ({ page }) => {
   await login(page, E2E_USERS.pausedReader.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto("/app/bacheca");
   await expect(page.getByText(/puoi leggere i post fino al/)).toBeVisible();
   await expect(page.getByLabel("Scrivi un post")).toHaveCount(0);

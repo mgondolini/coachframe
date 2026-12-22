@@ -6,7 +6,7 @@ import { E2E_USERS } from "./users";
 test("dal profilo il cliente cambia nome e password ed esce", async ({ page }) => {
   const { email } = E2E_USERS.profile;
   await login(page, email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
 
   await page
     .getByRole("button", { name: /Account di/ })
@@ -29,5 +29,5 @@ test("dal profilo il cliente cambia nome e password ed esce", async ({ page }) =
   await expect(page).toHaveURL(/\/login$/);
 
   await login(page, email, newPassword);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ciao, Paolina!");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bacheca");
 });

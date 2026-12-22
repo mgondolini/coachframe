@@ -52,7 +52,7 @@ for (const viewport of [
   test(`su desktop ${viewport.width}×${viewport.height} area cliente e admin hanno lo stesso contenitore`, async ({
     browser,
   }) => {
-    const client = await openAs(browser, E2E_USERS.learner.email, "/app/video", /\/app$/);
+    const client = await openAs(browser, E2E_USERS.learner.email, "/app/video", /\/app\/bacheca$/);
     const admin = await openAs(browser, E2E_USERS.admin.email, "/admin/video", /\/admin\/clienti$/);
     await Promise.all([client.ready, admin.ready]);
     await Promise.all([
@@ -78,7 +78,7 @@ for (const viewport of [
 test("sotto lg le pagine cliente tengono gli spazi di sempre", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, E2E_USERS.learner.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   for (const path of ["/app", "/app/video", "/app/bacheca", "/app/chat", "/app/profilo"]) {
     await page.goto(path);
     await expect(page.locator("main#contenuto")).toBeVisible();

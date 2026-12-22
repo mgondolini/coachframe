@@ -1,5 +1,5 @@
 /**
- * Area Video del cliente (V-01…V-08, H-01). Riceve solo i video che il database lascia
+ * Area Video del cliente (V-01…V-08). Riceve solo i video che il database lascia
  * vedere al cliente (pubblicati e nei moduli aperti): dei moduli bloccati qui arrivano
  * soltanto nome e descrizione.
  */
@@ -8,8 +8,6 @@ import type { ModuleNode } from "./modules";
 
 /** Il badge "Nuovo" resta per 14 giorni o finché il cliente non apre il video (V-05). */
 export const NEW_VIDEO_DAYS = 14;
-/** "Nuovi video" in Home. */
-export const HOME_NEW_VIDEOS = 3;
 
 export type LibraryVideo = {
   id: string;
@@ -19,6 +17,8 @@ export type LibraryVideo = {
   durationSeconds: number | null;
   publishedAt: string;
   position: number;
+  /** Video di benvenuto: proposto a chi non ha ancora aperto nessun video. */
+  isWelcome: boolean;
 };
 
 export type VideoView = { completed: boolean; positionSeconds: number; updatedAt: string };
@@ -180,7 +180,7 @@ export function searchVideos(videos: VideoItem[], query: string): VideoItem[] {
   });
 }
 
-/** "Continua a guardare" (H-01): l'ultimo video iniziato e non finito. */
+/** "Continua a guardare": l'ultimo video iniziato e non finito. */
 export function continueWatching(
   videos: VideoItem[],
   views: ReadonlyMap<string, VideoView>,
@@ -198,12 +198,21 @@ export function continueWatching(
     }, null);
 }
 
-/** "Nuovi video" (H-01): i più recenti con il badge "Nuovo". */
-export function newVideos(videos: VideoItem[], limit = HOME_NEW_VIDEOS): VideoItem[] {
-  return videos
-    .filter((video) => video.isNew)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .slice(0, limit);
+export type FeaturedVideo = { kind: "welcome" | "continue" | "latest"; video: VideoItem };
+
+/**
+ * Card in cima alla pagina Video (V-01): il video di benvenuto a chi non ne ha ancora aperto
+ * nessuno, poi l'ultimo iniziato e non finito, altrimenti l'ultimo aggiunto.
+ */
+export function featuredVideo(
+  library: Pick<Library, "videos" | "latest">,
+  views: ReadonlyMap<string, VideoView>,
+): FeaturedVideo | null {
+  const welcome = views.size === 0 ? library.videos.find((video) => video.isWelcome) : undefined;
+  if (welcome) return { kind: "welcome", video: welcome };
+  const resume = continueWatching(library.videos, views);
+  if (resume) return { kind: "continue", video: resume };
+  return library.latest ? { kind: "latest", video: library.latest } : null;
 }
 
 /** Punto da cui ripartire: niente per un video finito o appena iniziato. */

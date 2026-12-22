@@ -4,9 +4,7 @@ import { cache } from "react";
 
 import {
   buildLibrary,
-  continueWatching,
   type Library,
-  newVideos,
   nextVideo,
   resumeFrom,
   searchVideos,
@@ -38,6 +36,7 @@ export type AdminVideo = {
   date: string;
   openedBy: number;
   note: RichDoc | null;
+  isWelcome: boolean;
 };
 
 /** Nota salvata, controllata di nuovo: un JSON non valido non si mostra. */
@@ -66,6 +65,7 @@ export async function listModuleVideos(moduleId: string): Promise<AdminVideo[]> 
     date: video.publishedAt ?? video.createdAt,
     openedBy: opens.get(video.id) ?? 0,
     note: storedNote(video.note),
+    isWelcome: video.isWelcome,
   }));
 }
 
@@ -161,6 +161,7 @@ async function withYouTube(
       thumbnailUrl: youtube.thumbnailUrl,
       note: input.note,
       status: input.status,
+      isWelcome: input.isWelcome,
     },
   };
 }
@@ -267,20 +268,6 @@ export async function getClientVideo(videoId: string): Promise<ClientVideoPage |
 /** Ricerca per titolo tra i video visibili (V-08). */
 export async function searchClientVideos(query: string): Promise<VideoItem[]> {
   return searchVideos((await getClientLibrary()).videos, query);
-}
-
-/** Home del cliente (H-01): "Continua a guardare" e "Nuovi video". */
-export async function getClientHomeVideos(): Promise<{
-  continueWatching: VideoItem | null;
-  newVideos: VideoItem[];
-  newCount: number;
-}> {
-  const library = await getClientLibrary();
-  return {
-    continueWatching: continueWatching(library.videos, library.views),
-    newVideos: newVideos(library.videos),
-    newCount: library.videos.filter((video) => video.isNew).length,
-  };
 }
 
 /** Il player salva apertura, posizione e durata (V-06). */

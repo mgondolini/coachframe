@@ -8,13 +8,13 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { Badge } from "@/components/ui/badge";
 import { askCoachLinks } from "@/features/cliente/videos/ask-coach";
+import { FeaturedVideoCard } from "@/features/cliente/videos/featured-video";
 import { LockedModuleCard, OpenModuleCard } from "@/features/cliente/videos/module-card";
 import { VideoListItem } from "@/features/cliente/videos/video-list-item";
 import { VideoSearch } from "@/features/cliente/videos/video-search";
-import { VideoThumbnail } from "@/components/video/video-thumbnail";
 import { requireUser } from "@/server/services/auth.service";
+import { featuredVideo } from "@/lib/client-videos";
 import { getClientLibrary, searchClientVideos } from "@/server/services/videos.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,6 +33,7 @@ async function Library({ searchParams }: Pick<PageProps<"/app/video">, "searchPa
   ]);
   const results = query ? await searchClientVideos(query) : [];
   const open = library.modules.filter((module) => module.open);
+  const featured = featuredVideo(library, library.views);
 
   return (
     <div className="flex flex-col gap-8">
@@ -67,31 +68,7 @@ async function Library({ searchParams }: Pick<PageProps<"/app/video">, "searchPa
         </section>
       ) : null}
 
-      {!query && library.latest ? (
-        <section aria-labelledby="ultimo-aggiunto" className="flex flex-col gap-3">
-          <h2 id="ultimo-aggiunto" className="text-lg font-semibold text-foreground">
-            {t("latest")}
-          </h2>
-          <Link
-            href={`/app/video/guarda/${library.latest.id}`}
-            className="grid gap-4 rounded-2xl bg-brand p-4 text-brand-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-          >
-            <VideoThumbnail
-              youtubeId={library.latest.youtubeId}
-              durationSeconds={library.latest.durationSeconds}
-            />
-            <span className="flex flex-col justify-center gap-2">
-              <span className="text-sm opacity-90">{library.latest.path.join(" › ")}</span>
-              {library.latest.isNew ? (
-                <Badge variant="peach" className="self-start">
-                  {t("new")}
-                </Badge>
-              ) : null}
-              <span className="text-xl font-semibold">{library.latest.title}</span>
-            </span>
-          </Link>
-        </section>
-      ) : null}
+      {!query && featured ? <FeaturedVideoCard featured={featured} /> : null}
 
       <section aria-labelledby="moduli" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
