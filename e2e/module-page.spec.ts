@@ -185,7 +185,9 @@ test("Continua da qui apre il primo video non visto e l'ancora apre il sottomodu
   await resume.click();
   await expect(page).toHaveURL(new RegExp(`/app/video/guarda/${videoIds.intro2}$`));
 
-  // Il sottomodulo nel percorso porta alla sua sezione, aperta.
+  // Il sottomodulo nel percorso porta alla sua sezione, aperta. Su desktop il percorso
+  // non mostra il sottomodulo (c'è l'elenco a lato), quindi si prova da smartphone.
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/app/video/guarda/${videoIds.b1}`);
   await page
     .getByRole("navigation", { name: "Percorso di navigazione" })

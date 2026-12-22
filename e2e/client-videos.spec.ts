@@ -180,7 +180,7 @@ test("la cliente vede solo i moduli sbloccati e i video bloccati non arrivano ma
   // Pagina di riproduzione (V-04).
   await page.goto(`/app/video/guarda/${ids.first}`);
   await expect(page.getByRole("heading", { level: 1, name: names.first })).toBeVisible();
-  await expect(page.getByText("Nuovo").first()).toBeVisible();
+  await expect(page.getByText("Nuovo").filter({ visible: true }).first()).toBeVisible();
   const recipe = page.getByRole("link", { name: "la ricetta" });
   await expect(recipe).toHaveAttribute("href", "https://esempio.it/ricetta");
   await expect(recipe).toHaveAttribute("rel", "noopener noreferrer");
