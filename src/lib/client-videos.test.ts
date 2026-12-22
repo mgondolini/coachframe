@@ -11,6 +11,7 @@ import {
   nextVideo,
   resumeFrom,
   searchVideos,
+  sectionPosition,
   sectionsToWatch,
   submoduleAnchors,
   type VideoItem,
@@ -240,6 +241,21 @@ describe("pagina del modulo (V-02)", () => {
     expect(shown[0]?.items.map((video) => [video.id, video.number])).toEqual([["i2", 2]]);
     // I conteggi della sezione restano quelli di tutti i suoi video.
     expect(shown[0]?.videos).toBe(2);
+  });
+
+  it("posizione del video nella sua sezione", () => {
+    const contents = buildModuleContents(root, subs, [
+      item("i1", "corso", 1),
+      item("i2", "corso", 2),
+      item("s1a", "s1", 1),
+      item("s1b", "s1", 2),
+      item("s1c", "s1", 3),
+    ]);
+    const intro = sectionPosition(contents.sections, "i2");
+    expect(intro && [intro.section.kind, intro.number, intro.total]).toEqual(["intro", 2, 2]);
+    const sub = sectionPosition(contents.sections, "s1a");
+    expect(sub && [sub.section.title, sub.number, sub.total]).toEqual(["Comunicare bene", 1, 3]);
+    expect(sectionPosition(contents.sections, "altro")).toBeNull();
   });
 
   it("ancore dei sottomoduli: senza accenti, uniche, con un numero se il titolo è vuoto", () => {

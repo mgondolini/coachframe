@@ -868,7 +868,14 @@
         "label": "Video: {title}",
         "unavailable": "Non riusciamo a caricare il video. Controlla la connessione e ricarica la pagina.",
         "resumedFrom": "Riprendi da {time}: riparte da dove eri rimasto.",
-        "restart": "Ricomincia dall'inizio"
+        "restart": "Ricomincia dall'inizio",
+        "position": "{section} · video {number} di {total}",
+        "wide": "Schermo ampio",
+        "showList": "Mostra elenco a lato",
+        "noteTitle": "Nota per te",
+        "seenCount": "{seen} di {total} visti",
+        "sectionCount": "{seen} di {total}",
+        "submoduleSection": "Sottomodulo {index} · {title}"
       },
       "notFound": {
         "title": "Video non trovato",
