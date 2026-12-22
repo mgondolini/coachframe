@@ -2,6 +2,7 @@ import { type ReactNode, Suspense } from "react";
 
 import { Brand, BrandSkeleton } from "@/components/layout/brand";
 import type { NavItem } from "@/components/layout/nav-types";
+import { PageContainer } from "@/components/layout/page-container";
 import { RoleNav } from "@/components/layout/role-nav";
 import { SkipLink } from "@/components/layout/skip-link";
 import { ROLE_HOME } from "@/lib/constants";
@@ -58,13 +59,7 @@ export function AdminShell({
             {accountCompact}
           </div>
         </header>
-        <main
-          id="contenuto"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-8 lg:px-10"
-        >
-          {children}
-        </main>
+        <PageContainer>{children}</PageContainer>
       </div>
     </div>
   );

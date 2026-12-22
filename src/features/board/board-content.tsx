@@ -31,7 +31,7 @@ export async function BoardContent({ roles, basePath, searchParams }: BoardConte
   const empty = board.pinned.length === 0 && board.page.posts.length === 0;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,42rem)]">
+    <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,45rem)]">
       <div className="sticky top-6 hidden flex-col gap-6 lg:flex">
         <TopicFilterColumn topics={board.filters} selectedId={selectedId} basePath={basePath} />
         {board.canRead ? <MentionsPanel basePath={basePath} /> : null}

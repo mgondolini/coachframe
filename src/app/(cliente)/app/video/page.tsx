@@ -111,7 +111,7 @@ async function Library({ searchParams }: Pick<PageProps<"/app/video">, "searchPa
             description={t("emptyDescription")}
           />
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-3 md:grid-cols-2 wide:grid-cols-3">
             {library.modules.map((module) => (
               <li key={module.id}>
                 {module.open ? (

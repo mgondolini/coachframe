@@ -54,7 +54,7 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
           { label: video.title },
         ]}
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-8">
         <div className="flex flex-col gap-5">
           <YouTubePlayer
             videoId={video.id}

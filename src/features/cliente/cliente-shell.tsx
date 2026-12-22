@@ -3,6 +3,7 @@ import { type ReactNode, Suspense } from "react";
 import { Brand, BrandSkeleton } from "@/components/layout/brand";
 import { NavLink } from "@/components/layout/nav-link";
 import type { NavItem } from "@/components/layout/nav-types";
+import { PageContainer } from "@/components/layout/page-container";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SkipLink } from "@/components/layout/skip-link";
 import { cn } from "@/lib/utils";
@@ -57,16 +58,10 @@ export function ClienteShell({
             {accountCompact}
           </div>
         </header>
-        <main
-          id="contenuto"
-          tabIndex={-1}
-          className={cn(
-            "mx-auto w-full max-w-4xl flex-1 px-4 py-6 outline-none sm:px-8 lg:py-10",
-            hasNav && "pb-28 lg:pb-10",
-          )}
-        >
+        {/* Sotto lg restano gli spazi dell'area cliente, con la barra in basso. */}
+        <PageContainer className={cn("max-lg:py-6", hasNav && "max-lg:pb-28")}>
           {children}
-        </main>
+        </PageContainer>
       </div>
 
       {hasNav ? (
