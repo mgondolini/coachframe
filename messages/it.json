@@ -39,7 +39,6 @@
     "mainMenu": "Menu principale",
     "openMenu": "Apri il menu",
     "items": {
-      "home": "Home",
       "clients": "Clienti",
       "team": "Team",
       "settings": "Impostazioni studio",
@@ -551,7 +550,6 @@
     "login": "Accedi",
     "passwordRecovery": "Password dimenticata",
     "resetPassword": "Nuova password",
-    "home": "Home",
     "profile": "Profilo",
     "invite": "Attiva il tuo account",
     "titleTemplate": "%s · {appName}",
@@ -574,32 +572,6 @@
     "chatReports": "Segnalazioni delle chat",
     "install": "Installa l'app",
     "privacy": "Informativa privacy"
-  },
-  "home": {
-    "client": {
-      "greeting": "Ciao, {name}!",
-      "greetingNoName": "Ciao!",
-      "welcome": "Ti diamo il benvenuto in {appName}. Qui segui il tuo percorso di coaching.",
-      "today": "Oggi è {date}: ecco cosa c'è di nuovo per te.",
-      "continueWatching": "Continua a guardare",
-      "allVideos": "Tutti i video",
-      "allVideosNew": "Tutti i video · {count, plural, one {# nuovo} other {# nuovi}}",
-      "progressLabel": "Avanzamento di {title}",
-      "minutesLeft": "{count, plural, one {# min rimasto} other {# min rimasti}}",
-      "resume": "Riprendi",
-      "newVideos": "Nuovi video",
-      "new": "Nuovo",
-      "latestPosts": "Ultimi post della bacheca",
-      "goToBoard": "Vai alla bacheca",
-      "postMeta": "{count, plural, =0 {Nessun commento} one {# commento} other {# commenti}}",
-      "noPosts": "Ancora nessun post in bacheca."
-    },
-    "lastMessage": {
-      "title": "Ultimo messaggio dai coach",
-      "open": "Apri la chat",
-      "yesterday": "Ieri, {time}",
-      "empty": "Nessun messaggio dai coach"
-    }
   },
   "team": {
     "roles": {
@@ -798,7 +770,8 @@
       "draft": "Bozza",
       "openOnYoutube": "{url} (apre YouTube in una nuova scheda)",
       "delete": "Elimina {title}",
-      "noThumbnail": "Anteprima non disponibile"
+      "noThumbnail": "Anteprima non disponibile",
+      "welcome": "Benvenuto"
     },
     "moduleDialog": {
       "createTitle": "Nuovo modulo",
@@ -834,6 +807,11 @@
       "description": "I contenuti del tuo percorso, divisi in moduli e sottomoduli.",
       "breadcrumb": "Percorso di navigazione",
       "latest": "Ultimo aggiunto",
+      "welcome": "Inizia da qui",
+      "continueWatching": "Continua a guardare",
+      "resume": "Riprendi",
+      "watch": "Guarda",
+      "minutesLeft": "{count, plural, one {# min rimasto} other {# min rimasti}}",
       "modules": "Moduli",
       "modulesSummary": "{open} di {total} moduli sbloccati",
       "emptyTitle": "Ancora nessun video",
@@ -907,7 +885,8 @@
         "allSeen": "Hai visto tutti i video di questo modulo",
         "emptyTitle": "Ancora nessun video in questo modulo",
         "emptyDescription": "Quando il team di coaching li aggiunge, li trovi qui."
-      }
+      },
+      "resumeProgress": "Avanzamento di {title}"
     },
     "dialog": {
       "addTitle": "Aggiungi video",
@@ -931,6 +910,8 @@
       "notify": "Avvisa i clienti",
       "notifyHint": "Invia una notifica {count, plural, =0 {ai clienti che vedono questo modulo (per ora nessuno)} one {al cliente che vede questo modulo} other {ai # clienti che vedono questo modulo}}. Il messaggio contiene solo il nome dell'app e “Nuovo video disponibile in” seguito dal nome del modulo. Usala per i video importanti. Parte solo quando il video è pubblicato.",
       "notifyHintPending": "Invia una notifica ai clienti che vedono questo modulo. Il messaggio contiene solo il nome dell'app e “Nuovo video disponibile in” seguito dal nome del modulo. Usala per i video importanti. Parte solo quando il video è pubblicato.",
+      "welcome": "Video di benvenuto",
+      "welcomeHint": "Lo vede in cima alla pagina Video chi non ha ancora aperto nessun video. Ce n'è uno solo: se ne scegli un altro, questo smette di esserlo. Mettilo in un modulo che vedono tutti i clienti.",
       "editor": {
         "toolbar": "Formattazione della nota",
         "style": "Stile del paragrafo",

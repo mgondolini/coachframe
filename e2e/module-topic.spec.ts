@@ -104,7 +104,7 @@ test("l'admin dà un tema al modulo: compare nell'albero e nell'intestazione", a
 
 test("la cliente vede il tema e chiede di sbloccare al coach di quel tema", async ({ page }) => {
   await login(page, E2E_USERS.viewer.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto("/app/video");
   const card = page
     .getByRole("region", { name: "Moduli" })

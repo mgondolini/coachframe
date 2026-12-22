@@ -5,9 +5,9 @@ import type { Database } from "../src/types/database";
 import { login } from "./helpers";
 import { E2E_PASSWORD, E2E_USERS } from "./users";
 
-// Chat in tempo reale (C-04…C-06, NT, H-01): online, "sta scrivendo", Letto, notifiche senza
-// testo, chat silenziata, segnalazione allo staff, risposta rapida in Home e una chat diretta
-// tra due clienti che lo staff non legge nemmeno chiamando l'API.
+// Chat in tempo reale (C-04…C-06, NT): online, "sta scrivendo", Letto, notifiche senza testo,
+// chat silenziata, segnalazione allo staff e una chat diretta tra due clienti che lo staff non
+// legge nemmeno chiamando l'API.
 test.describe.configure({ mode: "serial" });
 
 const run = Date.now().toString(36).slice(-5);
@@ -69,18 +69,9 @@ async function unreadChatNotifications(userId: string, conversationId: string) {
 let coachChatId = "";
 let directChatId = "";
 
-test("tempo reale: Home, notifica senza testo, online, sta scrivendo e Letto", async ({
-  browser,
-}) => {
-  const client = await openAs(browser, E2E_USERS.watcher.email, /\/app$/);
+test("tempo reale: notifica senza testo, online, sta scrivendo e Letto", async ({ browser }) => {
+  const client = await openAs(browser, E2E_USERS.watcher.email, /\/app\/bacheca$/);
   const coach = await openAs(browser, E2E_USERS.admin.email, /\/admin\/clienti$/);
-
-  // Prima del primo messaggio la Home lo dice.
-  const card = client.getByRole("region", { name: "Ultimo messaggio dai coach" });
-  await expect(card.getByRole("link", { name: "Nessun messaggio dai coach" })).toHaveAttribute(
-    "href",
-    "/app/chat",
-  );
 
   await coach.goto("/admin/chat");
   await chatList(coach)
@@ -93,8 +84,7 @@ test("tempo reale: Home, notifica senza testo, online, sta scrivendo e Letto", a
   await coachConversation.getByLabel("Messaggio").press("Enter");
   await expect(coachConversation.getByText(texts.first)).toBeVisible();
 
-  // Il messaggio arriva in Home senza ricaricare, e la campanella si accende senza il testo.
-  await expect(card.getByText(texts.first)).toBeVisible({ timeout: 15_000 });
+  // La campanella si accende senza ricaricare e senza il testo del messaggio.
   const bell = client.getByRole("button", { name: /^Notifiche, 1 da leggere/ });
   await expect(bell.first()).toBeAttached({ timeout: 15_000 });
   await bell.filter({ visible: true }).click();
@@ -103,15 +93,8 @@ test("tempo reale: Home, notifica senza testo, online, sta scrivendo e Letto", a
   await expect(menu).not.toContainText(texts.first);
   await client.keyboard.press("Escape");
 
-  // Solo l'anteprima: nessun campo di scrittura, tutta la card apre la conversazione.
-  await expect(card.getByRole("textbox")).toHaveCount(0);
-  await expect(card.getByRole("link").filter({ hasText: texts.first })).toHaveAttribute(
-    "href",
-    `/app/chat/${coachChatId}`,
-  );
-
   // Aprire la chat segna come letta anche la notifica.
-  await card.getByRole("link", { name: "Apri la chat" }).click();
+  await client.goto(`/app/chat/${coachChatId}`);
   const clientConversation = client.getByRole("region", { name: "Conversazione con Ada Test" });
   await expect(clientConversation.getByText(texts.first)).toBeVisible();
   await expect(client.getByRole("button", { name: "Notifiche", exact: true }).first()).toBeAttached(
@@ -123,7 +106,9 @@ test("tempo reale: Home, notifica senza testo, online, sta scrivendo e Letto", a
   await expect(coachConversation.getByText(/· online$/)).toBeVisible({ timeout: 15_000 });
 
   // "Sta scrivendo" mentre il coach scrive; poi il messaggio, e la spunta Letto dall'altra parte.
-  await coachConversation.getByLabel("Messaggio").pressSequentially("Perfetto");
+  // Il segnale parte al massimo ogni 2 s (CHAT_TYPING_THROTTLE_MS): scrivendo piano almeno uno
+  // cade fuori dalla finestra aperta dal messaggio precedente.
+  await coachConversation.getByLabel("Messaggio").pressSequentially("Perfetto", { delay: 350 });
   await expect(clientConversation.getByText("Ada sta scrivendo…")).toBeVisible({
     timeout: 15_000,
   });
@@ -134,7 +119,7 @@ test("tempo reale: Home, notifica senza testo, online, sta scrivendo e Letto", a
   await expect(coachConversation.getByText(/· Letto$/)).toBeVisible({ timeout: 15_000 });
 
   // Lasciata la chat, il coach non vede più la cliente online.
-  await client.goto("/app");
+  await client.goto("/app/bacheca");
   await expect(coachConversation.getByText(/· online$/)).toHaveCount(0, { timeout: 15_000 });
 
   await client.context().close();
@@ -147,14 +132,14 @@ test("chat silenziata: nessuna notifica e nessun badge", async ({ page }) => {
   const coach = await signIn(E2E_USERS.admin.email);
 
   await login(page, E2E_USERS.watcher.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto(`/app/chat/${coachChatId}`);
   const conversation = page.getByRole("region", { name: "Conversazione con Ada Test" });
   await conversation.getByRole("button", { name: "Altre azioni" }).click();
   await page.getByRole("menuitem", { name: "Silenzia la chat" }).click();
   await expect(page.getByText("Chat silenziata: non riceverai notifiche.")).toBeVisible();
   await expect(chatList(page).getByRole("link", { name: /chat silenziata/ })).toBeVisible();
-  await page.goto("/app");
+  await page.goto("/app/bacheca");
 
   // Il coach scrive: nessuna notifica e il menu non conta la chat.
   await coach.api
@@ -171,7 +156,7 @@ test("chat silenziata: nessuna notifica e nessun badge", async ({ page }) => {
   await conversation.getByRole("button", { name: "Altre azioni" }).click();
   await page.getByRole("menuitem", { name: "Riattiva le notifiche" }).click();
   await expect(page.getByText("Notifiche della chat riattivate.")).toBeVisible();
-  await page.goto("/app");
+  await page.goto("/app/bacheca");
   await coach.api
     .from("messages")
     .insert({ conversation_id: coachChatId, sender_id: coach.id, body: `${texts.muted} 2` })
@@ -310,7 +295,7 @@ test("segnalazione allo staff: arriva in campanella e in Segnalazioni, senza i m
   browser,
 }) => {
   expect(directChatId).not.toBe("");
-  const client = await openAs(browser, E2E_USERS.watcher.email, /\/app$/);
+  const client = await openAs(browser, E2E_USERS.watcher.email, /\/app\/bacheca$/);
   await client.goto(`/app/chat/${directChatId}`);
   const conversation = client.getByRole("region", { name: "Conversazione con Vera Test" });
   await expect(conversation.getByText(texts.secret).first()).toBeVisible();

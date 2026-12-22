@@ -196,11 +196,3 @@ export async function searchChatMessagesAction(
   if (!parsed.success) return ok([]);
   return ok(await chatService.searchChatMessages(parsed.data));
 }
-
-/** Home (H-01): l'ultimo messaggio dei coach, ricaricato quando ne arriva uno. */
-export async function loadHomeCoachMessageAction(): Promise<
-  ActionResult<chatService.HomeCoachMessage | null>
-> {
-  const user = await requireUser(["client"]);
-  return ok(await chatService.getHomeCoachMessage(user));
-}

@@ -23,7 +23,7 @@ async function openAs(browser: Browser, email: string, area: RegExp): Promise<Pa
 }
 
 test("post, menzione, commento e Mi piace arrivano nell'altro browser", async ({ browser }) => {
-  const client = await openAs(browser, E2E_USERS.poster.email, /\/app$/);
+  const client = await openAs(browser, E2E_USERS.poster.email, /\/app\/bacheca$/);
   const coach = await openAs(browser, E2E_USERS.coach.email, /\/admin\/clienti$/);
   await client.goto("/app/bacheca");
   await coach.goto("/admin/bacheca");
@@ -99,10 +99,4 @@ test("post, menzione, commento e Mi piace arrivano nell'altro browser", async ({
       .getByRole("region", { name: "Ti hanno menzionato" })
       .getByText(/Menzione di Gaia Test in un post/),
   ).toBeVisible();
-
-  // Nella Home della cliente, "Ultimi post della bacheca".
-  await client.goto("/app");
-  const latest = client.getByRole("region", { name: "Ultimi post della bacheca" });
-  await expect(latest.getByText(`listino ${run}`)).toBeVisible();
-  await expect(latest.getByText("2 commenti", { exact: false }).first()).toBeVisible();
 });

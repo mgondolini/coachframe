@@ -6,6 +6,7 @@ import type { NavItem } from "@/components/layout/nav-types";
 import { PageContainer } from "@/components/layout/page-container";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SkipLink } from "@/components/layout/skip-link";
+import { ROLE_HOME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
@@ -40,7 +41,7 @@ export function ClienteShell({
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 lg:flex">
         <div className="flex items-center justify-between gap-2">
           <Suspense fallback={<BrandSkeleton />}>
-            <Brand href="/app" />
+            <Brand href={ROLE_HOME.client} />
           </Suspense>
           {notifications}
         </div>
@@ -51,7 +52,7 @@ export function ClienteShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:hidden">
           <Suspense fallback={<BrandSkeleton />}>
-            <Brand href="/app" />
+            <Brand href={ROLE_HOME.client} />
           </Suspense>
           <div className="flex items-center gap-2">
             {notifications}

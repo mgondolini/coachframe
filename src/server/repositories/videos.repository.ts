@@ -20,6 +20,7 @@ export type VideoRow = {
   thumbnailUrl: string | null;
   /** JSON di Tiptap così come è salvato: lo controlla chi lo usa. */
   note: Json | null;
+  isWelcome: boolean;
 };
 
 export type VideoWriteResult<T extends object = object> =
@@ -31,7 +32,7 @@ export async function listVideosByModule(moduleId: string): Promise<VideoRow[]> 
   const { data, error } = await supabase
     .from("videos")
     .select(
-      "id, module_id, title, youtube_id, status, duration_seconds, position, published_at, created_at, youtube_title, youtube_channel, thumbnail_url, note",
+      "id, module_id, title, youtube_id, status, duration_seconds, position, published_at, created_at, youtube_title, youtube_channel, thumbnail_url, note, is_welcome",
     )
     .eq("module_id", moduleId)
     .order("position");
@@ -50,6 +51,7 @@ export async function listVideosByModule(moduleId: string): Promise<VideoRow[]> 
     youtubeChannel: row.youtube_channel,
     thumbnailUrl: row.thumbnail_url,
     note: row.note,
+    isWelcome: row.is_welcome,
   }));
 }
 
@@ -71,6 +73,7 @@ export type VideoWrite = {
   thumbnailUrl: string | null;
   note: Json | null;
   status: VideoStatus;
+  isWelcome: boolean;
 };
 
 function toColumns(input: VideoWrite) {
@@ -83,6 +86,7 @@ function toColumns(input: VideoWrite) {
     thumbnail_url: input.thumbnailUrl,
     note: input.note,
     status: input.status,
+    is_welcome: input.isWelcome,
   };
 }
 
@@ -186,7 +190,9 @@ export async function listVisibleVideos(): Promise<LibraryVideo[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("videos")
-    .select("id, module_id, title, youtube_id, duration_seconds, published_at, position")
+    .select(
+      "id, module_id, title, youtube_id, duration_seconds, published_at, position, is_welcome",
+    )
     .eq("status", "published")
     .order("position");
   if (error) throw new Error(`Lettura dei video non riuscita: ${error.message}`);
@@ -201,6 +207,7 @@ export async function listVisibleVideos(): Promise<LibraryVideo[]> {
             durationSeconds: row.duration_seconds,
             publishedAt: row.published_at,
             position: row.position,
+            isWelcome: row.is_welcome,
           },
         ]
       : [],

@@ -4,9 +4,9 @@ import {
   buildLibrary,
   buildModuleContents,
   continueWatching,
+  featuredVideo,
   isNewVideo,
   type LibraryVideo,
-  newVideos,
   nextToWatch,
   nextVideo,
   resumeFrom,
@@ -51,6 +51,7 @@ function video(id: string, moduleId: string, position: number, age: number): Lib
     durationSeconds: 600,
     publishedAt: daysAgo(age),
     position,
+    isWelcome: id === "w1",
   };
 }
 
@@ -128,8 +129,23 @@ describe("elenchi", () => {
     expect(continueWatching(library.videos, views)?.id).toBe("r1");
   });
 
-  it("newVideos: i nuovi, dal più recente", () => {
-    expect(newVideos(library.videos).map((v) => v.id)).toEqual(["r2"]);
+  it("featuredVideo: benvenuto a chi non ha aperto nulla, poi Continua, poi l'ultimo", () => {
+    const welcome = { ...library.videos[0]!, id: "w1", isWelcome: true };
+    const videos = [welcome, ...library.videos.filter((v) => v.id !== "w1")];
+    expect(featuredVideo({ videos, latest: library.latest }, new Map())).toMatchObject({
+      kind: "welcome",
+      video: { id: "w1" },
+    });
+    expect(featuredVideo({ videos, latest: library.latest }, views)).toMatchObject({
+      kind: "continue",
+      video: { id: "r1" },
+    });
+    const done = new Map([["r1", { completed: true, positionSeconds: 600, updatedAt: "" }]]);
+    expect(featuredVideo({ videos, latest: library.latest }, done)?.kind).toBe("latest");
+    const noWelcome = videos.map((v) => ({ ...v, isWelcome: false }));
+    expect(featuredVideo({ videos: noWelcome, latest: library.latest }, new Map())?.kind).toBe(
+      "latest",
+    );
   });
 
   it("resumeFrom: riparte solo da un video iniziato e non finito", () => {

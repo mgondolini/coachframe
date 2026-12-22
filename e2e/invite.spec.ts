@@ -11,7 +11,7 @@ function uniqueDigits(length: number): string {
   return String(Date.now()).slice(-length).padStart(length, "0");
 }
 
-test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, context }) => {
+test("dall'invito su WhatsApp alla bacheca del cliente", async ({ browser, page, context }) => {
   // WhatsApp non si apre davvero: basta leggere il link wa.me che l'app ha preparato.
   await context.route(/https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) =>
     route.fulfill({ status: 200, contentType: "text/plain", body: "WhatsApp" }),
@@ -79,10 +79,12 @@ test("dall'invito su WhatsApp alla Home del cliente", async ({ browser, page, co
   await clientPage.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
   await clientPage.getByRole("button", { name: "Attiva il mio account" }).click();
 
-  // 4. Entra subito nella Home, con nome e foto.
-  await expect(clientPage).toHaveURL(/\/app$/, { timeout: 15_000 });
-  await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText("Ciao, Giulia!");
-  const avatar = clientPage.locator("main img").first();
+  // 4. Entra subito nella bacheca, con nome e foto nel menu dell'account.
+  await expect(clientPage).toHaveURL(/\/app\/bacheca$/, { timeout: 15_000 });
+  await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText("Bacheca");
+  const account = clientPage.getByRole("button", { name: /Account di Giulia/ }).first();
+  await expect(account).toBeVisible();
+  const avatar = account.locator("img");
   await expect(avatar).toHaveAttribute("src", /\/storage\/v1\/object\/sign\/avatars\//);
   const { data: consent } = await secretDb()
     .from("profiles")

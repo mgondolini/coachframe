@@ -68,7 +68,7 @@ test.beforeAll(async () => {
 
 async function openVideo(page: Page, key: VideoKey) {
   await login(page, E2E_USERS.learner.email);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto(`/app/video/guarda/${ids[key]}`);
 }
 

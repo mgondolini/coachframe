@@ -290,21 +290,6 @@ export async function loadComment(
   return comment ?? null;
 }
 
-/** Ultimi post della bacheca per la Home (H-01), fissati compresi. */
-export async function getHomePosts(user: CurrentUser, limit = 3): Promise<FeedPost[]> {
-  const access = await postsRepository.getBoardAccess();
-  if (!access.canRead) return [];
-  const [topics, pinned, latest] = await Promise.all([
-    boardTopics(),
-    postsRepository.listFeedPosts({ topicId: null, pinned: true, limit }),
-    postsRepository.listFeedPosts({ topicId: null, pinned: false, limit }),
-  ]);
-  const rows = [...pinned, ...latest]
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
-    .slice(0, limit);
-  return toFeedPosts(rows, topicMap(topics), user.id, { withComments: false });
-}
-
 export type MentionCandidate = {
   id: string;
   name: string;

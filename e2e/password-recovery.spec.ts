@@ -17,7 +17,7 @@ async function findRecoveryLink(email: string): Promise<string | null> {
 }
 
 test("recupero password: email, link e nuova password", async ({ page }) => {
-  const { email, firstName } = E2E_USERS.recovery;
+  const { email } = E2E_USERS.recovery;
   await fetch(`${MAILPIT_URL}/api/v1/messages`, { method: "DELETE" });
 
   await page.goto("/login");
@@ -44,8 +44,8 @@ test("recupero password: email, link e nuova password", async ({ page }) => {
   await page.getByLabel("Ripeti la nuova password").fill(newPassword);
   await page.getByRole("button", { name: "Salva la password" }).click();
 
-  await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Ciao, ${firstName}!`);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bacheca");
 });
 
 test("un link di recupero non valido rimanda al login con un messaggio", async ({ page }) => {

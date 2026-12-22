@@ -55,7 +55,7 @@ type PostCardProps = {
 
 const NO_COMMENTS: FeedComment[] = [];
 
-/** Un post della bacheca (B-06): quelli dello staff hanno sfondo viola chiaro e "Coach". */
+/** Un post della bacheca (B-06): quelli dello staff hanno bordo viola, ombra e "Coach". */
 export function PostCard({
   post,
   basePath,
@@ -105,7 +105,7 @@ export function PostCard({
       aria-labelledby={`post-${post.id}-autore`}
       className={cn(
         "flex flex-col gap-3 rounded-[20px] border p-5",
-        post.author.isStaff ? "border-staff-post-border bg-staff-post" : "bg-card",
+        post.author.isStaff ? "border-staff-post-border bg-staff-post shadow-md" : "bg-card",
       )}
     >
       {post.pinned ? (

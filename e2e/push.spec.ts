@@ -106,7 +106,7 @@ test("la cliente attiva le push dal Profilo e un messaggio arriva senza il testo
   await withFakePushManager(context);
   const client = await context.newPage();
   await login(client, E2E_USERS.pusher.email);
-  await expect(client).toHaveURL(/\/app$/);
+  await expect(client).toHaveURL(/\/app\/bacheca$/);
 
   await client.goto("/app/profilo");
   const section = client.getByRole("region", { name: "Notifiche e app" });
@@ -222,7 +222,7 @@ test("la cliente vede le notifiche nella campanella e spegne le push", async ({ 
   await withFakePushManager(context);
   const client = await context.newPage();
   await login(client, E2E_USERS.pusher.email);
-  await expect(client).toHaveURL(/\/app$/);
+  await expect(client).toHaveURL(/\/app\/bacheca$/);
 
   const bell = client.getByRole("button", { name: /^Notifiche, \d+ da leggere/ });
   await bell.filter({ visible: true }).click();

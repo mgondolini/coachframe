@@ -70,6 +70,7 @@ function initialValues(video: AdminVideo | undefined, defaultModuleId: string): 
     note: video?.note ?? null,
     status: video?.status ?? "published",
     notifyClients: false,
+    isWelcome: video?.isWelcome ?? false,
   };
 }
 
@@ -445,6 +446,24 @@ function VideoDialogSession({
                   {audienceCount === null
                     ? t("notifyHintPending")
                     : t("notifyHint", { count: audienceCount })}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <input
+                id="video-welcome"
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0 accent-brand"
+                aria-describedby="video-welcome-nota"
+                {...register("isWelcome")}
+              />
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="video-welcome" className="min-h-6">
+                  {t("welcome")}
+                </Label>
+                <p id="video-welcome-nota" className="text-sm text-muted-foreground">
+                  {t("welcomeHint")}
                 </p>
               </div>
             </div>

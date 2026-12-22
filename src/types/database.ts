@@ -671,14 +671,14 @@ isOneToOne: false
                   ]
                 },"videos": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"duration_seconds": number | null,"id": string,"module_id": string,"note": Json | null,"position": number,"published_at": string | null,"status": Database["public"]['Enums']["video_status"],"thumbnail_url": string | null,"title": string,"updated_at": string,"updated_by": string | null,"youtube_channel": string,"youtube_id": string,"youtube_title": string
+                    "created_at": string,"created_by": string | null,"duration_seconds": number | null,"id": string,"is_welcome": boolean,"module_id": string,"note": Json | null,"position": number,"published_at": string | null,"status": Database["public"]['Enums']["video_status"],"thumbnail_url": string | null,"title": string,"updated_at": string,"updated_by": string | null,"youtube_channel": string,"youtube_id": string,"youtube_title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"id"?: string,"module_id": string,"note"?: Json | null,"position"?: number,"published_at"?: string | null,"status"?: Database["public"]['Enums']["video_status"],"thumbnail_url"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"youtube_channel"?: string,"youtube_id": string,"youtube_title"?: string
+                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"id"?: string,"is_welcome"?: boolean,"module_id": string,"note"?: Json | null,"position"?: number,"published_at"?: string | null,"status"?: Database["public"]['Enums']["video_status"],"thumbnail_url"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"youtube_channel"?: string,"youtube_id": string,"youtube_title"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"id"?: string,"module_id"?: string,"note"?: Json | null,"position"?: number,"published_at"?: string | null,"status"?: Database["public"]['Enums']["video_status"],"thumbnail_url"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"youtube_channel"?: string,"youtube_id"?: string,"youtube_title"?: string
+                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"id"?: string,"is_welcome"?: boolean,"module_id"?: string,"note"?: Json | null,"position"?: number,"published_at"?: string | null,"status"?: Database["public"]['Enums']["video_status"],"thumbnail_url"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"youtube_channel"?: string,"youtube_id"?: string,"youtube_title"?: string
                   }
                   Relationships: [
                     {
