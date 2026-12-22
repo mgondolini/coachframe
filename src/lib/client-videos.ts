@@ -344,3 +344,15 @@ export function sectionsToWatch(sections: readonly ModuleSection[]): ModuleSecti
     .map((section) => ({ ...section, items: section.items.filter((video) => !video.seen) }))
     .filter((section) => section.items.length > 0);
 }
+
+/** Sezione del video nella pagina del modulo e sua posizione ("video 2 di 2"). */
+export function sectionPosition(
+  sections: readonly ModuleSection[],
+  videoId: string,
+): { section: ModuleSection; number: number; total: number } | null {
+  for (const section of sections) {
+    const video = section.items.find((item) => item.id === videoId);
+    if (video) return { section, number: video.number, total: section.items.length };
+  }
+  return null;
+}
