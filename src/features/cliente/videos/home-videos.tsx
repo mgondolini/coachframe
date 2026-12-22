@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { VideoItem } from "@/lib/client-videos";
 
-import { VideoThumbnail } from "./video-thumbnail";
+import { VideoThumbnail } from "@/components/video/video-thumbnail";
 
 type HomeVideosProps = {
   continueWatching: VideoItem | null;
@@ -53,7 +53,7 @@ export function HomeVideos({ continueWatching: video, newVideos, newCount }: Hom
                   value={(video.positionSeconds / video.durationSeconds) * 100}
                 />
               ) : null}
-              <Button asChild className="min-h-11 self-start">
+              <Button asChild className="self-start">
                 <Link href={`/app/video/guarda/${video.id}`}>
                   <Play aria-hidden data-icon="inline-start" />
                   {t("resume")}

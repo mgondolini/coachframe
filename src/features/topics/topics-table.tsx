@@ -159,7 +159,7 @@ function TopicRow({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11"
+
             aria-label={t("edit", { name: topic.name })}
             onClick={onEdit}
           >
@@ -168,7 +168,7 @@ function TopicRow({
           <Button
             type="button"
             variant="secondary"
-            className="min-h-11"
+
             disabled={pending}
             onClick={toggleArchived}
             aria-label={

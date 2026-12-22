@@ -26,7 +26,7 @@ export function ChatReports({ reports }: { reports: ChatReport[] }) {
   return (
     <section aria-labelledby="chat-reports-title" className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <Button asChild variant="ghost" size="icon" className="size-11 shrink-0 lg:hidden">
+        <Button asChild variant="ghost" size="icon" className="shrink-0 lg:hidden">
           <Link href="/admin/chat" aria-label={t("back")}>
             <ArrowLeft aria-hidden className="size-5" />
           </Link>

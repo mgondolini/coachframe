@@ -262,18 +262,18 @@ export function RichTextEditor({
               }}
               className="min-h-11 flex-1"
             />
-            <Button type="button" className="min-h-11" onClick={applyLink}>
+            <Button type="button" onClick={applyLink}>
               {t("linkApply")}
             </Button>
             {state?.link ? (
-              <Button type="button" variant="outline" className="min-h-11" onClick={removeLink}>
+              <Button type="button" variant="outline" onClick={removeLink}>
                 {t("linkRemove")}
               </Button>
             ) : null}
             <Button
               type="button"
               variant="ghost"
-              className="min-h-11"
+
               onClick={() => {
                 setLinkOpen(false);
                 editor?.commands.focus();
@@ -324,7 +324,7 @@ function ToolButton({
       type="button"
       variant={pressed ? "secondary" : "ghost"}
       size="icon"
-      className="size-11"
+
       aria-label={label}
       title={label}
       aria-pressed={pressed === undefined ? undefined : pressed}

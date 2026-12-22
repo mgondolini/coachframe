@@ -592,14 +592,13 @@
       "latestPosts": "Ultimi post della bacheca",
       "goToBoard": "Vai alla bacheca",
       "postMeta": "{count, plural, =0 {Nessun commento} one {# commento} other {# commenti}}",
-      "noPosts": "Ancora nessun post in bacheca.",
-      "coachMessage": {
-        "title": "Ultimo messaggio dai coach",
-        "open": "Apri la chat",
-        "yesterday": "Ieri, {time}",
-        "empty": "Ancora nessun messaggio dai coach di riferimento. Quando ti scrivono, lo trovi qui.",
-        "sent": "Risposta inviata."
-      }
+      "noPosts": "Ancora nessun post in bacheca."
+    },
+    "lastMessage": {
+      "title": "Ultimo messaggio dai coach",
+      "open": "Apri la chat",
+      "yesterday": "Ieri, {time}",
+      "empty": "Nessun messaggio dai coach"
     }
   },
   "team": {
@@ -851,17 +850,6 @@
       "new": "Nuovo",
       "seen": "Già visto",
       "playing": "In riproduzione",
-      "submodules": "Sottomoduli",
-      "moduleVideos": "Video del modulo",
-      "moduleEmptyTitle": "Ancora nessun video in questo modulo",
-      "moduleEmptyDescription": "Quando il team di coaching li aggiunge, li trovi qui.",
-      "filter": {
-        "label": "Filtra i video",
-        "all": "Tutti · {count}",
-        "toWatch": "Da guardare · {count}"
-      },
-      "allSeen": "Hai già guardato tutti i video di questo modulo.",
-      "seenHint": "La spunta indica i video che hai già guardato.",
       "addedOn": "Aggiunto il {date}",
       "minutes": "{count} min",
       "next": "Video successivo",
@@ -886,6 +874,32 @@
         "title": "Video non trovato",
         "description": "Questo contenuto non c'è o non fa parte del tuo percorso.",
         "back": "Torna ai video"
+      },
+      "module": {
+        "seenOfTotal": "{seen} di {total} video visti",
+        "progressLabel": "Video visti in {module}",
+        "continue": "Continua da qui",
+        "start": "Inizia il modulo",
+        "finished": "Hai finito il modulo",
+        "finishedDescription": "Hai visto tutti i video. Puoi riguardarli quando vuoi qui sotto.",
+        "contents": "Contenuti",
+        "filter": {
+          "label": "Filtra i video",
+          "all": "Tutti · {count}",
+          "toWatch": "Da guardare · {count}"
+        },
+        "introLabel": "Introduzione",
+        "introTitle": "Prima di iniziare",
+        "submoduleLabel": "Sottomodulo {index}",
+        "sectionProgress": "{total, plural, one {# video} other {# video}} · {seen} di {total} visti",
+        "sectionDone": "{total, plural, one {# video} other {# video}} · completato",
+        "watched": "Visto",
+        "watchedWithDuration": "Visto · {duration}",
+        "upNext": "Prossimo da guardare",
+        "number": "Video {number}",
+        "allSeen": "Hai visto tutti i video di questo modulo",
+        "emptyTitle": "Ancora nessun video in questo modulo",
+        "emptyDescription": "Quando il team di coaching li aggiunge, li trovi qui."
       }
     },
     "dialog": {

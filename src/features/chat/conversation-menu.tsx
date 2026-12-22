@@ -71,7 +71,7 @@ export function ConversationMenu({ conversationId, muted, canReport }: Conversat
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 shrink-0"
+            className="shrink-0"
             aria-label={t("label")}
             disabled={pending}
           >
@@ -181,11 +181,11 @@ function ReportDialog({
           </div>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline" className="min-h-11" disabled={pending}>
+              <Button type="button" variant="outline" disabled={pending}>
                 {tc("cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" className="min-h-11" disabled={pending}>
+            <Button type="submit" disabled={pending}>
               {pending ? tc("wait") : t("submit")}
             </Button>
           </DialogFooter>

@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CoachNote } from "@/features/cliente/videos/coach-note";
 import { VideoBreadcrumb } from "@/features/cliente/videos/video-breadcrumb";
-import { VideoRow } from "@/features/cliente/videos/video-row";
+import { VideoListItem } from "@/features/cliente/videos/video-list-item";
 import { YouTubePlayer } from "@/features/cliente/videos/youtube-player";
 import { requireUser } from "@/server/services/auth.service";
 import { getClientVideo } from "@/server/services/videos.service";
@@ -43,13 +43,18 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
       <VideoBreadcrumb
         items={[
           { href: `/app/video/${page.root.id}`, label: page.root.title },
-          ...(page.module.id !== page.root.id
-            ? [{ href: `/app/video/${page.module.id}`, label: page.module.title }]
+          ...(page.submodule
+            ? [
+                {
+                  href: `/app/video/${page.root.id}#${page.submodule.anchor}`,
+                  label: page.submodule.title,
+                },
+              ]
             : []),
           { label: video.title },
         ]}
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-8">
         <div className="flex flex-col gap-5">
           <YouTubePlayer
             videoId={video.id}
@@ -71,7 +76,7 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
             </p>
           </div>
           {page.next ? (
-            <Button asChild className="min-h-11 self-start">
+            <Button asChild className="self-start">
               <Link href={`/app/video/guarda/${page.next.id}`}>
                 {t("next")}
                 <span className="sr-only">: {page.next.title}</span>
@@ -94,7 +99,7 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
           <ul className="flex flex-col gap-1">
             {page.list.map((item) => (
               <li key={item.id}>
-                <VideoRow video={item} current={item.id === video.id} compact />
+                <VideoListItem video={item} current={item.id === video.id} compact />
               </li>
             ))}
           </ul>

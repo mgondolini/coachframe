@@ -104,6 +104,9 @@
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
 
+  /* Schermi grandi (1440 px): per esempio 3 colonne di moduli nella pagina Video. */
+  --breakpoint-wide: 90rem;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

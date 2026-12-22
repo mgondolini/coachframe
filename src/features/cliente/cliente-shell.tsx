@@ -3,6 +3,7 @@ import { type ReactNode, Suspense } from "react";
 import { Brand, BrandSkeleton } from "@/components/layout/brand";
 import { NavLink } from "@/components/layout/nav-link";
 import type { NavItem } from "@/components/layout/nav-types";
+import { PageContainer } from "@/components/layout/page-container";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SkipLink } from "@/components/layout/skip-link";
 import { cn } from "@/lib/utils";
@@ -57,16 +58,10 @@ export function ClienteShell({
             {accountCompact}
           </div>
         </header>
-        <main
-          id="contenuto"
-          tabIndex={-1}
-          className={cn(
-            "mx-auto w-full max-w-4xl flex-1 px-4 py-6 outline-none sm:px-8 lg:py-10",
-            hasNav && "pb-28 lg:pb-10",
-          )}
-        >
+        {/* Sotto lg restano gli spazi dell'area cliente, con la barra in basso. */}
+        <PageContainer className={cn("max-lg:py-6", hasNav && "max-lg:pb-28")}>
           {children}
-        </main>
+        </PageContainer>
       </div>
 
       {hasNav ? (
@@ -74,9 +69,10 @@ export function ClienteShell({
           aria-label={t("mainMenu")}
           className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-lg lg:hidden"
         >
-          <ul className="mx-auto flex max-w-lg gap-1 px-2 py-1.5">
+          {/* Colonne uguali: la pillola della voce attiva ha la stessa misura su ogni pagina. */}
+          <ul className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col gap-1 px-2 py-1.5">
             {items.map((item) => (
-              <li key={item.href} className="flex flex-1">
+              <li key={item.href} className="flex min-w-0">
                 <NavLink item={item} variant="bottom" />
               </li>
             ))}

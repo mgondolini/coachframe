@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildLibrary,
+  buildModuleContents,
   continueWatching,
   isNewVideo,
   type LibraryVideo,
   newVideos,
+  nextToWatch,
   nextVideo,
   resumeFrom,
   searchVideos,
+  sectionsToWatch,
+  submoduleAnchors,
+  type VideoItem,
   videosOfModule,
   type VideoView,
 } from "./client-videos";
@@ -130,5 +135,125 @@ describe("elenchi", () => {
     expect(resumeFrom({ seen: false, positionSeconds: 148 })).toBe(148);
     expect(resumeFrom({ seen: true, positionSeconds: 148 })).toBe(0);
     expect(resumeFrom({ seen: false, positionSeconds: 2 })).toBe(0);
+  });
+});
+
+describe("pagina del modulo (V-02)", () => {
+  const item = (
+    id: string,
+    moduleId: string,
+    position: number,
+    state: { seen?: boolean; isNew?: boolean } = {},
+  ): VideoItem => ({
+    ...video(id, moduleId, position, 1),
+    isNew: state.isNew ?? false,
+    seen: state.seen ?? false,
+    positionSeconds: 0,
+    submoduleTitle: null,
+    path: [],
+  });
+  const root = { id: "corso", title: "Corso", description: "" };
+  const subs = [
+    { id: "s1", title: "Comunicare bene", description: "" },
+    { id: "vuoto", title: "Vuoto", description: "" },
+    { id: "s2", title: "Scrivere per vendere", description: "" },
+  ];
+
+  it("mette i video diretti in Introduzione, poi una sezione per sottomodulo con video", () => {
+    const contents = buildModuleContents(root, subs, [
+      item("s2a", "s2", 1),
+      item("i2", "corso", 2, { isNew: true }),
+      item("s1a", "s1", 1, { seen: true }),
+      item("i1", "corso", 1, { seen: true }),
+      item("altro", "altro-modulo", 1),
+    ]);
+    expect(
+      contents.sections.map((section) => [section.kind, section.index, section.anchor]),
+    ).toEqual([
+      ["intro", null, "introduzione"],
+      ["submodule", 1, "sottomodulo-comunicare-bene"],
+      ["submodule", 2, "sottomodulo-scrivere-per-vendere"],
+    ]);
+    expect(contents.sections[0]?.items.map((video) => [video.id, video.number])).toEqual([
+      ["i1", 1],
+      ["i2", 2],
+    ]);
+    // Ogni video una volta sola; quelli di altri moduli restano fuori.
+    const ids = contents.sections.flatMap((section) => section.items.map((video) => video.id));
+    expect(ids).toEqual(["i1", "i2", "s1a", "s2a"]);
+  });
+
+  it("conta i video di ogni sezione e dell'intero modulo", () => {
+    const contents = buildModuleContents(root, subs, [
+      item("i1", "corso", 1, { seen: true }),
+      item("i2", "corso", 2, { isNew: true }),
+      item("s1a", "s1", 1, { seen: true }),
+      item("s1b", "s1", 2, { isNew: true }),
+      item("s2a", "s2", 1, { seen: true }),
+    ]);
+    expect(contents.counts).toEqual({ videos: 5, newVideos: 2, seen: 3 });
+    expect(
+      contents.sections.map(({ videos, newVideos, seen }) => ({ videos, newVideos, seen })),
+    ).toEqual([
+      { videos: 2, newVideos: 1, seen: 1 },
+      { videos: 2, newVideos: 1, seen: 1 },
+      { videos: 1, newVideos: 0, seen: 1 },
+    ]);
+  });
+
+  it("il prossimo video è il primo non visto nell'ordine del modulo", () => {
+    const none = buildModuleContents(root, subs, [item("i1", "corso", 1), item("s1a", "s1", 1)]);
+    expect(none.next?.id).toBe("i1");
+
+    // Visto un video più avanti: si riparte comunque dal primo non visto.
+    const skipped = buildModuleContents(root, subs, [
+      item("i1", "corso", 1, { seen: true }),
+      item("s1a", "s1", 1),
+      item("s2a", "s2", 1, { seen: true }),
+    ]);
+    expect(skipped.next?.id).toBe("s1a");
+
+    const done = buildModuleContents(root, subs, [
+      item("i1", "corso", 1, { seen: true }),
+      item("s2a", "s2", 1, { seen: true }),
+    ]);
+    expect(done.next).toBeNull();
+    expect(nextToWatch([])).toBeNull();
+  });
+
+  it("senza video diretti non c'è l'introduzione", () => {
+    const contents = buildModuleContents(root, subs, [item("s2a", "s2", 1)]);
+    expect(contents.sections.map((section) => section.anchor)).toEqual([
+      "sottomodulo-scrivere-per-vendere",
+    ]);
+    expect(contents.sections[0]?.index).toBe(1);
+  });
+
+  it("Da guardare toglie i video visti e le sezioni completate, e tiene i numeri", () => {
+    const contents = buildModuleContents(root, subs, [
+      item("i1", "corso", 1, { seen: true }),
+      item("i2", "corso", 2),
+      item("s1a", "s1", 1, { seen: true }),
+    ]);
+    const shown = sectionsToWatch(contents.sections);
+    expect(shown.map((section) => section.anchor)).toEqual(["introduzione"]);
+    expect(shown[0]?.items.map((video) => [video.id, video.number])).toEqual([["i2", 2]]);
+    // I conteggi della sezione restano quelli di tutti i suoi video.
+    expect(shown[0]?.videos).toBe(2);
+  });
+
+  it("ancore dei sottomoduli: senza accenti, uniche, con un numero se il titolo è vuoto", () => {
+    const anchors = submoduleAnchors([
+      { id: "a", title: "Perché vendere?" },
+      { id: "b", title: "Perché vendere" },
+      { id: "c", title: "!!!" },
+      { id: "d", title: "Introduzione" },
+    ]);
+    expect([...anchors.values()]).toEqual([
+      "sottomodulo-perche-vendere",
+      "sottomodulo-perche-vendere-2",
+      "sottomodulo-3",
+      "sottomodulo-introduzione",
+    ]);
   });
 });

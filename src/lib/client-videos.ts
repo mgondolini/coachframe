@@ -210,3 +210,137 @@ export function newVideos(videos: VideoItem[], limit = HOME_NEW_VIDEOS): VideoIt
 export function resumeFrom(video: { seen: boolean; positionSeconds: number }): number {
   return !video.seen && video.positionSeconds >= 5 ? video.positionSeconds : 0;
 }
+
+// ---------------------------------------------------------------------------
+// Pagina del modulo (V-02): i video diretti in "Introduzione", poi una sezione per
+// sottomodulo. Ogni video sta in una sola sezione, nell'ordine scelto dall'admin.
+// ---------------------------------------------------------------------------
+
+/** Video in una sezione, con il suo numero d'ordine nella sezione (1, 2…). */
+export type SectionVideo = VideoItem & { number: number };
+
+export type ModuleSection = Counts & {
+  /** Id del modulo o del sottomodulo da cui vengono i video. */
+  moduleId: string;
+  kind: "intro" | "submodule";
+  /** Numero del sottomodulo tra quelli mostrati (1, 2…); null per l'introduzione. */
+  index: number | null;
+  /** Ancora nell'indirizzo, es. "sottomodulo-comunicare-bene". */
+  anchor: string;
+  title: string;
+  description: string;
+  items: SectionVideo[];
+};
+
+export type ModuleContents = {
+  sections: ModuleSection[];
+  /** Intero modulo: video diretti più quelli dei sottomoduli. */
+  counts: Counts;
+  /** Primo video non visto nell'ordine del modulo; null se li ha visti tutti. */
+  next: SectionVideo | null;
+};
+
+/** Ancora dell'introduzione. */
+export const INTRO_ANCHOR = "introduzione";
+const SUBMODULE_ANCHOR = "sottomodulo";
+
+function slugify(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Ancore dei sottomoduli, nell'ordine dato: "sottomodulo-<titolo>", con un numero in fondo
+ * se due titoli danno la stessa ancora.
+ */
+export function submoduleAnchors(
+  submodules: readonly { id: string; title: string }[],
+): Map<string, string> {
+  const taken = new Set<string>([INTRO_ANCHOR]);
+  const anchors = new Map<string, string>();
+  submodules.forEach((submodule, index) => {
+    const slug = slugify(submodule.title);
+    const base = slug ? `${SUBMODULE_ANCHOR}-${slug}` : `${SUBMODULE_ANCHOR}-${index + 1}`;
+    let anchor = base;
+    for (let n = 2; taken.has(anchor); n++) anchor = `${base}-${n}`;
+    taken.add(anchor);
+    anchors.set(submodule.id, anchor);
+  });
+  return anchors;
+}
+
+/** Primo video non visto nell'ordine delle sezioni. */
+export function nextToWatch<T extends { seen: boolean }>(
+  sections: readonly { items: T[] }[],
+): T | null {
+  for (const section of sections) {
+    const video = section.items.find((item) => !item.seen);
+    if (video) return video;
+  }
+  return null;
+}
+
+/**
+ * Sezioni della pagina di un modulo principale. I video arrivano già filtrati dalla RLS;
+ * un sottomodulo senza video visibili non ha sezione.
+ */
+export function buildModuleContents(
+  root: { id: string; title: string; description: string },
+  submodules: readonly { id: string; title: string; description: string }[],
+  videos: readonly VideoItem[],
+): ModuleContents {
+  const of = (moduleId: string): SectionVideo[] =>
+    videos
+      .filter((video) => video.moduleId === moduleId)
+      .sort((a, b) => a.position - b.position)
+      .map((video, index) => ({ ...video, number: index + 1 }));
+  const anchors = submoduleAnchors(submodules);
+  const sections: ModuleSection[] = [];
+
+  const intro = of(root.id);
+  if (intro.length) {
+    sections.push({
+      moduleId: root.id,
+      kind: "intro",
+      index: null,
+      anchor: INTRO_ANCHOR,
+      title: root.title,
+      description: "",
+      items: intro,
+      ...countOf(intro),
+    });
+  }
+  let index = 0;
+  for (const submodule of submodules) {
+    const items = of(submodule.id);
+    if (!items.length) continue;
+    index += 1;
+    sections.push({
+      moduleId: submodule.id,
+      kind: "submodule",
+      index,
+      anchor: anchors.get(submodule.id) ?? `${SUBMODULE_ANCHOR}-${index}`,
+      title: submodule.title,
+      description: submodule.description,
+      items,
+      ...countOf(items),
+    });
+  }
+
+  return {
+    sections,
+    counts: countOf(sections.flatMap((section) => section.items)),
+    next: nextToWatch(sections),
+  };
+}
+
+/** Filtro "Da guardare": solo i video non visti, e solo le sezioni che ne hanno ancora. */
+export function sectionsToWatch(sections: readonly ModuleSection[]): ModuleSection[] {
+  return sections
+    .map((section) => ({ ...section, items: section.items.filter((video) => !video.seen) }))
+    .filter((section) => section.items.length > 0);
+}

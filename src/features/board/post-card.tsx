@@ -139,7 +139,7 @@ export function PostCard({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="-mt-1 -mr-2 size-11 shrink-0"
+                className="-mt-1 -mr-2 shrink-0"
                 aria-label={t("actions", { name })}
                 disabled={pending}
               >
