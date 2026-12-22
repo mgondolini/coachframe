@@ -178,3 +178,14 @@
     cursor: pointer;
   }
 }
+
+/*
+ * Badge di Netlify nelle anteprime (deploy preview): lo script lo fissa in fondo alla pagina con
+ * uno stile in linea. Sotto lg lo alziamo sopra la barra di navigazione in basso del cliente.
+ * In produzione l'elemento non c'è e la regola non ha effetto.
+ */
+@media (width < 64rem) {
+  div[data-netlify-site-id] {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
