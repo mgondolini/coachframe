@@ -13,7 +13,6 @@ test.describe.configure({ mode: "serial" });
 const run = Date.now().toString(36).slice(-5);
 const texts = {
   first: `Wanda, hai visto il nuovo modulo? ${run}`,
-  quickReply: `Sì, lo guardo stasera ${run}`,
   second: `Perfetto, poi dimmi ${run}`,
   muted: `Messaggio a chat silenziata ${run}`,
   secret: `Segreto tra clienti ${run}`,
@@ -78,7 +77,10 @@ test("tempo reale: Home, notifica senza testo, online, sta scrivendo e Letto", a
 
   // Prima del primo messaggio la Home lo dice.
   const card = client.getByRole("region", { name: "Ultimo messaggio dai coach" });
-  await expect(card.getByText(/Ancora nessun messaggio dai coach/)).toBeVisible();
+  await expect(card.getByRole("link", { name: "Nessun messaggio dai coach" })).toHaveAttribute(
+    "href",
+    "/app/chat",
+  );
 
   await coach.goto("/admin/chat");
   await chatList(coach)
@@ -101,11 +103,12 @@ test("tempo reale: Home, notifica senza testo, online, sta scrivendo e Letto", a
   await expect(menu).not.toContainText(texts.first);
   await client.keyboard.press("Escape");
 
-  // Risposta rapida dalla Home: arriva al coach.
-  await card.getByLabel("Messaggio").fill(texts.quickReply);
-  await card.getByLabel("Messaggio").press("Enter");
-  await expect(card.getByText("Risposta inviata.")).toBeVisible();
-  await expect(coachConversation.getByText(texts.quickReply)).toBeVisible({ timeout: 15_000 });
+  // Solo l'anteprima: nessun campo di scrittura, tutta la card apre la conversazione.
+  await expect(card.getByRole("textbox")).toHaveCount(0);
+  await expect(card.getByRole("link").filter({ hasText: texts.first })).toHaveAttribute(
+    "href",
+    `/app/chat/${coachChatId}`,
+  );
 
   // Aprire la chat segna come letta anche la notifica.
   await card.getByRole("link", { name: "Apri la chat" }).click();

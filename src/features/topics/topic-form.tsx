@@ -107,7 +107,7 @@ export function TopicForm({ topic, onDone }: TopicFormProps) {
         <span className="text-sm font-medium">{t("preview")}</span>
         <TopicBadge name={name.trim() || t("previewPlaceholder")} color={color} />
       </div>
-      <Button type="submit" disabled={pending} className="min-h-11 self-stretch sm:self-start">
+      <Button type="submit" disabled={pending} className="self-stretch sm:self-start">
         {pending ? t("saving") : topic ? t("save") : t("add")}
       </Button>
     </form>

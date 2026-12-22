@@ -14,7 +14,7 @@ export function ChatNotFound({ basePath }: { basePath: string }) {
       </span>
       <h2 className="text-lg font-semibold">{t("title")}</h2>
       <p className="text-base text-muted-foreground">{t("description")}</p>
-      <Button asChild variant="outline" className="min-h-11">
+      <Button asChild variant="outline">
         <Link href={basePath}>{t("back")}</Link>
       </Button>
     </div>

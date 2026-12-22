@@ -76,7 +76,7 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
             </p>
           </div>
           {page.next ? (
-            <Button asChild className="min-h-11 self-start">
+            <Button asChild className="self-start">
               <Link href={`/app/video/guarda/${page.next.id}`}>
                 {t("next")}
                 <span className="sr-only">: {page.next.title}</span>

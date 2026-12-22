@@ -53,7 +53,7 @@ export function HomeVideos({ continueWatching: video, newVideos, newCount }: Hom
                   value={(video.positionSeconds / video.durationSeconds) * 100}
                 />
               ) : null}
-              <Button asChild className="min-h-11 self-start">
+              <Button asChild className="self-start">
                 <Link href={`/app/video/guarda/${video.id}`}>
                   <Play aria-hidden data-icon="inline-start" />
                   {t("resume")}

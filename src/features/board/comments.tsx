@@ -171,7 +171,7 @@ export function PostInteractions({
           <Button
             type="button"
             variant="ghost"
-            className="-ml-3 min-h-11 font-semibold"
+            className="-ml-3 font-semibold"
             onClick={loadAll}
             disabled={loading}
           >
@@ -342,7 +342,7 @@ function CommentForm({
         <Button
           type="submit"
           size="icon"
-          className="size-11 shrink-0 rounded-full"
+          className="shrink-0 rounded-full"
           disabled={pending || body.trim().length === 0}
           aria-label={edit ? tc("save") : t("send")}
         >
@@ -358,7 +358,7 @@ function CommentForm({
         <Button
           type="button"
           variant="ghost"
-          className="min-h-11 self-start"
+          className="self-start"
           onClick={onCancel}
           disabled={pending}
         >
@@ -475,7 +475,7 @@ function CommentItem({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-11"
+
               aria-label={t("edit")}
               onClick={() => setEditing(true)}
             >

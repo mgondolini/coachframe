@@ -105,7 +105,7 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
           <p id="nuovo-post-temi-nota" className="text-sm text-muted-foreground">
             {t("topicsHint", { max: POST_TOPICS_MAX })}
           </p>
-          <Button type="submit" disabled={pending || !ready} className="min-h-11 px-6">
+          <Button type="submit" disabled={pending || !ready} className="px-6">
             {pending ? t("publishing") : t("publish")}
           </Button>
         </div>

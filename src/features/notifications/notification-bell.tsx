@@ -96,7 +96,7 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
           type="button"
           variant="outline"
           size="icon"
-          className="relative size-11 shrink-0 rounded-[14px] bg-card"
+          className="relative shrink-0 rounded-[14px] bg-card"
           aria-label={label}
         >
           <Bell aria-hidden className="size-5" />
@@ -119,7 +119,7 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
             <Button
               type="button"
               variant="ghost"
-              className="min-h-11 text-sm"
+              className="text-sm"
               disabled={pending}
               onClick={() => markRead(null)}
             >

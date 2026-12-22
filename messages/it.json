@@ -592,14 +592,13 @@
       "latestPosts": "Ultimi post della bacheca",
       "goToBoard": "Vai alla bacheca",
       "postMeta": "{count, plural, =0 {Nessun commento} one {# commento} other {# commenti}}",
-      "noPosts": "Ancora nessun post in bacheca.",
-      "coachMessage": {
-        "title": "Ultimo messaggio dai coach",
-        "open": "Apri la chat",
-        "yesterday": "Ieri, {time}",
-        "empty": "Ancora nessun messaggio dai coach di riferimento. Quando ti scrivono, lo trovi qui.",
-        "sent": "Risposta inviata."
-      }
+      "noPosts": "Ancora nessun post in bacheca."
+    },
+    "lastMessage": {
+      "title": "Ultimo messaggio dai coach",
+      "open": "Apri la chat",
+      "yesterday": "Ieri, {time}",
+      "empty": "Nessun messaggio dai coach"
     }
   },
   "team": {

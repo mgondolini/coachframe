@@ -59,7 +59,7 @@ export function NewChat({ basePath, canStart, initial }: NewChatProps) {
   return (
     <section aria-labelledby="nuova-chat-titolo" className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center gap-2 border-b bg-card px-2 py-2.5 sm:px-4">
-        <Button asChild variant="ghost" size="icon" className="size-11 shrink-0 lg:hidden">
+        <Button asChild variant="ghost" size="icon" className="shrink-0 lg:hidden">
           <Link href={basePath} aria-label={tc("back")}>
             <ArrowLeft aria-hidden className="size-5" />
           </Link>
@@ -149,7 +149,7 @@ function PeopleSection({
               ) : null}
             </span>
             {person.conversationId ? (
-              <Button asChild variant="outline" className="min-h-11">
+              <Button asChild variant="outline">
                 <Link
                   href={`${basePath}/${person.conversationId}`}
                   aria-label={t("writeTo", { name: person.name })}
@@ -161,7 +161,7 @@ function PeopleSection({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11"
+
                 disabled={pending}
                 aria-label={t("writeTo", { name: person.name })}
                 onClick={() => onStart(person)}

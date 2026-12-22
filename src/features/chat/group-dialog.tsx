@@ -243,11 +243,11 @@ export function GroupDialog({ trigger, mode }: GroupDialogProps) {
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline" className="min-h-11" disabled={pending}>
+              <Button type="button" variant="outline" disabled={pending}>
                 {tc("cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" className="min-h-11" disabled={pending}>
+            <Button type="submit" disabled={pending}>
               {pending ? tc("wait") : mode.kind === "edit" ? tc("save") : t("create")}
             </Button>
           </DialogFooter>

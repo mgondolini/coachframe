@@ -98,12 +98,7 @@ export function ClientModules({ clientId, overview }: ClientModulesProps) {
       <DetailCard
         title={t("title")}
         aside={
-          <Button
-            type="button"
-            onClick={unlockAll}
-            disabled={pending || locked.length === 0}
-            className="min-h-11"
-          >
+          <Button type="button" onClick={unlockAll} disabled={pending || locked.length === 0}>
             <LockOpen aria-hidden data-icon="inline-start" />
             {t("unlockAll")}
           </Button>

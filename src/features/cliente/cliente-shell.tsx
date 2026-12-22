@@ -69,9 +69,10 @@ export function ClienteShell({
           aria-label={t("mainMenu")}
           className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-lg lg:hidden"
         >
-          <ul className="mx-auto flex max-w-lg gap-1 px-2 py-1.5">
+          {/* Colonne uguali: la pillola della voce attiva ha la stessa misura su ogni pagina. */}
+          <ul className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col gap-1 px-2 py-1.5">
             {items.map((item) => (
-              <li key={item.href} className="flex flex-1">
+              <li key={item.href} className="flex min-w-0">
                 <NavLink item={item} variant="bottom" />
               </li>
             ))}

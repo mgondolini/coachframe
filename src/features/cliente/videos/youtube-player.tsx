@@ -180,7 +180,7 @@ export function YouTubePlayer({ videoId, youtubeId, title, startAt }: YouTubePla
       {resumed ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>{t("resumedFrom", { time: formatDuration(startAt) })}</span>
-          <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={restart}>
+          <Button type="button" variant="ghost" size="sm" onClick={restart}>
             <RotateCcw aria-hidden data-icon="inline-start" />
             {t("restart")}
           </Button>

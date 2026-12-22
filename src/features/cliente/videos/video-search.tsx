@@ -21,7 +21,7 @@ export function VideoSearch({ query }: { query: string }) {
         maxLength={100}
         className="min-h-11 flex-1"
       />
-      <Button type="submit" className="min-h-11">
+      <Button type="submit">
         <Search aria-hidden data-icon="inline-start" />
         {t("submit")}
       </Button>

@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, type KeyboardEvent, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CONTROL_MIN_HEIGHT, CONTROL_RADIUS } from "@/components/ui/control";
 import { useErrorText } from "@/i18n/use-error-text";
+import { cn } from "@/lib/utils";
 import {
   CHAT_ATTACHMENT_TYPES,
   CHAT_TYPING_THROTTLE_MS,
@@ -131,7 +133,7 @@ export function MessageComposer({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 rounded-full"
+            className="rounded-full"
             aria-label={t("removeAttachment", { name: file.name })}
             onClick={() => setFile(null)}
             disabled={pending}
@@ -159,7 +161,7 @@ export function MessageComposer({
           type="button"
           variant="secondary"
           size="icon"
-          className="size-11 shrink-0 rounded-[14px]"
+          className="shrink-0"
           aria-label={t("attach")}
           onClick={() => fileInput.current?.click()}
           disabled={pending}
@@ -186,17 +188,22 @@ export function MessageComposer({
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             autoFocus={Boolean(initialDraft)}
-            className="field-sizing-content max-h-40 min-h-11 w-full resize-none rounded-[22px] border border-input bg-card px-4 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className={cn(
+              CONTROL_MIN_HEIGHT.default,
+              CONTROL_RADIUS,
+              // Cresce con il testo fino a 4 righe, poi scorre: i pulsanti restano quadrati.
+              "field-sizing-content max-h-[calc(4lh+1.25rem+2px)] w-full resize-none overflow-y-auto border border-input bg-card px-4 py-2.5 text-base leading-6 outline-none placeholder:truncate placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+            )}
           />
         </label>
         <Button
           type="submit"
-          className="min-h-11 shrink-0 rounded-[14px] px-4 text-base font-semibold"
+          size="icon"
+          className="shrink-0"
           disabled={pending || (!body.trim() && !file)}
         >
           <SendHorizontal aria-hidden className="size-5" />
-          <span className="hidden sm:inline">{pending ? t("sending") : t("send")}</span>
-          <span className="sr-only sm:hidden">{t("send")}</span>
+          <span className="sr-only">{pending ? t("sending") : t("send")}</span>
         </Button>
       </div>
     </form>

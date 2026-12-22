@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CONTROL_HEIGHT, CONTROL_RADIUS } from "@/components/ui/control";
 import { relativeDay } from "@/lib/chat";
 import { useRealtimeInserts } from "@/lib/supabase/realtime";
 import { cn } from "@/lib/utils";
@@ -95,7 +96,7 @@ export function ChatList({ initial, basePath }: ChatListProps) {
     <nav aria-label={t("label")} className="flex min-h-0 flex-1 flex-col gap-2 p-3">
       <div className="flex flex-col gap-2">
         {list.canStart ? (
-          <Button asChild className="min-h-11 rounded-[14px] text-base font-semibold">
+          <Button asChild className="w-full text-base font-semibold">
             <Link href={`${basePath}/nuova`}>
               <Plus aria-hidden className="size-5" />
               {t("new")}
@@ -105,7 +106,7 @@ export function ChatList({ initial, basePath }: ChatListProps) {
         {list.openReports !== null ? (
           <Link
             href={`${basePath}/segnalazioni`}
-            className="flex min-h-11 items-center gap-2 rounded-[14px] px-3 text-sm font-medium text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Flag aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <span className="flex-1">{t("reports")}</span>
@@ -121,7 +122,7 @@ export function ChatList({ initial, basePath }: ChatListProps) {
           <GroupDialog
             mode={{ kind: "create" }}
             trigger={
-              <Button type="button" variant="outline" className="min-h-11 rounded-[14px] text-base">
+              <Button type="button" variant="outline" className="w-full text-base">
                 <Plus aria-hidden className="size-5" />
                 {t("newGroup")}
               </Button>
@@ -129,7 +130,13 @@ export function ChatList({ initial, basePath }: ChatListProps) {
           />
         ) : null}
         {list.conversations.length > 0 ? (
-          <label className="flex min-h-11 items-center gap-2 rounded-[14px] border border-input bg-card px-3 focus-within:ring-3 focus-within:ring-ring/50">
+          <label
+            className={cn(
+              CONTROL_HEIGHT.default,
+              CONTROL_RADIUS,
+              "flex w-full items-center gap-2 border border-input bg-card px-3 focus-within:ring-3 focus-within:ring-ring/50",
+            )}
+          >
             <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <span className="sr-only">{t("searchLabel")}</span>
             <input
