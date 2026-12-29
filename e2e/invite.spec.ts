@@ -45,7 +45,7 @@ test("dall'invito su WhatsApp alla bacheca del cliente", async ({ browser, page,
   expect(waUrl.pathname).toBe(`/${phone.slice(1)}`);
   const message = waUrl.searchParams.get("text") ?? "";
   expect(message).toMatch(
-    /^Ciao Giulia, ecco il tuo link personale per entrare in Coachframe: http\S+\/invito\/[\w-]{43}$/,
+    /^Ciao Giulia, ecco il tuo link personale per entrare in WellUp: http\S+\/invito\/[\w-]{43}$/,
   );
   const inviteLink = new URL(message.split(": ").at(-1)!);
   await popup.close();
@@ -55,7 +55,7 @@ test("dall'invito su WhatsApp alla bacheca del cliente", async ({ browser, page,
   const clientPage = await clientContext.newPage();
   await clientPage.goto(inviteLink.pathname);
   await expect(clientPage.getByRole("heading", { level: 1 })).toHaveText(
-    "Ti diamo il benvenuto in Coachframe",
+    "Ti diamo il benvenuto in WellUp",
   );
   await expect(clientPage.getByLabel("Nome", { exact: true })).toHaveValue("Giulia");
   await expect(clientPage.getByLabel("Cognome")).toHaveValue("Bianchi");

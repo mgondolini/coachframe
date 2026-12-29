@@ -41,11 +41,11 @@ export function FeaturedVideoCard({ featured }: { featured: FeaturedVideo }) {
         <span className="flex flex-col justify-center gap-2">
           <span className="text-sm opacity-90">{video.path.join(" › ")}</span>
           {video.isNew ? (
-            <Badge variant="peach" className="self-start">
+            <Badge variant="new" className="self-start">
               {t("new")}
             </Badge>
           ) : null}
-          <span className="text-xl font-semibold">{video.title}</span>
+          <span className="font-heading text-xl">{video.title}</span>
           {resuming && video.durationSeconds ? (
             <ProgressBar
               tone="inverse"

@@ -37,7 +37,7 @@ test("post, menzione, commento e Mi piace arrivano nell'altro browser", async ({
   const option = client.getByRole("option", { name: /Cora Test/ });
   await expect(option).toBeVisible();
   await textarea.press("Enter");
-  await expect(textarea).toHaveValue(`${texts.post.replace(" Grazie", "")} @Cora Test `);
+  await expect(textarea).toHaveText(`${texts.post.replace(" Grazie", "")} @Cora Test`);
   await textarea.pressSequentially("Grazie");
   await client
     .getByRole("form", { name: "Nuovo post" })

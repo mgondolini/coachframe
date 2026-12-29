@@ -60,8 +60,8 @@ const SWATCHES = [
   { name: "muted-foreground", label: "Testo secondario", className: "bg-muted-foreground" },
   { name: "border", label: "Bordo", className: "bg-border" },
   { name: "input", label: "Bordo campi", className: "bg-input" },
-  { name: "brand", label: "Viola", className: "bg-brand" },
-  { name: "primary", label: "Arancio", className: "bg-primary" },
+  { name: "brand", label: "Verde foresta", className: "bg-brand" },
+  { name: "primary", label: "Lime", className: "bg-primary" },
   { name: "wisteria", label: "Glicine", className: "bg-wisteria" },
   { name: "peach", label: "Pesca", className: "bg-peach" },
   { name: "aqua", label: "Acqua", className: "bg-aqua" },
@@ -116,10 +116,10 @@ export default function DevUiPage() {
 
       <Section title="Tipografia e raggi">
         <div className="flex flex-col gap-2">
-          <p className="text-3xl font-semibold">Titolo di pagina, Outfit 30</p>
-          <p className="text-xl font-semibold">Titolo di sezione, Outfit 20</p>
-          <p className="text-base">Testo normale, Outfit 16.</p>
-          <p className="text-sm text-muted-foreground">Testo secondario, Outfit 14.</p>
+          <p className="font-heading text-3xl">Titolo di pagina, Montserrat 30</p>
+          <p className="font-heading text-xl">Titolo di sezione, Montserrat 20</p>
+          <p>Testo normale, Inter 15.</p>
+          <p className="text-sm text-muted-foreground">Testo secondario, Inter 14.</p>
         </div>
         <div className="flex flex-wrap gap-4">
           <div className="flex h-20 w-32 items-center justify-center rounded-lg border bg-card text-sm shadow-sm">
@@ -194,7 +194,7 @@ export default function DevUiPage() {
               <CardTitle>Modulo 1</CardTitle>
               <CardDescription>Posizionamento e cliente ideale</CardDescription>
               <CardAction>
-                <Badge>Nuovo</Badge>
+                <Badge variant="new">Nuovo</Badge>
               </CardAction>
             </CardHeader>
             <CardContent>3 video · 2 esercizi</CardContent>
@@ -214,10 +214,10 @@ export default function DevUiPage() {
             <CardContent>Prossima sessione: martedì alle 18:00</CardContent>
           </Card>
           <div className="grid gap-4">
-            <Card className="bg-peach">
+            <Card className="bg-tag-2">
               <CardContent>Card pesca</CardContent>
             </Card>
-            <Card className="bg-aqua">
+            <Card className="bg-success">
               <CardContent>Card acqua</CardContent>
             </Card>
           </div>
@@ -226,11 +226,11 @@ export default function DevUiPage() {
 
       <Section title="Badge e avatar">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge>Novità</Badge>
+          <Badge variant="new">Novità</Badge>
           <Badge variant="brand">Selezionato</Badge>
           <Badge variant="secondary">Avvio</Badge>
-          <Badge variant="peach">In attesa</Badge>
-          <Badge variant="aqua">Completato</Badge>
+          <Badge variant="sand">In attesa</Badge>
+          <Badge variant="success">Completato</Badge>
           <Badge variant="outline">Bozza</Badge>
           <Badge variant="destructive">Scaduto</Badge>
         </div>

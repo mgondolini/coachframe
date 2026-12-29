@@ -118,7 +118,7 @@ export function ModuleSection({
             <span className="text-sm text-muted-foreground">{meta}</span>
           </span>
           {newText ? (
-            <Badge variant="peach" className="shrink-0">
+            <Badge variant="new" className="shrink-0">
               {newText}
             </Badge>
           ) : null}

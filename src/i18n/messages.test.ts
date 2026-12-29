@@ -200,9 +200,7 @@ describe("messaggio di invito su WhatsApp", () => {
   it("contiene solo nome dell'app e link (N-05)", () => {
     const t = createTranslator({ locale: "it", messages, namespace: "whatsapp" });
     expect(
-      t("inviteMessage", { name: "Lucia", appName: "Coachframe", link: "https://x.it/invito/abc" }),
-    ).toBe(
-      "Ciao Lucia, ecco il tuo link personale per entrare in Coachframe: https://x.it/invito/abc",
-    );
+      t("inviteMessage", { name: "Lucia", appName: "WellUp", link: "https://x.it/invito/abc" }),
+    ).toBe("Ciao Lucia, ecco il tuo link personale per entrare in WellUp: https://x.it/invito/abc");
   });
 });

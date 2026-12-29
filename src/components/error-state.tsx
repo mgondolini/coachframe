@@ -19,7 +19,7 @@ export function ErrorState({ title, description, onRetry }: ErrorStateProps) {
       role="alert"
       className="flex flex-col items-center justify-center gap-3 rounded-2xl border bg-card px-6 py-12 text-center"
     >
-      <span className="flex size-14 items-center justify-center rounded-full bg-peach text-foreground">
+      <span className="flex size-14 items-center justify-center rounded-full bg-tag-2 text-ink">
         <TriangleAlert aria-hidden className="size-7" />
       </span>
       <h2 className="text-lg font-semibold text-foreground">{title ?? t("title")}</h2>

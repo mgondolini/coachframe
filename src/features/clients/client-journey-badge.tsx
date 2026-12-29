@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { enumKey } from "@/i18n/keys";
 
 const VARIANTS = {
-  in_progress: "aqua",
-  awaiting: "peach",
+  in_progress: "success",
+  awaiting: "sand",
   paused: "secondary",
   completed: "outline",
 } as const satisfies Record<ClientJourney, string>;

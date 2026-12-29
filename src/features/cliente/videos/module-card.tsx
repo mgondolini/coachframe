@@ -43,7 +43,7 @@ export function OpenModuleCard({
         </span>
         <span className="flex items-center gap-2">
           {counts.newVideos > 0 ? (
-            <Badge variant="peach">{t("newCount", { count: counts.newVideos })}</Badge>
+            <Badge variant="new">{t("newCount", { count: counts.newVideos })}</Badge>
           ) : null}
           <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
         </span>

@@ -37,7 +37,7 @@ export function AdminShell({
   return (
     <div className="flex min-h-dvh flex-1">
       <SkipLink />
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r bg-sidebar px-4 py-5 md:flex">
+      <aside className="sidebar-dark sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 bg-sidebar px-4 py-5 md:flex">
         <div className="flex items-center justify-between gap-2">
           <Suspense fallback={<BrandSkeleton />}>
             <Brand href={ROLE_HOME.admin} />

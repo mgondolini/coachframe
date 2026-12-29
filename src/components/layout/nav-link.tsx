@@ -48,9 +48,14 @@ function NavLinkView({ item, variant = "sidebar", active }: NavLinkProps & { act
         "flex items-center rounded-lg font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-5 [&_svg]:shrink-0",
         variant === "sidebar" && "min-h-11 gap-3 px-3 text-base",
         variant === "bottom" && "h-14 w-full min-w-0 flex-col justify-center gap-1 px-1 text-xs",
-        active
-          ? "bg-brand text-brand-foreground"
-          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+        variant === "sidebar" &&
+          (active
+            ? "bg-brand text-brand-foreground"
+            : "text-foreground hover:bg-accent hover:text-accent-foreground"),
+        variant === "bottom" &&
+          (active
+            ? "bg-secondary text-secondary-foreground"
+            : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"),
       )}
     >
       <span className="relative flex">

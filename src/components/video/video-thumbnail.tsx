@@ -15,7 +15,7 @@ export function VideoThumbnail({ youtubeId, durationSeconds, className }: VideoT
   return (
     <span
       aria-hidden
-      className={cn("relative block aspect-video overflow-hidden rounded-xl bg-muted", className)}
+      className={cn("relative block aspect-video overflow-hidden rounded-xl bg-sage", className)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- anteprima pubblica di YouTube */}
       <img

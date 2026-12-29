@@ -120,7 +120,7 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
         <div className="flex flex-col gap-2 lg:hidden">
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span>{video.path.join(" › ")}</span>
-            {video.isNew ? <Badge variant="peach">{t("new")}</Badge> : null}
+            {video.isNew ? <Badge variant="new">{t("new")}</Badge> : null}
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {video.title}
@@ -145,7 +145,7 @@ async function PlayerView({ params }: Pick<PageProps<"/app/video/guarda/[id]">, 
                     })
                   : video.path.join(" › ")}
               </span>
-              {video.isNew ? <Badge variant="peach">{t("new")}</Badge> : null}
+              {video.isNew ? <Badge variant="new">{t("new")}</Badge> : null}
             </div>
             <h1 className="line-clamp-2 text-[30px] leading-tight font-semibold tracking-tight wrap-anywhere text-foreground">
               {video.title}

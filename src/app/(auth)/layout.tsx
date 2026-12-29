@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 
-/** Pagine di accesso: una colonna centrata su sfondo chiaro, con il link all'informativa. */
+import { BrandMark, BrandSkeleton } from "@/components/layout/brand";
+
+/**
+ * Pagine di accesso: logo dello studio, una colonna centrata su sfondo chiaro e il link
+ * all'informativa.
+ */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const t = useTranslations("privacy");
   return (
@@ -9,6 +15,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       id="contenuto"
       className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-10 sm:py-16"
     >
+      <Suspense fallback={<BrandSkeleton />}>
+        <BrandMark />
+      </Suspense>
       <div className="flex w-full max-w-md flex-col gap-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-10">
         {children}
       </div>

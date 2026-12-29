@@ -11,11 +11,6 @@ export async function GET(_request: Request, { params }: RouteContext<"/icona/[v
   const { variant } = await params;
   if (!isPwaIconVariant(variant)) notFound();
   const icon = await renderPwaIcon(variant);
-  if (icon instanceof Response) {
-    const headers = new Headers(icon.headers);
-    headers.set("Cache-Control", CACHE_CONTROL);
-    return new Response(icon.body, { status: icon.status, headers });
-  }
   return new Response(new Blob([icon], { type: "image/png" }), {
     headers: { "Content-Type": "image/png", "Cache-Control": CACHE_CONTROL },
   });

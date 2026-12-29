@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
+import { Inter, Montserrat } from "next/font/google";
 import { NextIntlClientProvider, useLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { RequestTimeMarker } from "@/components/request-time-marker";
@@ -10,8 +10,16 @@ import { getAppName, getPwaIconVersion } from "@/server/services/settings.servic
 
 import "./globals.css";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+/** Montserrat per titoli e numeri grandi, Inter per tutto il resto (--font-heading, --font-body). */
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  weight: ["600", "700", "800"],
+  subsets: ["latin"],
+  display: "swap",
+});
+const inter = Inter({
+  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -37,7 +45,7 @@ export const viewport: Viewport = { themeColor: PWA_COLORS.theme };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const locale = useLocale();
   return (
-    <html lang={locale} className={`${outfit.variable} h-full antialiased`}>
+    <html lang={locale} className={`${montserrat.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {/* Testi, lingua, fuso e formati per i Client Component: da src/i18n/request.ts. */}
         <NextIntlClientProvider>

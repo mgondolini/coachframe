@@ -64,7 +64,7 @@ export function VideoRow({
           video.seen
             ? "bg-brand text-brand-foreground"
             : highlighted
-              ? "bg-primary text-primary-foreground"
+              ? "bg-secondary text-ink ring-2 ring-brand"
               : "border border-brand text-brand",
         )}
       >
@@ -96,7 +96,7 @@ export function VideoRow({
           )}
         >
           <span className={cn(current && "font-medium text-brand")}>{status}</span>
-          {video.isNew ? <Badge variant="peach">{tClient("new")}</Badge> : null}
+          {video.isNew ? <Badge variant="new">{tClient("new")}</Badge> : null}
         </span>
       </span>
     </Link>

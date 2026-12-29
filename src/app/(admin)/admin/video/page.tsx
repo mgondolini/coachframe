@@ -169,7 +169,7 @@ async function ModulePanel({
         <div className="flex items-start gap-4">
           <span
             aria-hidden
-            className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-wisteria text-brand"
+            className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-tag text-brand"
           >
             <Folder className="size-7" />
           </span>

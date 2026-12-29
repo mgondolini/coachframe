@@ -114,7 +114,7 @@ export function TeamTable({
                 {member.status === "disabled" ? (
                   <Badge variant="destructive">{t("statusDisabled")}</Badge>
                 ) : (
-                  <Badge variant="aqua">{t("statusActive")}</Badge>
+                  <Badge variant="success">{t("statusActive")}</Badge>
                 )}
               </td>
               <td className={`${CELL} text-right`}>
@@ -154,7 +154,7 @@ export function TeamTable({
               </td>
               <td className={CELL}>
                 {invite.expired ? (
-                  <Badge variant="peach">{t("statusExpired")}</Badge>
+                  <Badge variant="sand">{t("statusExpired")}</Badge>
                 ) : (
                   <Badge variant="secondary">{t("statusInvited")}</Badge>
                 )}

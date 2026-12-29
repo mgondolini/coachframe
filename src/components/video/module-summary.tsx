@@ -30,7 +30,7 @@ export function ModuleSummary({ title, counts, next }: ModuleSummaryProps) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-muted-foreground">{seenText}</p>
         {counts.newVideos > 0 ? (
-          <Badge variant="peach">{tClient("newCount", { count: counts.newVideos })}</Badge>
+          <Badge variant="new">{tClient("newCount", { count: counts.newVideos })}</Badge>
         ) : null}
       </div>
       <ProgressBar
@@ -44,7 +44,7 @@ export function ModuleSummary({ title, counts, next }: ModuleSummaryProps) {
         >
           <span
             aria-hidden
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-brand"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
           >
             <Play className="size-4 fill-current" />
           </span>
@@ -56,7 +56,7 @@ export function ModuleSummary({ title, counts, next }: ModuleSummaryProps) {
           </span>
         </Link>
       ) : (
-        <div className="flex items-center gap-3 rounded-2xl bg-aqua p-3 text-foreground">
+        <div className="flex items-center gap-3 rounded-2xl bg-success p-3 text-foreground">
           <CircleCheck aria-hidden className="size-6 shrink-0 text-brand" />
           <span className="flex flex-col">
             <span className="font-semibold">{t("finished")}</span>

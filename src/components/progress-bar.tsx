@@ -7,7 +7,7 @@ type ProgressBarProps = {
   text?: string;
   /** Percentuale da 0 a 100. */
   value: number;
-  /** "inverse" su uno sfondo viola: barra e testo chiari. */
+  /** "inverse" su uno sfondo verde scuro: barra e testo chiari. */
   tone?: "default" | "inverse";
   className?: string;
 };
@@ -32,7 +32,7 @@ export function ProgressBar({ label, text, value, tone = "default", className }:
         <div
           className={cn(
             "h-full rounded-full",
-            tone === "inverse" ? "bg-brand-foreground" : "bg-brand",
+            tone === "inverse" ? "bg-progress-on-brand" : "bg-progress",
           )}
           style={{ width: `${clamped}%` }}
         />

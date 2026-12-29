@@ -133,7 +133,7 @@ export function ClientModules({ clientId, overview }: ClientModulesProps) {
                     </p>
                   </div>
                   {module.alwaysIncluded ? (
-                    <Badge variant="aqua">{t("alwaysIncluded")}</Badge>
+                    <Badge variant="success">{t("alwaysIncluded")}</Badge>
                   ) : (
                     <button
                       type="button"
@@ -155,7 +155,7 @@ export function ClientModules({ clientId, overview }: ClientModulesProps) {
                         aria-hidden
                         className={cn(
                           "flex h-7 w-12 items-center rounded-full p-1 transition-colors",
-                          on ? "justify-end bg-primary" : "justify-start bg-muted-foreground",
+                          on ? "justify-end bg-brand" : "justify-start bg-muted-foreground",
                         )}
                       >
                         <span className="size-5 rounded-full bg-white shadow-sm" />
@@ -201,7 +201,7 @@ function StatTile({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col-reverse gap-1 rounded-2xl border bg-card p-5">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold text-foreground">{value}</dd>
+      <dd className="font-heading text-2xl text-foreground">{value}</dd>
     </div>
   );
 }

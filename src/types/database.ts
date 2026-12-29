@@ -467,6 +467,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"post_images": {
+                  Row: {
+                    "created_at": string,"path": string,"position": number,"post_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"path": string,"position": number,"post_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"path"?: string,"position"?: number,"post_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_images_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"post_topics": {
                   Row: {
                     "post_id": string,"topic_id": string
@@ -495,14 +515,14 @@ isOneToOne: false
                   ]
                 },"posts": {
                   Row: {
-                    "author_id": string,"body": string,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"edited_at": string | null,"id": string,"pinned_at": string | null,"pinned_by": string | null
+                    "author_id": string,"body": string,"body_doc": Json | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"edited_at": string | null,"id": string,"pinned_at": string | null,"pinned_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string,"body": string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"edited_at"?: string | null,"id"?: string,"pinned_at"?: string | null,"pinned_by"?: string | null
+                    "author_id"?: string,"body": string,"body_doc"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"edited_at"?: string | null,"id"?: string,"pinned_at"?: string | null,"pinned_by"?: string | null
                   }
                   Update: {
-                    "author_id"?: string,"body"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"edited_at"?: string | null,"id"?: string,"pinned_at"?: string | null,"pinned_by"?: string | null
+                    "author_id"?: string,"body"?: string,"body_doc"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"edited_at"?: string | null,"id"?: string,"pinned_at"?: string | null,"pinned_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -790,7 +810,7 @@ isOneToOne: true
 { Args: { "p_member_ids"?: (string)[],"p_title": string,"p_type": Database["public"]['Enums']["conversation_type"] }; Returns: string
                            },
 "create_post":
-{ Args: { "p_body": string,"p_mention_ids"?: (string)[],"p_topic_ids": (string)[] }; Returns: string
+{ Args: { "p_body": string,"p_body_doc"?: Json,"p_image_paths"?: (string)[],"p_mention_ids"?: (string)[],"p_topic_ids": (string)[] }; Returns: string
                            },
 "create_staff_invite":
 { Args: { "p_expires_at": string,"p_first_name": string,"p_last_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["user_role"],"p_token_hash": string }; Returns: string
@@ -806,7 +826,7 @@ isOneToOne: true
                            },
 "feed_posts":
 { Args: { "p_before_at"?: string,"p_before_id"?: string,"p_limit"?: number,"p_pinned"?: boolean,"p_post_id"?: string,"p_topic_id"?: string }; Returns: {
-              "author_avatar_path": string,"author_first_name": string,"author_id": string,"author_is_staff": boolean,"author_last_name": string,"body": string,"comment_count": number,"created_at": string,"edited_at": string,"id": string,"like_count": number,"liked": boolean,"mentioned": Json,"pinned_at": string,"topic_ids": (string)[]
+              "author_avatar_path": string,"author_first_name": string,"author_id": string,"author_is_staff": boolean,"author_last_name": string,"body": string,"body_doc": Json,"comment_count": number,"created_at": string,"edited_at": string,"id": string,"image_paths": (string)[],"like_count": number,"liked": boolean,"mentioned": Json,"pinned_at": string,"topic_ids": (string)[]
             }[]
                            },
 "is_member":
@@ -940,7 +960,7 @@ isOneToOne: true
 { Args: { "p_conversation_id": string,"p_member_ids"?: (string)[],"p_title": string }; Returns: undefined
                            },
 "update_post":
-{ Args: { "p_body": string,"p_mention_ids"?: (string)[],"p_post_id": string,"p_topic_ids": (string)[] }; Returns: undefined
+{ Args: { "p_body": string,"p_body_doc"?: Json,"p_image_paths"?: (string)[],"p_mention_ids"?: (string)[],"p_post_id": string,"p_topic_ids": (string)[] }; Returns: undefined
                            },
 "use_password_invite":
 { Args: { "p_token_hash": string }; Returns: string

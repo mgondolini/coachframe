@@ -7,8 +7,8 @@ import type { NavEntry } from "@/components/layout/nav-types";
  * (vedi CLAUDE.md).
  */
 export const CLIENTE_NAV: NavEntry[] = [
-  { href: "/app/video", labelKey: "videos", icon: <PlaySquare /> },
   { href: "/app/bacheca", labelKey: "board", icon: <Newspaper /> },
+  { href: "/app/video", labelKey: "videos", icon: <PlaySquare /> },
   { href: "/app/chat", labelKey: "chat", icon: <MessageCircle /> },
 ];
 

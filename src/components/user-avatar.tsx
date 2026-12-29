@@ -24,7 +24,7 @@ export function UserAvatar({ name, imageUrl, fallback, className }: UserAvatarPr
   return (
     <Avatar className={className}>
       {imageUrl ? <AvatarImage src={imageUrl} alt="" /> : null}
-      <AvatarFallback className={cn("bg-secondary font-semibold text-brand")}>
+      <AvatarFallback className={cn("bg-secondary font-semibold text-ink")}>
         {initials(name, fallback)}
       </AvatarFallback>
     </Avatar>

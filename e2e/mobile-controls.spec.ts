@@ -59,8 +59,8 @@ test("la pillola attiva della barra in basso ha la stessa misura in ogni pagina"
   const bar = page.getByRole("navigation", { name: "Menu principale" }).last();
   const pills: { path: string; width: number; height: number; top: number; left: number }[] = [];
   for (const [path, name] of [
-    ["/app/video", "Video"],
     ["/app/bacheca", "Bacheca"],
+    ["/app/video", "Video"],
     ["/app/chat", "Chat"],
   ] as const) {
     await page.goto(path);
