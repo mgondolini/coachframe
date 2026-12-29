@@ -125,6 +125,16 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 export const NOTIFICATIONS_LIST_SIZE = 20;
+/** Interruttori delle push nel Profilo (NT-02): colonne di notification_preferences. */
+export const NOTIFICATION_PREFERENCES = [
+  "chat_messages",
+  "mentions_comments",
+  "new_videos",
+  "unlocked_modules",
+] as const;
+export type NotificationPreference = (typeof NOTIFICATION_PREFERENCES)[number];
+/** Nome leggibile del dispositivo con le push ("iPhone", "Chrome su Windows"). */
+export const PUSH_DEVICE_NAME_MAX = 60;
 
 /** Chat (C-01…C-05): tipi di conversazione, messaggi, allegati e blocchi caricati. */
 export const CONVERSATION_TYPES = ["coach", "direct", "group", "announcements"] as const;

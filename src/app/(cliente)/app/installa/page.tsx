@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Content() {
   await requireUser(["client"]);
-  return <InstallPage />;
+  return <InstallPage notificationsHref="/app/profilo#sezione-notifiche" />;
 }
 
 export default function ClienteInstallPage() {

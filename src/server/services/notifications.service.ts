@@ -6,7 +6,12 @@ import { WebPushError, sendNotification, setVapidDetails } from "web-push";
 
 import { enumKey } from "@/i18n/keys";
 import { DEFAULT_LOCALE } from "@/i18n/config";
-import { NOTIFICATIONS_LIST_SIZE, ROLE_AREA, type NotificationType } from "@/lib/constants";
+import {
+  NOTIFICATIONS_LIST_SIZE,
+  ROLE_AREA,
+  ROLE_HOME,
+  type NotificationType,
+} from "@/lib/constants";
 import { notificationHref, notificationSubjectId } from "@/lib/notifications";
 import * as notificationsRepository from "@/server/repositories/notifications.repository";
 import type { CurrentUser } from "@/server/services/auth.service";
@@ -108,7 +113,23 @@ function configureVapid(): boolean {
 
 export const savePushSubscription = notificationsRepository.savePushSubscription;
 export const deletePushSubscription = notificationsRepository.deletePushSubscription;
-export const hasPushSubscription = notificationsRepository.hasPushSubscription;
+export const getNotificationPreferences = notificationsRepository.getNotificationPreferences;
+export type { NotificationPreferences } from "@/server/repositories/notifications.repository";
+
+export function saveNotificationPreferences(
+  user: CurrentUser,
+  preferences: notificationsRepository.NotificationPreferences,
+) {
+  return notificationsRepository.saveNotificationPreferences(user.id, preferences);
+}
+
+export type PushDeviceStatus = { deviceName: string; since: string };
+
+/** Stato delle push su questo dispositivo (endpoint), per il Profilo. */
+export async function getPushDeviceStatus(endpoint: string): Promise<PushDeviceStatus | null> {
+  const device = await notificationsRepository.getPushDevice(endpoint);
+  return device ? { deviceName: device.deviceName, since: device.createdAt } : null;
+}
 
 /** Il servizio push risponde così quando il dispositivo non esiste più. */
 const GONE_STATUSES = new Set([404, 410]);
@@ -165,6 +186,34 @@ export async function deliverPendingPush(): Promise<void> {
     }),
   );
   await notificationsRepository.deleteExpiredPushSubscriptions(gone);
+}
+
+/**
+ * Notifica di prova subito dopo l'attivazione: arriva solo a questo dispositivo e conferma
+ * che le push funzionano. False se il dispositivo non è dell'utente o l'invio non riesce.
+ */
+export async function sendTestPush(user: CurrentUser, endpoint: string): Promise<boolean> {
+  if (!configureVapid()) return false;
+  const device = await notificationsRepository.getPushDevice(endpoint);
+  if (!device) return false;
+  const appName = await getAppName();
+  const t = await getTranslations({ locale: DEFAULT_LOCALE });
+  try {
+    await sendNotification(
+      { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
+      JSON.stringify({
+        title: appName,
+        body: t("pushPrompt.testNotification"),
+        url: ROLE_HOME[user.role],
+        tag: "prova",
+      }),
+      { TTL: PUSH_TTL_SECONDS, urgency: "normal" },
+    );
+    return true;
+  } catch (error) {
+    console.error("Invio della notifica di prova non riuscito", error);
+    return false;
+  }
 }
 
 /**

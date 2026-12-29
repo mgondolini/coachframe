@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  detectPlatform,
+  isInstalled,
+  isPushSupportedHere,
+  notifyInstallStateChange,
+  readBrowserEnv,
+} from "@/lib/install-state";
+import {
   deletePushSubscriptionAction,
   savePushSubscriptionAction,
 } from "@/server/actions/notifications.actions";
@@ -13,31 +20,18 @@ import {
 export const SERVICE_WORKER_URL = "/sw.js";
 
 /** Vero se il browser può ricevere notifiche push. */
-export function isPushSupported(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    "serviceWorker" in navigator &&
-    "PushManager" in window &&
-    "Notification" in window
-  );
-}
+export const isPushSupported = isPushSupportedHere;
 
 /** iPhone o iPad, anche con Safari che si presenta come Mac. */
 export function isAppleMobile(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return (
-    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
+  const env = readBrowserEnv();
+  return env ? detectPlatform(env) === "ios" : false;
 }
 
 /** Vero se l'app è aperta dalla schermata Home (installata). */
 export function isStandalone(): boolean {
-  if (typeof window === "undefined") return false;
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
+  const env = readBrowserEnv();
+  return env ? isInstalled(env) : false;
 }
 
 function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
@@ -66,9 +60,13 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 
 export type EnableResult = "enabled" | "denied" | "failed";
 
-/** Chiede il permesso, iscrive il dispositivo e lo salva per l'account collegato. */
-export async function enablePush(publicKey: string): Promise<EnableResult> {
+/**
+ * Chiede il permesso (solo dopo un tocco della persona), iscrive il dispositivo e lo salva
+ * con il suo nome leggibile; il server manda poi la notifica di prova.
+ */
+export async function enablePush(publicKey: string, deviceName: string): Promise<EnableResult> {
   const permission = await Notification.requestPermission();
+  notifyInstallStateChange();
   if (permission !== "granted") return "denied";
   try {
     const reg = await registration();
@@ -78,7 +76,10 @@ export async function enablePush(publicKey: string): Promise<EnableResult> {
         userVisibleOnly: true,
         applicationServerKey: base64UrlToBytes(publicKey),
       }));
-    const result = await savePushSubscriptionAction(subscription.toJSON());
+    const result = await savePushSubscriptionAction({
+      subscription: subscription.toJSON(),
+      deviceName,
+    });
     return result.ok ? "enabled" : "failed";
   } catch {
     return "failed";

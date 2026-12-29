@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Content() {
   await requireUser(STAFF_ROLES);
-  return <InstallPage />;
+  return <InstallPage notificationsHref="/admin/profilo#sezione-notifiche" />;
 }
 
 export default function AdminInstallPage() {
