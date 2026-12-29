@@ -20,7 +20,13 @@ export function ChatSplit({ header, list, children }: ChatSplitProps) {
     <OnlineProvider>
       <div className="flex flex-col">
         <div className={cn(open && "hidden lg:block")}>{header}</div>
-        <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[20px] border bg-card lg:h-[calc(100dvh-12rem)] lg:min-h-[32rem] lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div
+          className={cn(
+            "grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[20px] border bg-card lg:h-[calc(100dvh-12rem)] lg:min-h-[32rem] lg:grid-cols-[18rem_minmax(0,1fr)]",
+            // Conversazione aperta sotto i 768 px: niente card, la conversazione è a tutto schermo.
+            open && "max-md:rounded-none max-md:border-0",
+          )}
+        >
           <div
             className={cn(
               "min-h-0 border-r",
@@ -33,7 +39,7 @@ export function ChatSplit({ header, list, children }: ChatSplitProps) {
           <div
             className={cn(
               "min-h-0 flex-col bg-background",
-              open ? "flex h-[calc(100dvh-13rem)] lg:h-auto" : "hidden lg:flex",
+              open ? "flex h-[calc(100dvh-13rem)] max-md:h-auto lg:h-auto" : "hidden lg:flex",
             )}
           >
             {children}

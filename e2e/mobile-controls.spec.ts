@@ -42,11 +42,11 @@ test("in Chat Nuova chat e la ricerca hanno lo stesso riquadro", async ({ page }
   expect(attach.height).toBe(field.height);
   expect(field.radius).toBe(attach.radius);
 
-  // Il campo cresce fino a 4 righe; i pulsanti restano uguali.
-  await page.getByLabel("Messaggio").fill("1\n2\n3\n4\n5\n6");
+  // Sotto i 768 px il campo cresce fino a 5 righe; i pulsanti restano uguali.
+  await page.getByLabel("Messaggio").fill("1\n2\n3\n4\n5\n6\n7");
   const tall = await box(page.getByLabel("Messaggio"));
   expect(tall.height).toBeGreaterThan(field.height);
-  expect(tall.height).toBeLessThanOrEqual(4 * 24 + 22 + 1);
+  expect(tall.height).toBeLessThanOrEqual(5 * 24 + 20 + 1);
   expect(await box(page.getByRole("button", { name: "Invia" }))).toMatchObject({
     width: attach.width,
     height: attach.height,

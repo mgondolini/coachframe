@@ -36,7 +36,9 @@ export function ClienteShell({
   const hasNav = items.length > 0;
 
   return (
-    <div className="flex min-h-dvh flex-1">
+    // group/shell: dentro una conversazione (data-chat-open) sotto i 768 px intestazione e barra
+    // in basso spariscono, la conversazione occupa tutto lo schermo.
+    <div className="group/shell flex min-h-dvh flex-1">
       <SkipLink />
       <aside className="sidebar-dark sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 bg-sidebar px-4 py-5 lg:flex">
         <div className="flex items-center justify-between gap-2">
@@ -50,7 +52,7 @@ export function ClienteShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:hidden">
+        <header className="flex h-16 items-center justify-between border-b bg-card px-4 group-has-data-chat-open/shell:max-md:hidden lg:hidden">
           <Suspense fallback={<BrandSkeleton />}>
             <Brand href={ROLE_HOME.client} />
           </Suspense>
@@ -60,7 +62,12 @@ export function ClienteShell({
           </div>
         </header>
         {/* Sotto lg restano gli spazi dell'area cliente, con la barra in basso. */}
-        <PageContainer className={cn("max-lg:py-6", hasNav && "max-lg:pb-28")}>
+        <PageContainer
+          className={cn(
+            "max-lg:py-6 group-has-data-chat-open/shell:max-md:p-0",
+            hasNav && "max-lg:pb-28",
+          )}
+        >
           {children}
         </PageContainer>
       </div>
@@ -68,7 +75,7 @@ export function ClienteShell({
       {hasNav ? (
         <nav
           aria-label={t("mainMenu")}
-          className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-lg lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-lg group-has-data-chat-open/shell:max-md:hidden lg:hidden"
         >
           {/* Colonne uguali: la pillola della voce attiva ha la stessa misura su ogni pagina. */}
           <ul className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col gap-1 px-2 py-1.5">

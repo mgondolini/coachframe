@@ -2,7 +2,14 @@
 
 import { ImagePlus, SendHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type FormEvent, type KeyboardEvent, useRef, useState, useTransition } from "react";
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import { CONTROL_MIN_HEIGHT, CONTROL_RADIUS } from "@/components/ui/control";
@@ -38,6 +45,8 @@ export function MessageComposer({
   onTyping,
 }: MessageComposerProps) {
   const t = useTranslations("chat.composer");
+  // Il suggerimento su Invio solo da 768 px in su; sotto, il segnaposto corto.
+  const desktop = useIsDesktop();
   const errorText = useErrorText();
   const [body, setBody] = useState(initialDraft ?? "");
   const [file, setFile] = useState<File | null>(null);
@@ -109,7 +118,11 @@ export function MessageComposer({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-2 border-t bg-card px-3 py-3 sm:px-4">
+    <form
+      onSubmit={onSubmit}
+      // Sotto i 768 px fisso in fondo alla conversazione: 8 px ai lati e lo spazio per la safe area.
+      className="flex flex-col gap-2 border-t bg-card px-3 py-3 max-md:shrink-0 max-md:px-2 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-4"
+    >
       {file ? (
         <div className="flex items-center gap-2 self-start rounded-full bg-secondary py-1 pr-1 pl-3 text-sm">
           <span className="max-w-60 truncate">{file.name}</span>
@@ -145,7 +158,7 @@ export function MessageComposer({
           type="button"
           variant="secondary"
           size="icon"
-          className="shrink-0"
+          className="shrink-0 max-md:size-11"
           aria-label={t("attach")}
           onClick={() => fileInput.current?.click()}
           disabled={pending}
@@ -168,22 +181,23 @@ export function MessageComposer({
             onKeyDown={onKeyDown}
             rows={1}
             maxLength={MESSAGE_MAX_LENGTH}
-            placeholder={t("placeholder")}
+            placeholder={desktop ? t("placeholder") : t("placeholderShort")}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             autoFocus={Boolean(initialDraft)}
             className={cn(
               CONTROL_MIN_HEIGHT.default,
               CONTROL_RADIUS,
-              // Cresce con il testo fino a 4 righe, poi scorre: i pulsanti restano quadrati.
-              "field-sizing-content max-h-[calc(4lh+1.25rem+2px)] w-full resize-none overflow-y-auto border border-input bg-card px-4 py-2.5 text-base leading-6 outline-none placeholder:truncate placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+              // Cresce con il testo fino a 4 righe (5 sotto i 768 px), poi scorre: i pulsanti
+              // restano quadrati.
+              "field-sizing-content max-h-[calc(4lh+1.25rem+2px)] w-full resize-none overflow-y-auto border border-input bg-card px-4 py-2.5 text-base leading-6 outline-none placeholder:truncate placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:max-h-[calc(5lh+20px)] max-md:min-h-11 max-md:py-[9px]",
             )}
           />
         </label>
         <Button
           type="submit"
           size="icon"
-          className="shrink-0"
+          className="shrink-0 max-md:size-11"
           disabled={pending || (!body.trim() && !file)}
         >
           <SendHorizontal aria-hidden className="size-5" />
@@ -191,5 +205,20 @@ export function MessageComposer({
         </Button>
       </div>
     </form>
+  );
+}
+
+const DESKTOP = "(min-width: 768px)";
+
+/** Vero da 768 px in su; sul server vale il desktop, dove l'app si usa di più. */
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(DESKTOP);
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(DESKTOP).matches,
+    () => true,
   );
 }

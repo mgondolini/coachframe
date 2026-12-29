@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { topicColorClass } from "@/components/topic-badge";
+import { CONTROL_HIT_AREA } from "@/components/ui/control";
 import { POST_TOPICS_MAX } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,8 @@ type TopicPickerProps = {
   showLegend?: boolean;
   describedBy?: string;
   disabled?: boolean;
+  /** Sotto i 768 px: chip da 36 px in una riga che scorre in orizzontale. */
+  scroll?: boolean;
 };
 
 /** Temi di un post (B-01): da 1 a 3, a chip senza #. Arrivati a 3 gli altri si disattivano. */
@@ -29,6 +32,7 @@ export function TopicPicker({
   showLegend = false,
   describedBy,
   disabled = false,
+  scroll = false,
 }: TopicPickerProps) {
   const t = useTranslations("board.picker");
   const full = value.length >= POST_TOPICS_MAX;
@@ -38,9 +42,16 @@ export function TopicPicker({
   }
 
   return (
-    <fieldset aria-describedby={describedBy} className="flex flex-col gap-2">
+    <fieldset aria-describedby={describedBy} className="flex min-w-0 flex-col gap-2">
       <legend className={cn(showLegend ? "mb-2 text-sm font-medium" : "sr-only")}>{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div
+        className={cn(
+          "flex flex-wrap gap-2",
+          // py-1: lo spazio per l'area di tocco di 44 px intorno ai chip da 36.
+          scroll &&
+            "max-md:-mx-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-1 max-md:py-1",
+        )}
+      >
         {topics.map((topic) => {
           const selected = value.includes(topic.id);
           return (
@@ -52,6 +63,7 @@ export function TopicPicker({
               onClick={() => toggle(topic.id)}
               className={cn(
                 "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+                scroll && cn("max-md:min-h-9 max-md:shrink-0 max-md:px-3.5", CONTROL_HIT_AREA),
                 selected
                   ? cn(topicColorClass(topic.color), "border-foreground")
                   : "border-border bg-card hover:bg-muted",

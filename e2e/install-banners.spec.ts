@@ -102,3 +102,26 @@ test("la guida si apre sul telefono in uso e, con l'app installata, lo dice", as
   );
   await installed.context.close();
 });
+
+test("staff su computer: banner notifiche in Clienti, con il testo per il team; Più tardi lo nasconde", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await context.addInitScript(() => {
+    if (!localStorage.getItem("app-visits")) localStorage.setItem("app-visits", "5");
+    Object.defineProperty(Notification, "permission", { get: () => "default" });
+  });
+  const page = await context.newPage();
+  await login(page, E2E_USERS.admin.email);
+  await expect(page).toHaveURL(/\/admin\/clienti$/);
+  const push = page.getByRole("region", { name: "Attiva le notifiche" });
+  await expect(push).toBeVisible();
+  await expect(push.getByText(/quando arriva una segnalazione/)).toBeVisible();
+
+  await push.getByRole("button", { name: "Più tardi" }).click();
+  await expect(push).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Clienti" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Attiva le notifiche" })).toHaveCount(0);
+  await context.close();
+});

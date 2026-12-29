@@ -21,7 +21,12 @@ export default function BoardPage({ searchParams }: PageProps<"/app/bacheca">) {
       <Suspense fallback={null}>
         <ClientBanners />
       </Suspense>
-      <PageHeader title={t("title")} description={t("description")} />
+      {/* Sotto i 768 px la frase sotto il titolo sta su una riga sola, a 14 px. */}
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        className="max-md:pb-4 max-md:[&_p]:truncate max-md:[&_p]:text-sm"
+      />
       <Suspense fallback={<PageSkeleton />}>
         <BoardContent roles={["client"]} basePath="/app/bacheca" searchParams={searchParams} />
       </Suspense>

@@ -18,11 +18,19 @@ const SNOOZE_DAYS = 7;
 const MIN_VISITS = 2;
 
 /**
- * "Attiva le notifiche" (NT-02): in cima alla Bacheca solo nell'app installata (o su computer
+ * "Attiva le notifiche" (NT-02): in cima alla prima pagina (Bacheca per i clienti, Clienti per
+ * lo staff) solo nell'app installata (o su computer
  * con le push), con il permesso ancora da chiedere e dalla seconda visita. Su iPhone, dal
  * browser, non compare mai: lì le push funzionano solo dall'app sulla schermata Home.
  */
-export function PushPromptBanner({ publicKey }: { publicKey: string | null }) {
+export function PushPromptBanner({
+  publicKey,
+  audience,
+}: {
+  publicKey: string | null;
+  /** Cosa arriva: per i clienti i messaggi dei coach e i video, per lo staff le segnalazioni. */
+  audience: "client" | "staff";
+}) {
   const t = useTranslations("pushPrompt");
   const state = useInstallState();
   const deviceName = useDeviceName();
@@ -83,7 +91,9 @@ export function PushPromptBanner({ publicKey }: { publicKey: string | null }) {
           <h2 id="banner-notifiche" className="text-base">
             {t("title")}
           </h2>
-          <p className="text-sm text-on-brand-muted">{t("text")}</p>
+          <p className="text-sm text-on-brand-muted">
+            {audience === "staff" ? t("staffText") : t("text")}
+          </p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">

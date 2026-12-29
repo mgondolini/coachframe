@@ -40,7 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: PWA_COLORS.theme };
+export const viewport: Viewport = {
+  themeColor: PWA_COLORS.theme,
+  // Con la tastiera aperta 100dvh si accorcia (Chrome su Android): il campo della chat resta
+  // visibile. Su iPhone lo sposta useMobileViewport.
+  interactiveWidget: "resizes-content",
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const locale = useLocale();
