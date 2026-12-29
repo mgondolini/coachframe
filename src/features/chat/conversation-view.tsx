@@ -7,7 +7,13 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, useTransition }
 
 import { Button } from "@/components/ui/button";
 import { useErrorText } from "@/i18n/use-error-text";
-import { lastReadMessageId, mergeMessages, relativeDay, romeDay } from "@/lib/chat";
+import {
+  continuesPrevious,
+  lastReadMessageId,
+  mergeMessages,
+  relativeDay,
+  romeDay,
+} from "@/lib/chat";
 import { CHAT_PAGE_SIZE, CHAT_TYPING_TIMEOUT_MS } from "@/lib/constants";
 import {
   type ConversationSignal,
@@ -262,15 +268,8 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
               const day = romeDay(message.createdAt);
               const previous = messages[index - 1];
               const newDay = !previous || romeDay(previous.createdAt) !== day;
-              // Sotto i 768 px i messaggi consecutivi della stessa persona stanno a 4 px. Il
-              // messaggio non porta l'id di chi scrive: bastano "mio" e nome con foto.
-              const continued =
-                !newDay &&
-                previous !== undefined &&
-                previous.mine === message.mine &&
-                (message.mine ||
-                  (previous.sender.name === message.sender.name &&
-                    previous.sender.avatarUrl === message.sender.avatarUrl));
+              // Sotto i 768 px i messaggi consecutivi della stessa persona stanno a 4 px.
+              const continued = continuesPrevious(previous, message);
               const relative = relativeDay(message.createdAt);
               return (
                 <Fragment key={message.id}>

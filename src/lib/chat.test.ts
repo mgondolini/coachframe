@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   attachmentPath,
+  continuesPrevious,
   excerptAround,
   isImageType,
   lastReadMessageId,
@@ -73,5 +74,32 @@ describe("lastReadMessageId", () => {
   it("null se l'altra persona non ha ancora letto", () => {
     expect(lastReadMessageId(messages, "2026-12-20T09:00:00Z")).toBeNull();
     expect(lastReadMessageId(messages, null)).toBeNull();
+  });
+});
+
+describe("continuesPrevious", () => {
+  const at = (createdAt: string, id: string | null) => ({ createdAt, sender: { id } });
+
+  it("unisce i messaggi consecutivi della stessa persona nello stesso giorno", () => {
+    expect(
+      continuesPrevious(at("2026-12-29T10:00:00Z", "a"), at("2026-12-29T10:01:00Z", "a")),
+    ).toBe(true);
+  });
+
+  it("non unisce persone diverse, anche con lo stesso nome", () => {
+    expect(
+      continuesPrevious(at("2026-12-29T10:00:00Z", "a"), at("2026-12-29T10:01:00Z", "b")),
+    ).toBe(false);
+  });
+
+  it("non unisce il primo messaggio, un account cancellato o un nuovo giorno a Roma", () => {
+    expect(continuesPrevious(undefined, at("2026-12-29T10:00:00Z", "a"))).toBe(false);
+    expect(
+      continuesPrevious(at("2026-12-29T10:00:00Z", null), at("2026-12-29T10:01:00Z", null)),
+    ).toBe(false);
+    // 22:59 e 23:01 UTC sono il 29 e il 30 dicembre a Roma.
+    expect(
+      continuesPrevious(at("2026-12-29T22:59:00Z", "a"), at("2026-12-29T23:01:00Z", "a")),
+    ).toBe(false);
   });
 });

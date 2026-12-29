@@ -150,7 +150,8 @@ export type ChatMessage = {
   body: string;
   createdAt: string;
   mine: boolean;
-  sender: { name: string | null; avatarUrl: string | null; isStaff: boolean };
+  /** id è null se l'account di chi ha scritto è stato cancellato. */
+  sender: { id: string | null; name: string | null; avatarUrl: string | null; isStaff: boolean };
   attachment: ChatAttachment | null;
 };
 
@@ -172,6 +173,7 @@ async function toMessages(
     createdAt: row.createdAt,
     mine: row.senderId === user.id,
     sender: {
+      id: row.senderId,
       name: row.senderFirstName === null ? null : fullName(row.senderFirstName, row.senderLastName),
       avatarUrl: row.senderAvatarPath ? (avatars.get(row.senderAvatarPath) ?? null) : null,
       isStaff: row.senderIsStaff,
