@@ -1464,6 +1464,7 @@
   "pushPrompt": {
     "title": "Attiva le notifiche",
     "text": "Ti avvisiamo quando un coach ti scrive, quando qualcuno ti menziona e quando esce un nuovo video. Mai il testo dei messaggi.",
+    "staffText": "Ti avvisiamo quando un cliente ti scrive, quando qualcuno ti menziona e quando arriva una segnalazione. Mai il testo dei messaggi.",
     "enable": "Attiva",
     "enabling": "Attivazione…",
     "later": "Più tardi",

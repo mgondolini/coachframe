@@ -11,6 +11,7 @@ import { AddClientDialog } from "@/features/clients/add-client-dialog";
 import { ClientFilters } from "@/features/clients/client-filters";
 import { ClientsTable } from "@/features/clients/clients-table";
 import { JourneyFilter } from "@/features/clients/journey-filter";
+import { StaffBanners } from "@/features/pwa/client-banners";
 import { MY_CLIENTS_PARAM, parseClientFilters } from "@/lib/clients";
 import { STAFF_ROLES } from "@/lib/constants";
 import { requireUser } from "@/server/services/auth.service";
@@ -74,6 +75,9 @@ export default function ClientsPage({ searchParams }: PageProps<"/admin/clienti"
   const t = useTranslations("clients.list");
   return (
     <>
+      <Suspense fallback={null}>
+        <StaffBanners />
+      </Suspense>
       <PageHeader title={t("title")} description={t("description")} actions={<AddClientDialog />} />
       <Suspense fallback={<PageSkeleton />}>
         <ClientsList searchParams={searchParams} />
