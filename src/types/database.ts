@@ -447,6 +447,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notification_preferences": {
+                  Row: {
+                    "chat_messages": boolean,"mentions_comments": boolean,"new_videos": boolean,"unlocked_modules": boolean,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chat_messages"?: boolean,"mentions_comments"?: boolean,"new_videos"?: boolean,"unlocked_modules"?: boolean,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "chat_messages"?: boolean,"mentions_comments"?: boolean,"new_videos"?: boolean,"unlocked_modules"?: boolean,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_preferences_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notifications": {
                   Row: {
                     "created_at": string,"id": string,"link": string,"pushed_at": string | null,"read_at": string | null,"type": Database["public"]['Enums']["notification_type"],"user_id": string
@@ -561,14 +581,14 @@ isOneToOne: false
                   ]
                 },"push_subscriptions": {
                   Row: {
-                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
+                    "auth": string,"created_at": string,"device_name": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id": string
+                    "auth": string,"created_at"?: string,"device_name"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id": string
                   }
                   Update: {
-                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
+                    "auth"?: string,"created_at"?: string,"device_name"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -901,7 +921,7 @@ isOneToOne: true
 { Args: { "p_report_id": string }; Returns: undefined
                            },
 "save_push_subscription":
-{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string }; Returns: undefined
+{ Args: { "p_auth": string,"p_device_name"?: string,"p_endpoint": string,"p_p256dh": string }; Returns: undefined
                            },
 "save_video_progress":
 { Args: { "p_duration"?: number,"p_position"?: number,"p_video_id": string }; Returns: undefined

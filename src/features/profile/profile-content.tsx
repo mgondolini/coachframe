@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { FormAlert } from "@/components/form-alert";
 import { PushSettings } from "@/features/pwa/push-settings";
 import { formatPhone } from "@/lib/phone";
+import type { NotificationPreferences } from "@/server/services/notifications.service";
 import type { ProfileView } from "@/server/services/profile.service";
 
 import { AvatarForm } from "./avatar-form";
@@ -22,6 +23,9 @@ type ProfileContentProps = {
   pushPublicKey: string | null;
   /** Pagina "Installa l'app" dell'area. */
   installHref: string;
+  appName: string;
+  /** Interruttori delle push (Profilo › Notifiche). */
+  notificationPreferences: NotificationPreferences;
 };
 
 /** Sezioni del Profilo (P-01), uguali per clienti e staff. */
@@ -31,6 +35,8 @@ export function ProfileContent({
   staff,
   pushPublicKey,
   installHref,
+  appName,
+  notificationPreferences,
 }: ProfileContentProps) {
   const t = useTranslations("profile");
   return (
@@ -76,7 +82,12 @@ export function ProfileContent({
         title={t("sections.notifications")}
         description={t("sections.notificationsDescription")}
       >
-        <PushSettings publicKey={pushPublicKey} installHref={installHref} />
+        <PushSettings
+          publicKey={pushPublicKey}
+          installHref={installHref}
+          appName={appName}
+          preferences={notificationPreferences}
+        />
       </ProfileSection>
       <LogoutButton />
     </div>

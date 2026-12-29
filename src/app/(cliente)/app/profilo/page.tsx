@@ -7,8 +7,12 @@ import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { ProfileContent } from "@/features/profile/profile-content";
 import { requireUser } from "@/server/services/auth.service";
-import { getPushPublicKey } from "@/server/services/notifications.service";
+import {
+  getNotificationPreferences,
+  getPushPublicKey,
+} from "@/server/services/notifications.service";
 import { getProfileView } from "@/server/services/profile.service";
+import { getAppName } from "@/server/services/settings.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -17,7 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Profile({ searchParams }: Pick<PageProps<"/app/profilo">, "searchParams">) {
   const user = await requireUser(["client"]);
-  const [profile, { email }] = await Promise.all([getProfileView(user), searchParams]);
+  const [profile, { email }, appName, notificationPreferences] = await Promise.all([
+    getProfileView(user),
+    searchParams,
+    getAppName(),
+    getNotificationPreferences(),
+  ]);
   return (
     <ProfileContent
       profile={profile}
@@ -25,6 +34,8 @@ async function Profile({ searchParams }: Pick<PageProps<"/app/profilo">, "search
       staff={false}
       pushPublicKey={getPushPublicKey()}
       installHref="/app/installa"
+      appName={appName}
+      notificationPreferences={notificationPreferences}
     />
   );
 }

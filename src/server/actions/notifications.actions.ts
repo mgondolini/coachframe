@@ -6,8 +6,9 @@ import { requireUser } from "@/server/services/auth.service";
 import * as notificationsService from "@/server/services/notifications.service";
 import {
   markNotificationsReadSchema,
+  notificationPreferencesSchema,
+  pushDeviceSchema,
   pushEndpointSchema,
-  pushSubscriptionSchema,
 } from "@/server/validation/notifications.schema";
 
 /** Campanella: notifiche e numero delle non lette, ricaricate quando ne arriva una. */
@@ -27,17 +28,25 @@ export async function markNotificationsReadAction(ids: unknown): Promise<ActionR
   return ok();
 }
 
-/** "Notifiche su questo dispositivo" (NT-02): salva l'iscrizione del browser. */
-export async function savePushSubscriptionAction(input: unknown): Promise<ActionResult> {
-  await requireUser(ROLES);
-  const parsed = pushSubscriptionSchema.safeParse(input);
+/**
+ * "Notifiche su questo dispositivo" (NT-02): salva l'iscrizione del browser con il nome
+ * leggibile del dispositivo, poi manda la notifica di prova.
+ */
+export async function savePushSubscriptionAction(
+  input: unknown,
+): Promise<ActionResult<{ tested: boolean }>> {
+  const user = await requireUser(ROLES);
+  const parsed = pushDeviceSchema.safeParse(input);
   if (!parsed.success) return fail("common.errors.invalidRequest");
+  const { subscription, deviceName } = parsed.data;
   const saved = await notificationsService.savePushSubscription({
-    endpoint: parsed.data.endpoint,
-    p256dh: parsed.data.keys.p256dh,
-    auth: parsed.data.keys.auth,
+    endpoint: subscription.endpoint,
+    p256dh: subscription.keys.p256dh,
+    auth: subscription.keys.auth,
+    deviceName,
   });
-  return saved ? ok() : fail("common.errors.invalidRequest");
+  if (!saved) return fail("common.errors.invalidRequest");
+  return ok({ tested: await notificationsService.sendTestPush(user, subscription.endpoint) });
 }
 
 /** Spegne le push su questo dispositivo. */
@@ -49,10 +58,21 @@ export async function deletePushSubscriptionAction(endpoint: unknown): Promise<A
   return ok();
 }
 
-/** Vero se questo dispositivo ha le push attive per l'account collegato. */
-export async function pushStatusAction(endpoint: unknown): Promise<ActionResult<boolean>> {
+/** Stato delle push su questo dispositivo: nome e data di attivazione, o null. */
+export async function pushStatusAction(
+  endpoint: unknown,
+): Promise<ActionResult<notificationsService.PushDeviceStatus | null>> {
   await requireUser(ROLES);
   const parsed = pushEndpointSchema.safeParse(endpoint);
   if (!parsed.success) return fail("common.errors.invalidRequest");
-  return ok(await notificationsService.hasPushSubscription(parsed.data));
+  return ok(await notificationsService.getPushDeviceStatus(parsed.data));
+}
+
+/** Profilo › Notifiche: i quattro interruttori delle push. */
+export async function saveNotificationPreferencesAction(input: unknown): Promise<ActionResult> {
+  const user = await requireUser(ROLES);
+  const parsed = notificationPreferencesSchema.safeParse(input);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  const saved = await notificationsService.saveNotificationPreferences(user, parsed.data);
+  return saved ? ok() : fail("common.errors.invalidRequest");
 }

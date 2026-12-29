@@ -121,16 +121,39 @@
     "push": {
       "checking": "Controllo le notifiche su questo dispositivo…",
       "notConfigured": "Le notifiche push non sono ancora disponibili.",
-      "on": "Notifiche attive su questo dispositivo.",
+      "on": "Attive su questo dispositivo",
       "off": "Notifiche spente su questo dispositivo.",
-      "denied": "Hai bloccato le notifiche per questo sito. Per riceverle, consentile dalle impostazioni del browser e torna qui.",
+      "denied": "Hai bloccato le notifiche. Per riattivarle: su iPhone apri Impostazioni › Notifiche › {appName}; su Android tieni premuta l'icona dell'app › Info app › Notifiche; sul computer tocca il lucchetto accanto all'indirizzo. Poi torna qui.",
       "install": "Su iPhone e iPad le notifiche arrivano solo con l'app installata sulla schermata Home. Installala, aprila dall'icona e attiva le notifiche da qui.",
       "unsupported": "Questo browser non riceve notifiche push. Prova con Chrome, Edge, Firefox o Safari aggiornati.",
       "enable": "Attiva le notifiche",
-      "disable": "Disattiva le notifiche",
+      "disable": "Disattiva",
       "working": "Un momento…",
-      "installLink": "Installa l'app",
-      "error": "Non siamo riusciti a cambiare le notifiche. Riprova tra qualche istante."
+      "error": "Non siamo riusciti a cambiare le notifiche. Riprova tra qualche istante.",
+      "onDetails": "{device} · dal {date}",
+      "thisDevice": "questo dispositivo",
+      "preferencesTitle": "Cosa ti avvisiamo",
+      "preferencesHint": "Valgono su tutti i tuoi dispositivi. Nella campanella trovi comunque tutto.",
+      "saveError": "Non siamo riusciti a salvare. Riprova tra qualche istante.",
+      "preference": {
+        "chatMessages": {
+          "title": "Messaggi in chat",
+          "hint": "Solo chi ti scrive, mai il testo"
+        },
+        "mentionsComments": {
+          "title": "Menzioni e commenti",
+          "hint": "Quando qualcuno ti menziona o risponde ai tuoi post"
+        },
+        "newVideos": {
+          "title": "Nuovi video",
+          "hint": "Nei moduli che puoi vedere"
+        },
+        "unlockedModules": {
+          "title": "Moduli sbloccati",
+          "hint": "Quando lo staff ti apre un modulo"
+        }
+      },
+      "installLink": "Come installare l'app su un altro telefono"
     }
   },
   "validation": {
@@ -1344,25 +1367,55 @@
     }
   },
   "install": {
-    "title": "Installa {appName}",
+    "title": "Installa l'app",
     "description": "Con l'app sulla schermata Home la apri con un tocco, a schermo intero, e ricevi le notifiche.",
-    "installed": "{appName} è già installata su questo dispositivo.",
-    "installButton": "Installa l'app",
+    "phone": "Telefono",
+    "iphoneTab": "iPhone",
+    "androidTab": "Android",
+    "installedTitle": "{appName} è già sul tuo telefono",
+    "installedText": "Aprila dall'icona sulla schermata Home. Da lì puoi attivare le notifiche.",
+    "notificationsLink": "Vai alle notifiche",
+    "homeScreen": "sulla schermata Home",
+    "banner": {
+      "title": "Installa {appName} sul telefono",
+      "text": "La apri con un tocco come le altre app e puoi ricevere le notifiche dai tuoi coach.",
+      "showMe": "Mostrami come",
+      "install": "Installa",
+      "notNow": "Non ora",
+      "close": "Chiudi"
+    },
     "iphone": {
-      "title": "iPhone e iPad",
-      "step1": "Apri questa pagina con Safari.",
-      "step2": "Tocca Condividi <icon></icon> nella barra in basso (su iPad, in alto).",
-      "step3": "Scorri e tocca Aggiungi alla schermata Home <icon></icon>.",
-      "step4": "Tocca Aggiungi: l'icona di {appName} compare sulla schermata Home.",
-      "note": "Su iPhone e iPad le notifiche funzionano solo aprendo l'app dall'icona. Poi attivale dal Profilo."
+      "safariTitle": "Apri questa pagina con Safari.",
+      "safariText": "Da altri browser su iPhone l'opzione può mancare.",
+      "copyLink": "Copia il link",
+      "copied": "Link copiato: incollalo nella barra di Safari.",
+      "copyFailed": "Non è stato possibile copiare il link.",
+      "step1Title": "Tocca Condividi",
+      "step1Text": "È il quadrato con la freccia, nella barra in basso di Safari (su iPad, in alto).",
+      "step2Title": "Scegli “Aggiungi alla schermata Home”",
+      "step2Text": "Se non la vedi, scorri il menu verso il basso.",
+      "step2Favorites": "Aggiungi ai preferiti",
+      "step2Option": "Aggiungi alla schermata Home",
+      "step3Title": "Tocca “Aggiungi”",
+      "step3Text": "Da ora apri {appName} dalla sua icona, senza browser.",
+      "note": "Su iPhone le notifiche arrivano solo aprendo l'app dall'icona, con iOS 16.4 o successivo."
     },
     "android": {
-      "title": "Android",
-      "step1": "Apri questa pagina con Chrome.",
-      "step2": "Tocca il menu ⋮ in alto a destra.",
-      "step3": "Tocca Installa app (o Aggiungi a schermata Home).",
-      "step4": "Conferma: l'icona di {appName} compare tra le app.",
-      "note": "Se compare il pulsante Installa l'app in questa pagina, basta toccarlo. Poi attiva le notifiche dal Profilo."
+      "cardText": "Leggera, non occupa spazio.",
+      "installButton": "Installa {appName}",
+      "noButton": "Non vedi il pulsante?",
+      "step1Title": "Apri il menu di Chrome",
+      "step1Text": "Sono i tre puntini ⋮ in alto a destra.",
+      "step2Title": "Tocca “Installa app”",
+      "step2Text": "Su alcuni telefoni si chiama “Aggiungi a schermata Home”. Poi conferma."
+    },
+    "desktop": {
+      "title": "Apri {appName} sul telefono",
+      "text": "Inquadra il codice con la fotocamera del telefono: si apre questa pagina con la guida.",
+      "qrLabel": "Codice QR con il link dell'app",
+      "computerTitle": "Anche sul computer",
+      "computerText": "Con Chrome o Edge puoi installare l'app anche qui: tocca l'icona di installazione <icon></icon> nella barra degli indirizzi.",
+      "installButton": "Installa sul computer"
     }
   },
   "privacy": {
@@ -1407,5 +1460,17 @@
         "p2": "Se pensi che i tuoi dati siano trattati in modo scorretto puoi fare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it)."
       }
     }
+  },
+  "pushPrompt": {
+    "title": "Attiva le notifiche",
+    "text": "Ti avvisiamo quando un coach ti scrive, quando qualcuno ti menziona e quando esce un nuovo video. Mai il testo dei messaggi.",
+    "enable": "Attiva",
+    "enabling": "Attivazione…",
+    "later": "Più tardi",
+    "enabled": "Notifiche attive. Ti abbiamo mandato una notifica di prova.",
+    "denied": "Hai bloccato le notifiche. Puoi riattivarle dalle impostazioni del telefono.",
+    "failed": "Non è stato possibile attivare le notifiche. Riprova dal Profilo.",
+    "testNotification": "Notifiche attive. Ti avviseremo qui.",
+    "deviceName": "{browser} su {system}"
   }
 }

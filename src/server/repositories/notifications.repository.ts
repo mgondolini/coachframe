@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { NotificationType, Role } from "@/lib/constants";
+import type { NotificationPreference, NotificationType, Role } from "@/lib/constants";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -89,12 +89,15 @@ export async function moduleTitlesForLinks(
 
 export type PushSubscriptionInput = { endpoint: string; p256dh: string; auth: string };
 
-export async function savePushSubscription(input: PushSubscriptionInput): Promise<boolean> {
+export async function savePushSubscription(
+  input: PushSubscriptionInput & { deviceName: string },
+): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("save_push_subscription", {
     p_endpoint: input.endpoint,
     p_p256dh: input.p256dh,
     p_auth: input.auth,
+    p_device_name: input.deviceName,
   });
   if (error) {
     if (error.code === "42501" || error.code === "23514") return false;
@@ -109,15 +112,60 @@ export async function deletePushSubscription(endpoint: string): Promise<void> {
   if (error) throw new Error(`Disattivazione delle notifiche push non riuscita: ${error.message}`);
 }
 
-/** Vero se questo dispositivo (endpoint) ha le push attive per l'utente collegato. */
-export async function hasPushSubscription(endpoint: string): Promise<boolean> {
+export type PushDevice = PushSubscriptionInput & { deviceName: string; createdAt: string };
+
+/** Questo dispositivo (endpoint), se ha le push attive per l'utente collegato. */
+export async function getPushDevice(endpoint: string): Promise<PushDevice | null> {
   const supabase = await createSupabaseServerClient();
-  const { count, error } = await supabase
+  const { data, error } = await supabase
     .from("push_subscriptions")
-    .select("id", { count: "exact", head: true })
-    .eq("endpoint", endpoint);
+    .select("endpoint, p256dh, auth, device_name, created_at")
+    .eq("endpoint", endpoint)
+    .maybeSingle();
   if (error) throw new Error(`Lettura delle notifiche push non riuscita: ${error.message}`);
-  return (count ?? 0) > 0;
+  return data
+    ? {
+        endpoint: data.endpoint,
+        p256dh: data.p256dh,
+        auth: data.auth,
+        deviceName: data.device_name,
+        createdAt: data.created_at,
+      }
+    : null;
+}
+
+export type NotificationPreferences = Record<NotificationPreference, boolean>;
+
+/** Interruttori delle push dell'utente collegato; senza riga sono tutti accesi. */
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("notification_preferences")
+    .select("chat_messages, mentions_comments, new_videos, unlocked_modules")
+    .maybeSingle();
+  if (error) throw new Error(`Lettura delle preferenze non riuscita: ${error.message}`);
+  return {
+    chat_messages: data?.chat_messages ?? true,
+    mentions_comments: data?.mentions_comments ?? true,
+    new_videos: data?.new_videos ?? true,
+    unlocked_modules: data?.unlocked_modules ?? true,
+  };
+}
+
+/** Salva gli interruttori; false se l'account non può (non attivo). */
+export async function saveNotificationPreferences(
+  userId: string,
+  preferences: NotificationPreferences,
+): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("notification_preferences")
+    .upsert({ user_id: userId, ...preferences, updated_at: new Date().toISOString() });
+  if (error) {
+    if (error.code === "42501") return false;
+    throw new Error(`Salvataggio delle preferenze non riuscito: ${error.message}`);
+  }
+  return true;
 }
 
 export type PendingPush = {
