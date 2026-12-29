@@ -172,6 +172,7 @@
     "postBodyTooLong": "Il post può avere al massimo {postMax} caratteri.",
     "postTopicsRequired": "Scegli almeno un tema.",
     "postTopicsTooMany": "Puoi scegliere al massimo {postTopicsMax} temi.",
+    "postImagesTooMany": "Puoi allegare al massimo {postImagesMax} foto.",
     "mentionsTooMany": "Puoi menzionare al massimo {mentionsMax} persone.",
     "commentBodyRequired": "Scrivi il testo del commento.",
     "commentBodyTooLong": "Il commento può avere al massimo {commentMax} caratteri.",
@@ -1087,7 +1088,11 @@
     "errors": {
       "notFound": "Questo post non c'è più. Aggiorna la pagina.",
       "topicUnavailable": "Uno dei temi non si può più scegliere. Aggiorna la pagina.",
-      "notAllowed": "Non puoi fare questa operazione sul post."
+      "notAllowed": "Non puoi fare questa operazione sul post.",
+      "imageInvalid": "Una delle foto non è valida. Toglila e caricala di nuovo.",
+      "imageType": "Puoi allegare foto JPG, PNG o WebP.",
+      "imageTooLarge": "Ogni foto può pesare al massimo {postImageMaxMb} MB.",
+      "imageUpload": "Non siamo riusciti a caricare la foto. Riprova."
     },
     "mentions": {
       "listLabel": "Persone da menzionare",
@@ -1133,6 +1138,31 @@
       "back": "Torna alla bacheca",
       "notFoundTitle": "Post non disponibile",
       "notFoundDescription": "Il post è stato eliminato, oppure non lo puoi leggere."
+    },
+    "editor": {
+      "toolbar": "Formattazione del post",
+      "bold": "Grassetto",
+      "italic": "Corsivo",
+      "bulletList": "Elenco puntato",
+      "link": "Link",
+      "linkLabel": "Indirizzo del link",
+      "linkPlaceholder": "https://…",
+      "linkApply": "Applica",
+      "linkRemove": "Togli il link",
+      "linkCancel": "Chiudi",
+      "linkInvalid": "Inserisci un indirizzo che inizia con https://, http:// o mailto:."
+    },
+    "images": {
+      "add": "Aggiungi foto",
+      "hint": "Fino a {max} foto, JPG, PNG o WebP, al massimo {mb} MB ciascuna.",
+      "listLabel": "Foto del post",
+      "previewAlt": "Foto {number} da pubblicare",
+      "uploading": "Caricamento della foto…",
+      "remove": "Togli la foto {number}",
+      "postLabel": "{count, plural, one {Foto del post} other {# foto del post}}",
+      "alt": "Foto {number} di {total} del post di {name}",
+      "viewerTitle": "Foto {number} di {total}",
+      "viewerDescription": "Foto del post di {name} a grandezza piena."
     }
   },
   "notifications": {

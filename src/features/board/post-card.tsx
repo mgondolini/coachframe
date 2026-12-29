@@ -30,7 +30,7 @@ import { deletePostAction, setPostPinnedAction } from "@/server/actions/posts.ac
 import type { FeedComment, FeedPost } from "@/server/services/posts.service";
 
 import { PostInteractions, type Viewer } from "./comments";
-import { PostBody } from "./post-body";
+import { PostContent } from "./post-content";
 import { PostDialog } from "./post-dialog";
 import { PostTime } from "./post-time";
 import type { PickerTopic } from "./topic-picker";
@@ -179,7 +179,13 @@ export function PostCard({
           </DropdownMenu>
         ) : null}
       </header>
-      <PostBody body={post.body} mentions={post.mentions} className="text-base leading-6" />
+      <PostContent
+        body={post.body}
+        doc={post.doc}
+        mentions={post.mentions}
+        images={post.images}
+        authorName={name}
+      />
       {post.topics.length ? (
         <ul aria-label={t("topics")} className="flex flex-wrap gap-2">
           {post.topics.map((topic) => (
@@ -212,18 +218,26 @@ export function PostCard({
           post={{
             id: post.id,
             body: post.body,
+            doc: post.doc,
+            images: post.images,
             topicIds: post.topics.map((x) => x.id),
             mentions: post.mentions,
           }}
           topics={pickable}
           open
           onOpenChange={(open) => !open && setDialog(null)}
-          onSaved={(values) =>
+          onSaved={(saved) =>
             onChanged(post.id, {
-              body: values.body,
-              mentions: values.mentions,
-              editedAt: dialog === "edit" ? new Date().toISOString() : post.editedAt,
-              topics: values.topicIds.flatMap((id) => {
+              ...(saved.post
+                ? {
+                    body: saved.post.body,
+                    doc: saved.post.doc,
+                    images: saved.post.images,
+                    mentions: saved.post.mentions,
+                    editedAt: saved.post.editedAt,
+                  }
+                : {}),
+              topics: saved.topicIds.flatMap((id) => {
                 const topic = pickable.find((x) => x.id === id);
                 return topic ? [topic] : [];
               }),

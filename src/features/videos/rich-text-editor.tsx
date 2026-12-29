@@ -304,7 +304,7 @@ export function RichTextEditor({
   );
 }
 
-function ToolButton({
+export function ToolButton({
   label,
   pressed,
   expanded,

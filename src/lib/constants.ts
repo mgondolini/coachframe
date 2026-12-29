@@ -99,6 +99,16 @@ export const TOPIC_NAME_MAX_LENGTH = 30;
 export const POST_MAX_LENGTH = 2000;
 export const POST_TOPICS_MAX = 3;
 export const FEED_PAGE_SIZE = 10;
+/** Foto dei post: fino a 4, JPG, PNG o WebP fino a 10 MB ciascuna. */
+export const POST_IMAGES_MAX = 4;
+export const POST_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+export const POST_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export type PostImageType = (typeof POST_IMAGE_TYPES)[number];
+export const POST_IMAGE_EXTENSIONS: Record<PostImageType, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 /** Commenti, menzioni e notifiche (B-04, B-05, NT-03). */
 export const COMMENT_MAX_LENGTH = 2000;

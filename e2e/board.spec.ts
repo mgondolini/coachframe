@@ -127,6 +127,78 @@ test("la cliente pubblica, filtra per tema, modifica ed elimina il proprio post"
   await expect(page.getByText("con il preventivo")).toHaveCount(0);
 });
 
+// PNG di 1×1 pixel: basta per caricare e mostrare una foto.
+const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/lQyXkQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("post con grassetto, elenco e due foto; nella modifica se ne toglie una", async ({ page }) => {
+  await login(page, E2E_USERS.poster.email);
+  await expect(page).toHaveURL(/\/app\/bacheca$/);
+  const composer = page.getByRole("form", { name: "Nuovo post" });
+  const editor = composer.getByLabel("Scrivi un post");
+
+  await editor.click();
+  await composer.getByRole("button", { name: "Grassetto" }).click();
+  await editor.pressSequentially(`Risultati ${run}`);
+  await composer.getByRole("button", { name: "Grassetto" }).click();
+  await editor.press("Enter");
+  await composer.getByRole("button", { name: "Elenco puntato" }).click();
+  await editor.pressSequentially("Primo cliente");
+  await editor.press("Enter");
+  await editor.pressSequentially("Secondo cliente");
+  // Testo semplice: "Risultati …", poi le voci dell'elenco con "• ".
+  const text = `Risultati ${run}\n• Primo cliente\n• Secondo cliente`;
+  await expect(composer.getByText(`${text.length}/2000`)).toBeVisible();
+
+  await composer.locator('input[type="file"]').setInputFiles([
+    { name: "uno.png", mimeType: "image/png", buffer: PIXEL },
+    { name: "due.png", mimeType: "image/png", buffer: PIXEL },
+  ]);
+  const previews = composer.getByRole("list", { name: "Foto del post" }).getByRole("img");
+  await expect(previews).toHaveCount(2);
+  await expect(composer.getByRole("status")).toHaveCount(0, { timeout: 15_000 });
+  // Un file che non è una foto non si carica.
+  await composer
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "nota.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+  await expect(composer.getByText("Puoi allegare foto JPG, PNG o WebP.")).toBeVisible();
+
+  await composer.getByRole("button", { name: "Vendite", exact: true }).click();
+  await page.getByRole("button", { name: "Pubblica" }).click();
+  await expect(page.getByText("Post pubblicato.")).toBeVisible();
+
+  const post = page.getByRole("article").filter({ hasText: `Risultati ${run}` });
+  await expect(post.locator("strong")).toHaveText(`Risultati ${run}`);
+  await expect(post.getByRole("listitem").filter({ hasText: "Secondo cliente" })).toBeVisible();
+  const photos = post.getByRole("list", { name: "2 foto del post" }).getByRole("img");
+  await expect(photos).toHaveCount(2);
+  await expect(photos.first()).toHaveAttribute("src", /\/storage\/v1\/object\/sign\/post-images\//);
+
+  // Un clic apre la foto a grandezza piena.
+  await post.getByRole("button", { name: /Foto 1 di 2 del post di Gaia/ }).click();
+  const viewer = page.getByRole("dialog", { name: "Foto 1 di 2" });
+  await expect(viewer.getByRole("img")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Modifica: si toglie una foto; il testo formattato resta.
+  await post.getByRole("button", { name: /^Azioni sul post di Gaia/ }).click();
+  await page.getByRole("menuitem", { name: "Modifica" }).click();
+  const dialog = page.getByRole("dialog", { name: "Modifica post" });
+  await expect(dialog.locator("strong")).toHaveText(`Risultati ${run}`);
+  await dialog.getByRole("button", { name: "Togli la foto 2" }).click();
+  await dialog.getByRole("button", { name: "Salva" }).click();
+  await expect(page.getByText("Post modificato.")).toBeVisible();
+  await expect(post.getByRole("list", { name: "Foto del post" }).getByRole("img")).toHaveCount(1);
+  await expect(post.locator("strong")).toHaveText(`Risultati ${run}`);
+
+  // Dopo un ricaricamento è tutto salvato.
+  await page.reload();
+  await expect(post.getByRole("list", { name: "Foto del post" }).getByRole("img")).toHaveCount(1);
+  await expect(post.getByText(/modificato/)).toBeVisible();
+});
+
 test("scroll infinito: 10 post alla volta, poi la fine dell'elenco", async ({ page }) => {
   await login(page, E2E_USERS.poster.email);
   await expect(page).toHaveURL(/\/app\/bacheca$/);

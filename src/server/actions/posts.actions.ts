@@ -11,10 +11,12 @@ import * as notificationsService from "@/server/services/notifications.service";
 import {
   commentIdSchema,
   commentSchema,
+  discardPostImagesSchema,
   feedPageSchema,
   likeSchema,
   mentionSearchSchema,
   postIdSchema,
+  postImageUploadSchema,
   postPinnedSchema,
   postSchema,
   postTopicsSchema,
@@ -32,6 +34,8 @@ function postFailure(reason: Extract<PostWriteResult, { ok: false }>["reason"]) 
       return fail("board.errors.topicUnavailable");
     case "too_many_mentions":
       return fail("validation.mentionsTooMany");
+    case "invalid_images":
+      return fail("board.errors.imageInvalid");
     default:
       return fail("board.errors.notAllowed");
   }
@@ -58,24 +62,48 @@ export async function createPostAction(input: unknown): Promise<ActionResult> {
   await requireUser(ROLES);
   const parsed = postSchema.safeParse(input);
   if (!parsed.success) return fail("common.errors.invalidInput");
-  const { body, topicIds, mentionIds } = parsed.data;
-  const result = await postsService.createPost(body, topicIds, mentionIds);
+  const result = await postsService.createPost(parsed.data);
   if (!result.ok) return postFailure(result.reason);
   notificationsService.schedulePushDelivery();
   revalidateBoard();
   return ok();
 }
 
-/** Modifica del proprio post: testo e temi (B-06). */
-export async function updatePostAction(input: unknown): Promise<ActionResult> {
-  await requireUser(ROLES);
+/** Modifica del proprio post: testo, foto e temi (B-06). Restituisce il post aggiornato. */
+export async function updatePostAction(
+  input: unknown,
+): Promise<ActionResult<postsService.FeedPost | null>> {
+  const user = await requireUser(ROLES);
   const parsed = updatePostSchema.safeParse(input);
   if (!parsed.success) return fail("common.errors.invalidInput");
-  const { postId, body, topicIds, mentionIds } = parsed.data;
-  const result = await postsService.updatePost(postId, body, topicIds, mentionIds);
+  const result = await postsService.updatePost(parsed.data.postId, parsed.data);
   if (!result.ok) return postFailure(result.reason);
   notificationsService.schedulePushDelivery();
   revalidateBoard();
+  return ok(await postsService.loadPost(user, parsed.data.postId));
+}
+
+/** Link per caricare una foto del post dal browser (B-01): chi può scrivere, nella sua cartella. */
+export async function createPostImageUploadAction(
+  input: unknown,
+): Promise<ActionResult<{ path: string; signedUrl: string }>> {
+  const user = await requireUser(ROLES);
+  const parsed = postImageUploadSchema.safeParse(input);
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    return fail(field === "size" ? "board.errors.imageTooLarge" : "board.errors.imageType");
+  }
+  const upload = await postsService.createPostImageUpload(user, parsed.data.type);
+  if (!upload.ok) return fail("board.errors.notAllowed");
+  return ok({ path: upload.path, signedUrl: upload.signedUrl });
+}
+
+/** Foto caricate e poi tolte prima di pubblicare. */
+export async function discardPostImagesAction(paths: unknown): Promise<ActionResult> {
+  const user = await requireUser(ROLES);
+  const parsed = discardPostImagesSchema.safeParse(paths);
+  if (!parsed.success) return fail("common.errors.invalidRequest");
+  await postsService.discardPostImages(user, parsed.data);
   return ok();
 }
 

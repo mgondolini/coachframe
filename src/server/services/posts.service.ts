@@ -1,8 +1,14 @@
 import "server-only";
 
 import { type FeedCursor, findTopicBySlug, nextCursor, topicSlug } from "@/lib/board";
-import { COMMENTS_PREVIEW, FEED_PAGE_SIZE } from "@/lib/constants";
+import {
+  COMMENTS_PREVIEW,
+  FEED_PAGE_SIZE,
+  POST_IMAGE_EXTENSIONS,
+  type PostImageType,
+} from "@/lib/constants";
 import type { Mention } from "@/lib/mentions";
+import { type PostDoc, storedPostDoc } from "@/lib/post-doc";
 import * as avatarsRepository from "@/server/repositories/avatars.repository";
 import * as postsRepository from "@/server/repositories/posts.repository";
 import * as topicsRepository from "@/server/repositories/topics.repository";
@@ -41,9 +47,15 @@ export type FeedComment = {
   mine: boolean;
 };
 
+export type PostImage = { path: string; url: string };
+
 export type FeedPost = {
   id: string;
   body: string;
+  /** Testo formattato; null per i post scritti prima dell'editor (si mostra body). */
+  doc: PostDoc | null;
+  /** Foto nell'ordine scelto, con i link firmati. */
+  images: PostImage[];
   createdAt: string;
   editedAt: string | null;
   pinned: boolean;
@@ -144,13 +156,19 @@ async function toFeedPosts(
         })
       : [];
   const commentsAsOf = new Date().toISOString();
-  const [avatarUrls, comments] = await Promise.all([
+  const [avatarUrls, comments, imageUrls] = await Promise.all([
     avatarUrlsFor(rows),
     toFeedComments(commentRows, userId),
+    postsRepository.createPostImageUrls(rows.flatMap((row) => row.imagePaths)),
   ]);
   return rows.map((row) => ({
     id: row.id,
     body: row.body,
+    doc: storedPostDoc(row.bodyDoc),
+    images: row.imagePaths.flatMap((path) => {
+      const url = imageUrls.get(path);
+      return url ? [{ path, url }] : [];
+    }),
     createdAt: row.createdAt,
     editedAt: row.editedAt,
     pinned: row.pinnedAt !== null,
@@ -333,7 +351,36 @@ export async function getMyMentions(limit = 5): Promise<MyMention[]> {
 }
 
 export const createPost = postsRepository.createPost;
-export const updatePost = postsRepository.updatePost;
+
+/** Modifica del proprio post: le foto tolte se ne vanno anche dallo storage. */
+export async function updatePost(
+  postId: string,
+  input: postsRepository.PostWrite,
+): Promise<postsRepository.PostWriteResult> {
+  const before = await postsRepository.getPost(postId);
+  const result = await postsRepository.updatePost(postId, input);
+  if (result.ok && before) {
+    await postsRepository.removePostImages(
+      before.imagePaths.filter((path) => !input.imagePaths.includes(path)),
+    );
+  }
+  return result;
+}
+
+/** Link per caricare una foto nella propria cartella: <utente>/<id>.<estensione>. */
+export async function createPostImageUpload(
+  user: CurrentUser,
+  type: PostImageType,
+): Promise<{ ok: true; path: string; signedUrl: string } | { ok: false }> {
+  const path = `${user.id}/${crypto.randomUUID()}.${POST_IMAGE_EXTENSIONS[type]}`;
+  const upload = await postsRepository.createPostImageUpload(path);
+  return upload.ok ? { ok: true, path, signedUrl: upload.signedUrl } : { ok: false };
+}
+
+/** Foto caricate e poi tolte prima di pubblicare: solo dalla propria cartella. */
+export async function discardPostImages(user: CurrentUser, paths: string[]): Promise<void> {
+  await postsRepository.removePostImages(paths.filter((path) => path.startsWith(`${user.id}/`)));
+}
 export const deletePost = postsRepository.deletePost;
 export const setPostPinned = postsRepository.setPostPinned;
 export const setPostTopics = postsRepository.setPostTopics;

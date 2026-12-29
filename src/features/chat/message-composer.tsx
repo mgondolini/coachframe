@@ -7,6 +7,7 @@ import { type FormEvent, type KeyboardEvent, useRef, useState, useTransition } f
 import { Button } from "@/components/ui/button";
 import { CONTROL_MIN_HEIGHT, CONTROL_RADIUS } from "@/components/ui/control";
 import { useErrorText } from "@/i18n/use-error-text";
+import { uploadToSignedUrl } from "@/lib/signed-upload";
 import { cn } from "@/lib/utils";
 import {
   CHAT_ATTACHMENT_TYPES,
@@ -25,23 +26,6 @@ type MessageComposerProps = {
   /** Mentre si scrive, al massimo ogni due secondi: "sta scrivendo" (C-04). */
   onTyping?: () => void;
 };
-
-/** Carica il file sul link firmato dello storage, come fa supabase-js (uploadToSignedUrl). */
-async function uploadFile(signedUrl: string, file: File): Promise<boolean> {
-  const body = new FormData();
-  body.append("cacheControl", "3600");
-  body.append("", file);
-  try {
-    const response = await fetch(signedUrl, {
-      method: "PUT",
-      body,
-      headers: { "x-upsert": "false" },
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Scrittura di un messaggio (C-03): testo fino a 2.000 caratteri, Invio per inviare, Maiusc+Invio
@@ -98,7 +82,7 @@ export function MessageComposer({
           size: file.size,
         });
         if (!upload.ok) return setError(errorText(upload.error) ?? null);
-        if (!(await uploadFile(upload.data.signedUrl, file))) {
+        if (!(await uploadToSignedUrl(upload.data.signedUrl, file))) {
           return setError(errorText("chat.errors.attachmentFailed") ?? null);
         }
         attachment = { path: upload.data.path, name: file.name };

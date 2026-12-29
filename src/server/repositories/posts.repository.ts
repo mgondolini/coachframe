@@ -1,6 +1,10 @@
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { Json } from "@/types/database";
+
+const IMAGES_BUCKET = "post-images";
+const SIGNED_URL_SECONDS = 60 * 60;
 
 /**
  * Post della bacheca (B-01…B-07, S-04). La lettura passa dalla RLS (chi legge e fino a quando);
@@ -23,6 +27,9 @@ export type PostRow = {
   liked: boolean;
   commentCount: number;
   mentioned: MentionedRow[];
+  /** Documento dell'editor così come è salvato: lo controlla chi lo usa. */
+  bodyDoc: Json | null;
+  imagePaths: string[];
 };
 
 /** Persona menzionata in un testo, con il nome (B-05). */
@@ -75,6 +82,8 @@ export async function listFeedPosts(query: FeedQuery): Promise<PostRow[]> {
     liked: row.liked,
     commentCount: row.comment_count,
     mentioned: mentionedRows(row.mentioned),
+    bodyDoc: row.body_doc ?? null,
+    imagePaths: row.image_paths ?? [],
   }));
 }
 
@@ -194,7 +203,12 @@ export type PostWriteResult =
   | {
       ok: false;
       reason:
-        "not_allowed" | "not_found" | "invalid_topics" | "topic_unavailable" | "too_many_mentions";
+        | "not_allowed"
+        | "not_found"
+        | "invalid_topics"
+        | "topic_unavailable"
+        | "too_many_mentions"
+        | "invalid_images";
     };
 
 type DbError = { code: string; message: string; hint?: string | null };
@@ -209,41 +223,87 @@ function writeError(error: DbError, what: string): Extract<PostWriteResult, { ok
     case "23514":
       return {
         ok: false,
-        reason: error.hint === "mentions" ? "too_many_mentions" : "invalid_topics",
+        reason:
+          error.hint === "mentions"
+            ? "too_many_mentions"
+            : error.hint === "images"
+              ? "invalid_images"
+              : "invalid_topics",
       };
     default:
       throw new Error(`${what} non riuscito: ${error.message}`);
   }
 }
 
-export async function createPost(
-  body: string,
-  topicIds: string[],
-  mentionIds: string[],
-): Promise<PostWriteResult> {
+/** Testo semplice, documento dell'editor, temi, menzioni e foto di un post. */
+export type PostWrite = {
+  body: string;
+  doc: Json;
+  topicIds: string[];
+  mentionIds: string[];
+  imagePaths: string[];
+};
+
+export async function createPost(input: PostWrite): Promise<PostWriteResult> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("create_post", {
-    p_body: body,
-    p_topic_ids: topicIds,
-    p_mention_ids: mentionIds,
+    p_body: input.body,
+    p_topic_ids: input.topicIds,
+    p_mention_ids: input.mentionIds,
+    p_body_doc: input.doc,
+    p_image_paths: input.imagePaths,
   });
   return error ? writeError(error, "Pubblicazione del post") : { ok: true };
 }
 
-export async function updatePost(
-  postId: string,
-  body: string,
-  topicIds: string[],
-  mentionIds: string[],
-): Promise<PostWriteResult> {
+export async function updatePost(postId: string, input: PostWrite): Promise<PostWriteResult> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("update_post", {
     p_post_id: postId,
-    p_body: body,
-    p_topic_ids: topicIds,
-    p_mention_ids: mentionIds,
+    p_body: input.body,
+    p_topic_ids: input.topicIds,
+    p_mention_ids: input.mentionIds,
+    p_body_doc: input.doc,
+    p_image_paths: input.imagePaths,
   });
   return error ? writeError(error, "Modifica del post") : { ok: true };
+}
+
+/**
+ * Link firmato per caricare una foto dal browser, senza passare dal server: Netlify accetta
+ * richieste fino a 6 MB, le foto arrivano a 10. Lo storage controlla la policy adesso.
+ */
+export async function createPostImageUpload(
+  path: string,
+): Promise<{ ok: true; signedUrl: string } | { ok: false }> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage.from(IMAGES_BUCKET).createSignedUploadUrl(path);
+  if (error || !data) return { ok: false };
+  return { ok: true, signedUrl: data.signedUrl };
+}
+
+/** Link firmati per vedere le foto. Restituisce path → URL. */
+export async function createPostImageUrls(paths: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(paths.filter(Boolean))];
+  if (unique.length === 0) return new Map();
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage
+    .from(IMAGES_BUCKET)
+    .createSignedUrls(unique, SIGNED_URL_SECONDS);
+  if (error) throw new Error(`Link delle foto non riusciti: ${error.message}`);
+  const urls = new Map<string, string>();
+  for (const item of data) {
+    if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
+  }
+  return urls;
+}
+
+/** Toglie dallo storage foto proprie non più usate: la policy lascia solo le proprie. */
+export async function removePostImages(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.storage.from(IMAGES_BUCKET).remove(paths);
+  if (error) console.error(`Eliminazione delle foto non riuscita: ${error.message}`);
 }
 
 export async function deletePost(postId: string): Promise<PostWriteResult> {
