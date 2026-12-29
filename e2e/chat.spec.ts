@@ -171,8 +171,11 @@ test("cliente In pausa: scrive al coach di riferimento, non apre nuove chat", as
   await login(page, E2E_USERS.pausedReader.email);
   await expect(page).toHaveURL(/\/app\/bacheca$/);
   await page.goto("/app/chat/nuova");
+  // Solo nella sezione visibile: finché React non la sposta, una copia resta nascosta nel flusso.
   await expect(
-    page.getByText("Con il percorso in pausa o concluso non puoi aprire nuove chat."),
+    page
+      .getByRole("region", { name: "Nuova chat" })
+      .getByText("Con il percorso in pausa o concluso non puoi aprire nuove chat."),
   ).toBeVisible();
 
   await page.goto("/app/chat");
