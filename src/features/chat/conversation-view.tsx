@@ -28,6 +28,7 @@ import { GroupDialog } from "./group-dialog";
 import { MessageComposer } from "./message-composer";
 import { MessageItem } from "./message-item";
 import { useIsOnline } from "./online-context";
+import { useMobileViewport } from "./use-mobile-viewport";
 
 type ConversationViewProps = {
   conversation: Conversation;
@@ -50,6 +51,8 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, startLoading] = useTransition();
   const scroller = useRef<HTMLDivElement>(null);
+  const fullScreen = useRef<HTMLElement>(null);
+  useMobileViewport(fullScreen);
   // Dopo aver caricato i precedenti si resta dove si era; con un messaggio nuovo si scende.
   const keepFrom = useRef<number | null>(null);
   const stickToBottom = useRef(true);
@@ -175,10 +178,14 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
 
   return (
     <section
+      ref={fullScreen}
       aria-label={t("conversation.label", { name })}
-      className="flex min-h-0 flex-1 flex-col"
+      // Sotto i 768 px a tutto schermo, al posto dell'intestazione e della barra in basso
+      // dell'app (le nasconde il layout grazie a data-chat-open, vedi useMobileViewport): alta
+      // quanto la parte visibile della pagina, così il campo resta sopra la tastiera.
+      className="flex min-h-0 flex-1 flex-col bg-background max-md:fixed max-md:inset-x-0 max-md:top-(--vv-top,0px) max-md:z-50 max-md:h-(--vv-height,100dvh)"
     >
-      <header className="flex items-center gap-3 border-b bg-card px-2 py-2.5 sm:px-4">
+      <header className="flex items-center gap-3 border-b bg-card px-2 py-2.5 max-md:h-14 max-md:shrink-0 max-md:gap-2 max-md:py-0 sm:px-4">
         <Button asChild variant="ghost" size="icon" className="shrink-0 lg:hidden">
           <Link href={basePath} aria-label={t("conversation.back")}>
             <ArrowLeft aria-hidden className="size-5" />
@@ -214,7 +221,7 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
       <div
         ref={scroller}
         onScroll={onScroll}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-4 sm:px-6"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-4 md:px-6"
       >
         {cursor ? (
           <div className="flex flex-col items-center gap-2 pb-4">
@@ -249,17 +256,26 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
             role="log"
             aria-label={t("conversation.log")}
             aria-live="polite"
-            className="mt-auto flex flex-col gap-3"
+            className="mt-auto flex flex-col gap-3 max-md:gap-0"
           >
             {messages.map((message, index) => {
               const day = romeDay(message.createdAt);
               const previous = messages[index - 1];
               const newDay = !previous || romeDay(previous.createdAt) !== day;
+              // Sotto i 768 px i messaggi consecutivi della stessa persona stanno a 4 px. Il
+              // messaggio non porta l'id di chi scrive: bastano "mio" e nome con foto.
+              const continued =
+                !newDay &&
+                previous !== undefined &&
+                previous.mine === message.mine &&
+                (message.mine ||
+                  (previous.sender.name === message.sender.name &&
+                    previous.sender.avatarUrl === message.sender.avatarUrl));
               const relative = relativeDay(message.createdAt);
               return (
                 <Fragment key={message.id}>
                   {newDay ? (
-                    <li className="self-center rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-muted-foreground">
+                    <li className="self-center rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-muted-foreground max-md:mt-3 max-md:first:mt-0">
                       {relative === "today"
                         ? t("conversation.today")
                         : relative === "yesterday"
@@ -271,6 +287,7 @@ export function ConversationView({ conversation, basePath, draft }: Conversation
                     message={message}
                     showSender={isGroup}
                     read={message.id === readId}
+                    continued={continued}
                   />
                 </Fragment>
               );

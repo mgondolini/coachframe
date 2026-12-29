@@ -35,7 +35,7 @@ export function AdminShell({
 }: AdminShellProps) {
   const t = useTranslations("nav");
   return (
-    <div className="flex min-h-dvh flex-1">
+    <div className="group/shell flex min-h-dvh flex-1">
       <SkipLink />
       <aside className="sidebar-dark sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 bg-sidebar px-4 py-5 md:flex">
         <div className="flex items-center justify-between gap-2">
@@ -49,7 +49,7 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:hidden">
+        <header className="flex h-16 items-center justify-between border-b bg-card px-4 group-has-data-chat-open/shell:max-md:hidden md:hidden">
           <Suspense fallback={<BrandSkeleton />}>
             <Brand href={ROLE_HOME.admin} />
           </Suspense>
@@ -59,7 +59,9 @@ export function AdminShell({
             {accountCompact}
           </div>
         </header>
-        <PageContainer>{children}</PageContainer>
+        <PageContainer className="group-has-data-chat-open/shell:max-md:p-0">
+          {children}
+        </PageContainer>
       </div>
     </div>
   );

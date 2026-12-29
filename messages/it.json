@@ -1275,6 +1275,7 @@
     "composer": {
       "label": "Messaggio",
       "placeholder": "Scrivi un messaggio, Invio per inviare",
+      "placeholderShort": "Scrivi un messaggio",
       "attach": "Allega un'immagine o un PDF",
       "removeAttachment": "Togli l'allegato {name}",
       "send": "Invia",

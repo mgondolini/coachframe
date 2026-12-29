@@ -13,20 +13,33 @@ type MessageItemProps = {
   showSender: boolean;
   /** Ultimo proprio messaggio letto dall'altra persona: spunta "Letto" (C-04). */
   read?: boolean;
+  /** Stessa persona del messaggio prima: sotto i 768 px sta a 4 px, senza nome ripetuto. */
+  continued?: boolean;
 };
 
 /** Un messaggio: i propri a destra, gli altri a sinistra, con ora e allegato. */
-export function MessageItem({ message, showSender, read = false }: MessageItemProps) {
+export function MessageItem({
+  message,
+  showSender,
+  read = false,
+  continued = false,
+}: MessageItemProps) {
   const t = useTranslations("chat");
   const format = useFormatter();
   const senderName = message.sender.name ?? t("deletedAccount");
   return (
-    <li className={cn("flex gap-2", message.mine ? "justify-end" : "justify-start")}>
+    <li
+      className={cn(
+        "flex gap-2",
+        message.mine ? "justify-end" : "justify-start",
+        continued ? "max-md:mt-1" : "max-md:mt-3 max-md:first:mt-0",
+      )}
+    >
       {showSender && !message.mine ? (
         <UserAvatar
           name={senderName}
           imageUrl={message.sender.avatarUrl}
-          className="mt-5 size-8 shrink-0"
+          className={cn("mt-5 size-8 shrink-0", continued && "max-md:invisible")}
         />
       ) : null}
       <div
@@ -36,11 +49,19 @@ export function MessageItem({ message, showSender, read = false }: MessageItemPr
         )}
       >
         {showSender && !message.mine ? (
-          <span className="px-1 text-xs font-semibold text-muted-foreground">{senderName}</span>
+          <span
+            className={cn(
+              "px-1 text-xs font-semibold text-muted-foreground",
+              continued && "max-md:hidden",
+            )}
+          >
+            {senderName}
+          </span>
         ) : null}
         <div
           className={cn(
-            "flex flex-col gap-2 px-3.5 py-2.5 text-base wrap-anywhere whitespace-pre-wrap",
+            // Sotto i 768 px l'ora sta dentro il fumetto, in basso a destra: spazio in fondo.
+            "flex flex-col gap-2 px-3.5 py-2.5 text-base wrap-anywhere whitespace-pre-wrap max-md:pb-6",
             message.mine
               ? "rounded-[18px_18px_4px_18px] bg-chat-mine"
               : "rounded-[18px_18px_18px_4px] border bg-card",
@@ -52,7 +73,7 @@ export function MessageItem({ message, showSender, read = false }: MessageItemPr
         <time
           dateTime={message.createdAt}
           suppressHydrationWarning
-          className="px-1 text-xs text-muted-foreground"
+          className="px-1 text-xs text-muted-foreground max-md:-mt-[1.625rem] max-md:self-end max-md:px-3 max-md:pb-1.5 max-md:text-[0.6875rem]"
         >
           {read
             ? t("conversation.read", {
@@ -83,7 +104,7 @@ function Attachment({ attachment }: { attachment: ChatAttachment }) {
         <img
           src={attachment.url}
           alt={t("imageAlt", { name: attachment.name })}
-          className="max-h-64 w-auto max-w-full object-contain"
+          className="max-h-64 w-auto max-w-full object-contain max-md:max-w-[min(100%,260px)]"
         />
       </a>
     );

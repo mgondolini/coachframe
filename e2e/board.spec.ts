@@ -241,7 +241,11 @@ test("lo staff scrive come Coach, fissa in cima e nasconde un post", async ({ pa
   // Nasconde un post della cliente.
   const hidden = page.getByRole("article").filter({ hasText: `Post numero 15 ${run}` });
   await page.goto(`/admin/bacheca?tema=${slug(names.scroll)}`);
-  await hidden.getByRole("button", { name: /^Azioni sul post di Gaia/ }).click();
+  // Menu aperto da tastiera: col mouse, se il menu si apre sotto il puntatore, il rilascio
+  // può scegliere la voce che c'è lì.
+  const actions = hidden.getByRole("button", { name: /^Azioni sul post di Gaia/ });
+  await actions.focus();
+  await actions.press("Enter");
   await page.getByRole("menuitem", { name: "Nascondi" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Nascondi" }).click();
   await expect(page.getByText("Post nascosto.")).toBeVisible();
@@ -278,7 +282,10 @@ test("admin: nuovo tema con anteprima, archivia e ripristina", async ({ page }) 
   await expect(row.getByRole("cell", { name: "0", exact: true })).toBeVisible();
   // Il tema con i 15 post mostra il conteggio (uno è stato nascosto).
   await expect(
-    page.getByRole("row").filter({ hasText: names.scroll }).getByRole("cell", { name: "14" }),
+    page
+      .getByRole("row")
+      .filter({ hasText: names.scroll })
+      .getByRole("cell", { name: "14", exact: true }),
   ).toBeVisible();
 
   await row.getByRole("button", { name: `Archivia ${names.newTopic}` }).click();

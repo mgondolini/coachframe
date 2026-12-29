@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { FormAlert } from "@/components/form-alert";
@@ -12,6 +12,7 @@ import { POST_MAX_LENGTH, POST_TOPICS_MAX } from "@/lib/constants";
 import { keepMentions, type Mention } from "@/lib/mentions";
 import { type PostDoc, postDocText } from "@/lib/post-doc";
 import { createPostAction } from "@/server/actions/posts.actions";
+import { cn } from "@/lib/utils";
 import { postSchema } from "@/server/validation/posts.schema";
 
 import { PostEditor } from "./post-editor";
@@ -46,6 +47,19 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
   const body = doc ? postDocText(doc) : "";
   const uploading = images.some((image) => image.uploading);
   const ready = body.length > 0 && topicIds.length > 0 && !uploading;
+  // Sotto i 768 px il riquadro parte chiuso: solo il campo. Si apre al tocco e resta aperto
+  // finché c'è qualcosa (testo o foto); torna chiuso dopo la pubblicazione.
+  const form = useRef<HTMLFormElement>(null);
+  const [touched, setTouched] = useState(false);
+  const open = touched || body.length > 0 || images.length > 0;
+
+  function closeIfLeft() {
+    window.setTimeout(() => {
+      // La finestra senza focus (per esempio la scelta delle foto) non chiude il riquadro.
+      if (!document.hasFocus() || form.current?.contains(document.activeElement)) return;
+      setTouched(false);
+    }, 0);
+  }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -75,13 +89,30 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
       setMentions([]);
       setImages([]);
       setTopicIds(initialTopics);
+      setTouched(false);
       onPosted();
     });
   }
 
+  const counter = (
+    <p
+      id="nuovo-post-contatore"
+      className={
+        body.length > POST_MAX_LENGTH
+          ? "text-sm font-medium text-destructive"
+          : "text-sm text-muted-foreground"
+      }
+    >
+      {t("counter", { count: body.length, max: POST_MAX_LENGTH })}
+    </p>
+  );
+
   return (
     <form
+      ref={form}
       onSubmit={submit}
+      onFocus={() => setTouched(true)}
+      onBlur={closeIfLeft}
       noValidate
       aria-labelledby="composer-titolo"
       className="flex flex-col gap-3 rounded-[20px] border bg-card p-4"
@@ -90,8 +121,13 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
         {t("title")}
       </h2>
       <div className="flex gap-3">
-        <UserAvatar name={author.name} imageUrl={author.avatarUrl} className="size-11 shrink-0" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {/* Sotto i 768 px niente avatar: editor, foto e temi partono dallo stesso bordo. */}
+        <UserAvatar
+          name={author.name}
+          imageUrl={author.avatarUrl}
+          className="size-11 shrink-0 max-md:hidden"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-2">
           <PostEditor
             key={editorKey}
             id="nuovo-post"
@@ -107,43 +143,50 @@ export function Composer({ topics, defaultTopicId, author, onPosted }: ComposerP
             onMention={(mention) => setMentions((current) => [...current, mention])}
             invalid={body.length > POST_MAX_LENGTH}
             disabled={pending}
+            collapsed={!open}
           />
-          <p
-            id="nuovo-post-contatore"
-            className={
-              body.length > POST_MAX_LENGTH
-                ? "self-end text-sm font-medium text-destructive"
-                : "self-end text-sm text-muted-foreground"
-            }
-          >
-            {t("counter", { count: body.length, max: POST_MAX_LENGTH })}
-          </p>
-          <PostImagesField
-            images={images}
-            onChange={setImages}
-            onError={setError}
-            disabled={pending}
-          />
+          <div className={cn(!open && "max-md:hidden")}>
+            <PostImagesField
+              images={images}
+              onChange={setImages}
+              onError={setError}
+              disabled={pending}
+              counter={counter}
+            />
+          </div>
         </div>
       </div>
       {error ? <FormAlert tone="error">{error}</FormAlert> : null}
-      <div className="flex flex-col gap-3 sm:pl-14">
-        <TopicPicker
-          topics={topics}
-          value={topicIds}
-          onChange={setTopicIds}
-          legend={t("topicsLegend", { max: POST_TOPICS_MAX })}
-          describedBy="nuovo-post-temi-nota"
-          disabled={pending}
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p id="nuovo-post-temi-nota" className="text-sm text-muted-foreground">
-            {t("topicsHint", { max: POST_TOPICS_MAX })}
-          </p>
-          <Button type="submit" disabled={pending || !ready} className="px-6">
-            {pending ? t("publishing") : t("publish")}
-          </Button>
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-3 max-md:gap-y-2 md:pl-14",
+          !open && "max-md:hidden",
+        )}
+      >
+        <div className="min-w-0 basis-full max-md:order-2 max-md:flex-[999_1_12rem] max-md:basis-auto">
+          <TopicPicker
+            topics={topics}
+            value={topicIds}
+            onChange={setTopicIds}
+            legend={t("topicsLegend", { max: POST_TOPICS_MAX })}
+            describedBy="nuovo-post-temi-nota"
+            disabled={pending}
+            scroll
+          />
         </div>
+        <p
+          id="nuovo-post-temi-nota"
+          className="flex-1 text-sm text-muted-foreground max-md:order-1 max-md:basis-full max-md:text-xs"
+        >
+          {t("topicsHint", { max: POST_TOPICS_MAX })}
+        </p>
+        <Button
+          type="submit"
+          disabled={pending || !ready}
+          className="px-6 max-md:order-3 max-md:flex-[1_0_auto]"
+        >
+          {pending ? t("publishing") : t("publish")}
+        </Button>
       </div>
     </form>
   );

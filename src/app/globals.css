@@ -270,3 +270,15 @@ h3,
   color: var(--muted-foreground);
   pointer-events: none;
 }
+
+/* Riquadro chiuso sotto i 768 px: il testo d'aiuto su una riga sola, con i puntini. */
+@media (max-width: 767.98px) {
+  .post-editor-collapsed .post-editor p.is-editor-empty:first-child::before {
+    width: 100%;
+    /* Solo in orizzontale: lo pseudo-elemento è alto 0 e non va tagliato in verticale. */
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

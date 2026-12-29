@@ -33,6 +33,11 @@ type PostEditorProps = {
   invalid?: boolean;
   disabled?: boolean;
   className?: string;
+  /**
+   * Sotto i 768 px, riquadro chiuso: solo il campo su una riga (48 px), senza la barra di
+   * formattazione, che torna al tocco.
+   */
+  collapsed?: boolean;
 };
 
 /** Menzione che si sta scrivendo nel paragrafo del cursore, con le posizioni nel documento. */
@@ -62,6 +67,7 @@ export function PostEditor({
   invalid,
   disabled,
   className,
+  collapsed = false,
 }: PostEditorProps) {
   const t = useTranslations("board.editor");
   const tm = useTranslations("board.mentions");
@@ -252,12 +258,17 @@ export function PostEditor({
       className={cn(
         "relative flex w-full flex-col rounded-lg border border-input bg-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         invalid && "border-destructive",
+        collapsed &&
+          "post-editor-collapsed max-md:[&_.post-editor]:min-h-0 max-md:[&_.post-editor]:py-[11px]",
       )}
     >
       <div
         role="toolbar"
         aria-label={t("toolbar")}
-        className="flex flex-wrap items-center gap-1 border-b p-1"
+        className={cn(
+          "flex flex-wrap items-center gap-1 border-b p-1",
+          collapsed && "max-md:hidden",
+        )}
       >
         <ToolButton
           label={t("bold")}

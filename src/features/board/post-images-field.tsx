@@ -2,9 +2,10 @@
 
 import { ImagePlus, LoaderCircle, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useErrorText } from "@/i18n/use-error-text";
 import {
   POST_IMAGE_MAX_BYTES,
@@ -32,6 +33,8 @@ type PostImagesFieldProps = {
   onChange: (update: (images: DraftImage[]) => DraftImage[]) => void;
   onError: (message: string | null) => void;
   disabled?: boolean;
+  /** Contatore dei caratteri: a destra, sulla stessa riga del pulsante. */
+  counter?: ReactNode;
 };
 
 function isPostImageType(type: string): type is PostImageType {
@@ -53,8 +56,17 @@ export function discardFreshImages(images: DraftImage[]): void {
  * Foto del post (B-01): fino a 4, JPG, PNG o WebP fino a 10 MB. Si caricano subito nella
  * cartella di chi scrive; il post le prende quando si pubblica.
  */
-export function PostImagesField({ images, onChange, onError, disabled }: PostImagesFieldProps) {
+export function PostImagesField({
+  images,
+  onChange,
+  onError,
+  disabled,
+  counter,
+}: PostImagesFieldProps) {
   const t = useTranslations("board.images");
+  // Sotto i 768 px i formati si leggono solo dopo il tocco o sotto le anteprime.
+  const [asked, setAsked] = useState(false);
+  const showHint = asked || images.length > 0;
   const errorText = useErrorText();
   const input = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -143,14 +155,25 @@ export function PostImagesField({ images, onChange, onError, disabled }: PostIma
           variant="outline"
           disabled={disabled || free <= 0}
           aria-describedby={hintId}
-          onClick={() => input.current?.click()}
+          onClick={() => {
+            setAsked(true);
+            input.current?.click();
+          }}
+          className="max-md:h-10 max-md:gap-1.5 max-md:px-3 max-md:text-sm"
         >
           <ImagePlus aria-hidden data-icon="inline-start" />
           {t("add")}
         </Button>
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p
+          id={hintId}
+          className={cn(
+            "text-sm text-muted-foreground max-md:order-last max-md:w-full",
+            !showHint && "max-md:sr-only",
+          )}
+        >
           {t("hint", { max: POST_IMAGES_MAX, mb: POST_IMAGE_MAX_BYTES / (1024 * 1024) })}
         </p>
+        {counter ? <div className="ml-auto">{counter}</div> : null}
         <input
           ref={input}
           type="file"
