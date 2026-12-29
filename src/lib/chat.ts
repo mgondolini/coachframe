@@ -49,6 +49,22 @@ export function relativeDay(iso: string, now: Date = new Date()): "today" | "yes
 }
 
 /** Messaggi in ordine, senza doppioni: quelli arrivati in tempo reale e quelli già caricati. */
+/**
+ * Il messaggio segue uno della stessa persona nello stesso giorno: su telefono si attacca al
+ * precedente. Un account cancellato (id null) non si unisce mai.
+ */
+export function continuesPrevious(
+  previous: { createdAt: string; sender: { id: string | null } } | undefined,
+  message: { createdAt: string; sender: { id: string | null } },
+): boolean {
+  return (
+    previous !== undefined &&
+    message.sender.id !== null &&
+    previous.sender.id === message.sender.id &&
+    romeDay(previous.createdAt) === romeDay(message.createdAt)
+  );
+}
+
 export function mergeMessages<T extends { id: string; createdAt: string }>(
   current: T[],
   incoming: T[],
