@@ -22,7 +22,7 @@ export function ChatAvatar({
         aria-hidden
         className={cn(
           "flex size-11 shrink-0 items-center justify-center rounded-full",
-          chat.type === "group" ? "bg-peach" : "bg-aqua",
+          chat.type === "group" ? "bg-tag-2" : "bg-tag",
           className,
         )}
       >
@@ -41,7 +41,7 @@ export function ChatAvatar({
         <span
           aria-hidden
           data-online
-          className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-primary"
+          className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-sage"
         />
       ) : null}
     </span>

@@ -220,7 +220,7 @@ export function SettingsForm({ appName, logoUrl }: SettingsFormProps) {
         </div>
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium text-muted-foreground">{t("previewWhatsApp")}</h3>
-          <p className="rounded-xl bg-aqua px-4 py-3 text-base">
+          <p className="rounded-xl bg-success px-4 py-3 text-base">
             {tw("inviteMessage", {
               name: t("previewClientName"),
               appName: shownName,

@@ -134,13 +134,13 @@ function SortableModule({
           aria-current={selected ? "page" : undefined}
           className={cn(
             "flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-2xl border border-transparent px-3 py-2 text-base outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-            selected && "border-brand/30 bg-wisteria/70 hover:bg-wisteria/70",
+            selected && "border-brand/30 bg-tag hover:bg-tag",
           )}
         >
           <span
             aria-hidden
             className={cn(
-              "flex shrink-0 items-center justify-center rounded-xl bg-wisteria text-brand",
+              "flex shrink-0 items-center justify-center rounded-xl bg-tag text-brand",
               nested ? "size-9" : "size-11",
             )}
           >

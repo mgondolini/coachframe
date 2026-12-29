@@ -144,7 +144,7 @@ async function ModuleView({ params, searchParams }: PageProps<"/app/video/[id]">
                     className={cn(
                       "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium",
                       filter.on
-                        ? "border-primary bg-primary text-primary-foreground"
+                        ? "border-brand bg-brand text-brand-foreground"
                         : "border-muted-foreground bg-card text-foreground hover:bg-muted",
                     )}
                   >

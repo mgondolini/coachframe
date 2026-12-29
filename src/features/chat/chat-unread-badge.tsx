@@ -31,7 +31,7 @@ export function ChatUnreadBadge({ initial }: { initial: number }) {
 
   if (count <= 0) return null;
   return (
-    <span className="flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-primary px-1 text-xs font-bold text-primary-foreground">
+    <span className="flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-new px-1 text-xs font-bold text-new-foreground">
       <span aria-hidden>{count > 99 ? "99+" : count}</span>
       <span className="sr-only">{t("unreadNav", { count })}</span>
     </span>

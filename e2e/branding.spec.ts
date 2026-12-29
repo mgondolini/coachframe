@@ -57,7 +57,7 @@ test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) 
     expect(iconResponse.headers()["content-type"]).toBe("image/png");
     expect((await iconResponse.body()).length).toBeGreaterThan(1000);
 
-    // Senza logo resta solo il nome.
+    // Senza logo: le foglie del marchio e il nome.
     await page.goto("/admin/impostazioni");
     await page.getByRole("button", { name: "Rimuovi logo" }).click();
     await expect(page.getByText("Nessun logo caricato.", { exact: false })).toBeVisible();
@@ -67,9 +67,9 @@ test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) 
     await expect(
       page.getByRole("link", { name: "Studio Prova E2E" }).first().locator("img"),
     ).toHaveCount(0);
-    // Senza logo l'icona usa l'iniziale del nome.
+    // Senza logo l'icona usa le foglie del marchio.
     const plain = await (await page.request.get("/manifest.webmanifest")).json();
-    expect(plain.icons[0].src).toMatch(/\?v=nome-S$/);
+    expect(plain.icons[0].src).toMatch(/\?v=foglie$/);
     expect((await page.request.get(plain.icons[0].src)).headers()["content-type"]).toBe(
       "image/png",
     );
@@ -78,7 +78,7 @@ test("nome e logo cambiati si vedono subito in menu e titolo", async ({ page }) 
     await db
       .from("app_settings")
       .update({
-        app_name: original?.app_name ?? "Coachframe",
+        app_name: original?.app_name ?? "WellUp",
         logo_path: original?.logo_path ?? null,
       })
       .eq("singleton", true);

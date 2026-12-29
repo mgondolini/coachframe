@@ -111,7 +111,7 @@ export function ChatList({ initial, basePath }: ChatListProps) {
             <Flag aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <span className="flex-1">{t("reports")}</span>
             {list.openReports > 0 ? (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-new px-1 text-xs font-bold text-new-foreground">
                 <span aria-hidden>{list.openReports}</span>
                 <span className="sr-only">{t("openReports", { count: list.openReports })}</span>
               </span>
@@ -291,7 +291,7 @@ function ChatRow({
               : preview}
           </span>
           {chat.unread > 0 ? (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-new px-1 text-xs font-bold text-new-foreground">
               <span aria-hidden>{chat.unread > 99 ? "99+" : chat.unread}</span>
               <span className="sr-only">{t("unread", { count: chat.unread })}</span>
             </span>

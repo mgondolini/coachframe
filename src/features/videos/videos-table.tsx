@@ -151,12 +151,12 @@ function VideoRow({
                 {video.title}
               </button>
               {video.status === "draft" ? (
-                <Badge variant="peach" className="h-auto px-2.5 py-1 text-sm">
+                <Badge variant="sand" className="h-auto px-2.5 py-1 text-sm">
                   {t("draft")}
                 </Badge>
               ) : null}
               {video.isWelcome ? (
-                <Badge variant="aqua" className="h-auto px-2.5 py-1 text-sm">
+                <Badge variant="success" className="h-auto px-2.5 py-1 text-sm">
                   {t("welcome")}
                 </Badge>
               ) : null}
@@ -178,7 +178,7 @@ function VideoRow({
         {format.dateTime(new Date(video.date), "shortDay")}
       </td>
       <td className={`${CELL} whitespace-nowrap`}>
-        <Badge variant="aqua" className="h-auto px-2.5 py-1 text-sm">
+        <Badge variant="success" className="h-auto px-2.5 py-1 text-sm">
           {t("openedByCount", { count: video.openedBy })}
         </Badge>
       </td>

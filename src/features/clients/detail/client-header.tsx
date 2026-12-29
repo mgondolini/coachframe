@@ -62,7 +62,7 @@ export function ClientHeader({ client, tab }: ClientHeaderProps) {
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <ClientStatusBadge status={client.status} />
             {client.phase ? (
-              <Badge variant="aqua">{t(`phase.${enumKey(client.phase)}`)}</Badge>
+              <Badge variant="success">{t(`phase.${enumKey(client.phase)}`)}</Badge>
             ) : null}
             {client.activatedAt ? (
               <span>

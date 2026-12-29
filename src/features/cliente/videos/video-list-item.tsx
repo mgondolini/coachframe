@@ -53,7 +53,7 @@ export function VideoListItem({
         <span className="text-sm text-muted-foreground">{place ? `${place} · ${date}` : date}</span>
         <span className="flex flex-wrap gap-1.5">
           {current ? <Badge variant="secondary">{t("playing")}</Badge> : null}
-          {video.isNew ? <Badge variant="peach">{t("new")}</Badge> : null}
+          {video.isNew ? <Badge variant="new">{t("new")}</Badge> : null}
         </span>
       </span>
       {video.seen ? (

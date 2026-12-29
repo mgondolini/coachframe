@@ -96,14 +96,14 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
           type="button"
           variant="outline"
           size="icon"
-          className="relative shrink-0 rounded-[14px] bg-card"
+          className="relative shrink-0 rounded-[14px] bg-card text-ink"
           aria-label={label}
         >
           <Bell aria-hidden className="size-5" />
           {list.unread > 0 ? (
             <span
               aria-hidden
-              className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-primary px-1 text-xs font-bold text-primary-foreground"
+              className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-new px-1 text-xs font-bold text-new-foreground"
             >
               {list.unread > 9 ? "9+" : list.unread}
             </span>
@@ -159,7 +159,7 @@ export function NotificationBell({ userId, initial }: NotificationBellProps) {
                     {item.read ? null : (
                       <span
                         aria-hidden
-                        className="mt-2 size-2.5 shrink-0 rounded-full bg-primary"
+                        className="mt-2 size-2.5 shrink-0 rounded-full bg-new-foreground"
                       />
                     )}
                   </Link>

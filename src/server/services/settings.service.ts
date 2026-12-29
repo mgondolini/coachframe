@@ -1,14 +1,14 @@
 import "server-only";
 
-import { ImageResponse } from "next/og";
-import { cache, createElement } from "react";
+import { cache } from "react";
 import sharp from "sharp";
 
-import { PWA_COLORS, PWA_ICONS, type PwaIconVariant, appInitial } from "@/lib/pwa";
+import { leafIconSvg } from "@/lib/brand-mark";
+import { PWA_COLORS, PWA_ICONS, type PwaIconVariant } from "@/lib/pwa";
 import * as settingsRepository from "@/server/repositories/settings.repository";
 
 /** Nome mostrato se la riga delle impostazioni non c'è (non dovrebbe succedere). */
-const DEFAULT_APP_NAME = "Coachframe";
+const DEFAULT_APP_NAME = "WellUp";
 
 export type Branding = { appName: string; logoUrl: string | null; logoPath: string | null };
 
@@ -60,23 +60,20 @@ export async function updateBranding(input: {
 }
 
 // ---------------------------------------------------------------------------
-// Icone dell'app installabile (NF-02, A-16): dal logo, o dall'iniziale del nome.
+// Icone dell'app installabile (NF-02, A-16): dal logo, o dalle foglie del marchio.
 // ---------------------------------------------------------------------------
 
-/** Versione delle icone: cambia con il logo o con il nome. */
+/** Versione delle icone: cambia con il logo. */
 export async function getPwaIconVersion(): Promise<string> {
-  const branding = await getBranding();
-  return branding.logoPath ?? `nome-${appInitial(branding.appName)}`;
+  return (await getBranding()).logoPath ?? "foglie";
 }
 
 /**
  * Icona PNG quadrata. Il logo si ridimensiona su fondo bianco (con margine per l'icona
- * "maskable", che il telefono può ritagliare a cerchio); senza logo, l'iniziale del nome
- * in bianco sul viola del tema.
+ * "maskable", che il telefono può ritagliare a cerchio); senza logo, le foglie del marchio
+ * sul verde foresta del tema.
  */
-export async function renderPwaIcon(
-  variant: PwaIconVariant,
-): Promise<Uint8Array<ArrayBuffer> | Response> {
+export async function renderPwaIcon(variant: PwaIconVariant): Promise<Uint8Array<ArrayBuffer>> {
   const size = PWA_ICONS[variant];
   const branding = await getBranding();
   const logo = branding.logoPath ? await settingsRepository.downloadLogo(branding.logoPath) : null;
@@ -97,24 +94,14 @@ export async function renderPwaIcon(
       .toBuffer();
     return Uint8Array.from(png);
   }
-  return new ImageResponse(
-    createElement(
-      "div",
-      {
-        style: {
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: PWA_COLORS.theme,
-          color: PWA_COLORS.onTheme,
-          fontSize: Math.round(size * (variant === "maskable" ? 0.45 : 0.6)),
-          fontWeight: 700,
-        },
-      },
-      appInitial(branding.appName),
-    ),
-    { width: size, height: size },
-  );
+  const leaf = leafIconSvg({
+    background: PWA_COLORS.theme,
+    leaf: PWA_COLORS.onTheme,
+    accent: PWA_COLORS.accent,
+  });
+  const png = await sharp(Buffer.from(leaf), { density: Math.ceil((size / 48) * 144) })
+    .resize(size, size)
+    .png()
+    .toBuffer();
+  return Uint8Array.from(png);
 }

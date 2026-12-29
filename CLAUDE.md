@@ -43,7 +43,12 @@ Un middleware rinnova la sessione e manda ogni utente all’area del suo ruolo.
 - I coach possono essere uomini o donne. Nei testi niente articoli, aggettivi o participi che diano un genere a un coach; preferisci forme senza articolo (Coach di riferimento, Scrivi a Sara, Chiedi come sbloccarlo, Invita coach). Gli stati si riferiscono all’account (Account attivo, Account disattivato).
 - Non si traducono i contenuti scritti dagli utenti o salvati nel database (titoli dei moduli, post, messaggi).
 
-## Design system “Feed”
-Font Outfit. Sfondo #F6F2FF, superfici #FFFFFF, testo #1E1336 e #554B6B, bordi #E4DCF5.
-Viola #5B21B6 (card in evidenza, selezioni), arancio #FF8A3D per azioni principali e novità (testo #1E1336 sopra), glicine #EBDDFF, pesca #FFE1CC, acqua #D4F5EE.
-Raggi 14 / 20 / 28 px. Tutti i colori come variabili CSS, così si cambiano senza toccare i componenti.
+## Design system WellUp “Foresta rifinita”
+Font: Montserrat 600/700/800 per titoli (h1–h3, titoli delle card, numeri dei riepiloghi admin: 800, letter-spacing -0.3px) e Inter 400–700 per il testo (15 px), con next/font come --font-heading e --font-body.
+Colori solo come token in src/app/globals.css (--color-*): brand e ink #0F2D2B, muted #5B6461, subtle #8A918E, bg #FAF8F4, surface #FFF, surface-2 #F2EFE8, line #ECE7DD, cta #B6E21E con on-cta #0F2D2B, progress #B6E21E su scuro e #9BC70F su chiaro, accent (Sage) #547C68, tag #E3F0E0, tag-2 #F3ECDD, new #FFD9B8 con on-new #7A3B0C, success #DDEFD9. Un test blocca i colori scritti a mano negli altri file .tsx e .css.
+- Il Lime non è mai testo o bordo sottile su fondo chiaro: solo riempimento con testo Deep Green. Unica eccezione: “UP” nel logo.
+- Un solo pulsante Lime per schermata (azione principale e voce attiva del menu laterale). I secondari sono bianchi, bordo 1,5 px Deep Green, testo Deep Green.
+- Le novità (badge Nuovo, conteggi nuovi, notifiche, non letti) usano solo l’albicocca.
+- Menu laterale Deep Green con testo bianco, testi secondari #CFE3CB, voce attiva Lime; barra in basso bianca con voce attiva a pillola Mint; card in evidenza Deep Green con barra e pulsante Lime; segnaposto delle miniature Sage, Deep Green o Mint, mai Lime.
+- Logo: BrandLogo (src/components/layout/brand-logo.tsx), file in public/brand (npm run brand:build rigenera icone e PNG). Un logo caricato nelle Impostazioni studio prende il suo posto; il nome predefinito “WellUp” sta solo nel database e nel service, mai nei componenti.
+- Contrasto AA controllato con axe in e2e/contrast.spec.ts. Raggi 14 / 20 / 28 px.

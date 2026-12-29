@@ -6,8 +6,8 @@ import { enumKey } from "@/i18n/keys";
 const VARIANTS = {
   to_invite: "outline",
   invited: "secondary",
-  expired: "peach",
-  active: "aqua",
+  expired: "sand",
+  active: "success",
   disabled: "destructive",
 } as const satisfies Record<ClientAccountStatus, string>;
 

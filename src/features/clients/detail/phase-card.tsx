@@ -21,7 +21,7 @@ type PhaseCardProps = {
 };
 
 const PHASE_VARIANTS = {
-  in_progress: "aqua",
+  in_progress: "success",
   paused: "secondary",
   completed: "outline",
 } as const satisfies Record<ClientPhase, string>;

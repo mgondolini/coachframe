@@ -51,6 +51,8 @@ export function renderEmailTemplates(locale, messages) {
       file,
       subject: t(`${name}.subject`),
       html: [
+        // Logo del marchio (le email non mostrano gli SVG): decorativo, il titolo dice tutto.
+        `<p><img src="{{ .SiteURL }}/brand/wellup.png" alt="" width="162" height="32"></p>`,
         `<h2>${text("heading")}</h2>`,
         `<p>${text("intro")}</p>`,
         "<p>",

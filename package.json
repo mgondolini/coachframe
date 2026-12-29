@@ -25,7 +25,8 @@
     "env:local": "node scripts/env-local.mjs",
     "create-admin": "node scripts/create-admin.mjs",
     "emails:build": "node scripts/build-emails.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "brand:build": "node scripts/build-brand.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -58,6 +59,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@netlify/plugin-nextjs": "^5.16.13",

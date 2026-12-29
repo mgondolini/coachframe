@@ -1,18 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { appInitial, isPwaIconVariant, pwaIconUrl } from "./pwa";
-
-describe("appInitial", () => {
-  it("prende la prima lettera o cifra, maiuscola", () => {
-    expect(appInitial("coachframe")).toBe("C");
-    expect(appInitial("  «èlite» studio")).toBe("È");
-    expect(appInitial("3 passi")).toBe("3");
-  });
-
-  it("usa un segnaposto se il nome non ha lettere", () => {
-    expect(appInitial("—")).toBe("?");
-  });
-});
+import { isPwaIconVariant, pwaIconUrl } from "./pwa";
 
 describe("icone", () => {
   it("riconosce solo le varianti note", () => {
